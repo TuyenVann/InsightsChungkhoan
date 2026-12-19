@@ -1,287 +1,347 @@
-import ThemeToggle from "@/components/ThemeToggle";
+import Header from "@/components/Header";
+import Reveal from "@/components/Reveal";
+import TypedRole from "@/components/TypedRole";
+import Dots from "@/components/Dots";
+import SocialLinks from "@/components/SocialLinks";
+import Works from "@/components/Works";
+import Accordion from "@/components/Accordion";
 import ContactForm from "@/components/ContactForm";
-import { profile, about, alc, nav, services, experience, tiers, posts, contact } from "@/content/site";
+import { Arrow, Check, Glyph } from "@/components/Icons";
+import {
+  profile, menu, about, services, skills, workTabs, works, alc,
+  education, experience, testimonials, tiers, posts, contact,
+} from "@/content/site";
 
-const wrap = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
-
-function SectionHead({ id, title, lead }: { id: string; title: string; lead?: string }) {
+function Title({ title, small, hand }: { title: string; small: string; hand: string }) {
   return (
-    <div id={id} className="mb-10 max-w-2xl">
-      <h2 className="text-3xl font-bold sm:text-[44px]">{title}</h2>
-      {lead && <p className="mt-4 text-lg text-muted">{lead}</p>}
+    <div className="reveal mb-14">
+      <h2 className="m-title">{title}</h2>
+      <p className="m-sub">
+        <small>{small}</small>
+        <span>{hand}</span>
+      </p>
     </div>
   );
 }
 
-function formatDate(d: string) {
-  const [y, m, day] = d.split("-");
-  return `${day}/${m}/${y}`;
-}
+const Ghost = ({ text }: { text: string }) => (
+  <span className="ghost" aria-hidden="true">
+    {text}
+  </span>
+);
 
 export default function Home() {
-  const contactRows = [
-    ["Zalo", contact.zalo],
-    ["Điện thoại", contact.phone],
-    ["Email", contact.email],
-    ["Facebook", contact.facebook],
-    ["TikTok", contact.tiktok],
-  ];
-
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
-        <div className={`${wrap} flex h-16 items-center justify-between gap-4`}>
-          <a href="#" className="font-display text-lg font-bold">
-            {profile.brand}
-          </a>
-          <nav className="hidden gap-6 text-sm font-medium lg:flex">
-            {nav.map((n) => (
-              <a key={n.href} href={n.href} className="text-muted hover:text-ink">
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <a href="#lien-he" className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-white sm:flex">
-              Tham gia nhóm
-            </a>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <Header brand={profile.brand} menu={menu} />
+      <Reveal />
 
       <main>
-        {/* Hero */}
-        <section className="border-b border-line">
-          <div className="grid lg:grid-cols-2">
-            <div className="flex flex-col justify-center px-5 py-16 sm:px-8 lg:py-24 lg:pl-[max(2rem,calc((100vw-1240px)/2+2rem))]">
-              <p className="font-hand text-2xl text-accent">
-                {profile.role}
-              </p>
-              <h1 className="mt-4 text-4xl font-bold sm:text-[52px]">{profile.headline}</h1>
-              <p className="mt-6 max-w-xl text-lg text-muted">{profile.intro}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#ve-minh" className="flex h-12 items-center rounded-full bg-accent px-6 font-medium text-white">
-                  Tìm hiểu về mình
-                </a>
-                <a href="#cong-dong" className="flex h-12 items-center rounded-full border border-line px-6 font-medium">
-                  Tham gia cộng đồng
-                </a>
+        {/* Đầu trang */}
+        <section id="home" className="sec sec-grad-top flex min-h-screen items-center !pb-24 !pt-32">
+          <Ghost text={profile.backdrop} />
+          <div className="wrap grid items-center gap-16 lg:grid-cols-[1.05fr_1fr]">
+            <div className="relative lg:pl-24">
+              <div className="absolute bottom-[-40px] left-0 top-[-60px] hidden w-7 lg:block" aria-hidden="true">
+                <span className="absolute bottom-3 left-[13px] top-3 w-[2px] bg-ink" />
+                <span className="absolute left-0 top-0 h-7 w-7 rounded-full border-2 border-ink bg-bg2 shadow-[3px_3px_0_var(--shadow)]" />
+                <span className="absolute bottom-0 left-0 h-7 w-7 rounded-full border-2 border-ink bg-bg2 shadow-[3px_3px_0_var(--shadow)]" />
               </div>
-              <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-8">
-                {profile.stats.map((s) => (
-                  <div key={s.label}>
-                    <dt className="font-display text-3xl font-bold sm:text-4xl">{s.value || "—"}</dt>
-                    <dd className="mt-1 text-sm text-muted">{s.label}</dd>
-                  </div>
-                ))}
-              </dl>
+              <Dots cols={6} rows={7} className="absolute -bottom-36 -left-16 hidden lg:block" />
+              <p className="reveal text-[14px] font-bold uppercase tracking-wide text-ink">
+                Xin chào, <span className="text-accent">mình là</span>
+              </p>
+              <h1 className="reveal name mt-4">
+                <span className="fill">{profile.firstName}</span> <span className="out">{profile.lastName}</span>
+              </h1>
+              <p className="reveal mt-5 flex flex-wrap items-baseline gap-3">
+                <span className="text-[14px] font-bold uppercase text-ink">Mình là</span>
+                <TypedRole roles={profile.roles} />
+              </p>
+              <p className="reveal mt-7 max-w-[520px] text-muted">{profile.intro}</p>
+              <SocialLinks className="reveal mt-7" />
+              <div className="reveal mt-10 flex flex-wrap items-center gap-0">
+                <a href="#cong-dong" className="btn">Tham gia nhóm</a>
+                <span className="h-[2px] w-10 bg-ink" aria-hidden="true" />
+                <a href="#ve-minh" className="lnk pl-5">Về mình</a>
+              </div>
             </div>
-            <div className="relative grid min-h-[420px] place-items-center bg-accent text-white">
-              <div className="grid aspect-[4/5] w-[min(70%,380px)] place-items-center rounded-[28px] border-2 border-dashed border-white/50 bg-white/10 text-center">
-                <div>
-                  <p className="font-display text-7xl font-bold">T</p>
-                  <p className="mt-2 font-medium">Ảnh chân dung của bạn</p>
+
+            <div className="reveal relative mx-auto w-full max-w-[520px]">
+              <Dots cols={5} rows={6} className="absolute right-0 top-[8%]" />
+              <Dots cols={5} rows={5} className="absolute bottom-[2%] left-[-6%]" />
+              <div className="relative aspect-[1/1.25] w-full">
+                <div className="absolute bottom-0 left-0 aspect-square w-full rounded-full bg-accent" />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    WebkitMaskImage:
+                      "radial-gradient(circle closest-side, #000 99.5%, transparent 100%), linear-gradient(#000, #000)",
+                    WebkitMaskSize: "100% 80%, 100% 60%",
+                    WebkitMaskPosition: "bottom, top",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskImage:
+                      "radial-gradient(circle closest-side, #000 99.5%, transparent 100%), linear-gradient(#000, #000)",
+                    maskSize: "100% 80%, 100% 60%",
+                    maskPosition: "bottom, top",
+                    maskRepeat: "no-repeat",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={profile.portrait} alt={`Ảnh chân dung ${profile.firstName} ${profile.lastName}`} className="absolute bottom-0 left-1/2 w-[96%] -translate-x-1/2" />
                 </div>
               </div>
+              {profile.stats.map((s, i) => (
+                <div
+                  key={s.bottom}
+                  className={`absolute flex items-center gap-3 rounded-full border-2 border-line bg-bg2 px-7 py-3 shadow-[4px_4px_0_var(--shadow)] ${i === 0 ? "bottom-[16%] left-[-8%]" : "bottom-[4%] right-[-6%]"}`}
+                >
+                  <span className="text-[40px] font-bold leading-none text-ink">
+                    {s.value}
+                    {s.plus && <span className="ml-1 text-accent">+</span>}
+                  </span>
+                  <span className="text-[12px] font-bold uppercase leading-tight text-ink">
+                    {s.top}
+                    <br />
+                    <span className="text-accent">{s.bottom}</span>
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         {/* Về mình */}
-        <section className="py-20 sm:py-28">
-          <div className={`${wrap} grid gap-12 lg:grid-cols-[1fr_1.4fr]`}>
-            <SectionHead id="ve-minh" title="Về mình" />
-            <div>
-              {about.paragraphs.map((p) => (
-                <p key={p} className="mb-5 text-lg leading-relaxed">
-                  {p}
-                </p>
-              ))}
-              <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
-                {about.facts.map((f) => (
-                  <div key={f.label} className="bg-card p-5">
-                    <dt className="text-sm text-muted">{f.label}</dt>
-                    <dd className="mt-1 font-medium">{f.value}</dd>
-                  </div>
+        <section id="ve-minh" className="sec sec-grad-bottom">
+          <Ghost text="Về mình" />
+          <div className="wrap">
+            <Title title="Về mình" small="Câu" hand="chuyện của mình" />
+            <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+              <div className="reveal card">
+                {about.paragraphs.map((p) => (
+                  <p key={p} className="mb-4 !text-[16px] last:mb-0">
+                    {p}
+                  </p>
                 ))}
-              </dl>
-            </div>
-          </div>
-        </section>
-
-        {/* ALC */}
-        <section className="bg-deep py-20 text-white sm:py-28">
-          <div className={wrap}>
-            <div id="alc" className="grid gap-12 lg:grid-cols-2">
-              <div>
-                <p className="font-hand text-2xl text-accent">{alc.name}</p>
-                <h2 className="mt-3 text-4xl font-bold sm:text-[52px]">{alc.tagline}</h2>
-                <p className="mt-6 max-w-xl text-lg opacity-75">{alc.intro}</p>
-                <div className="mt-8 flex flex-wrap gap-2">
-                  {alc.sports.map((s) => (
-                    <span key={s} className="rounded-full border border-white/20 px-4 py-1.5 text-sm">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-                {alc.tiktok ? (
-                  <a href={alc.tiktok} className="mt-8 inline-flex h-12 items-center rounded-full bg-accent px-6 font-medium text-white">
-                    Xem ALC trên TikTok
-                  </a>
-                ) : (
-                  <p className="mt-8 text-sm opacity-60">Link TikTok ALC: điền sau</p>
-                )}
+                <Dots cols={4} rows={3} className="absolute bottom-4 right-4 opacity-70" />
               </div>
-              <blockquote className="flex flex-col justify-center rounded-[28px] bg-accent p-8 text-white sm:p-12">
-                <p className="font-display text-2xl font-bold leading-snug sm:text-3xl">“{alc.quote}”</p>
-                <footer className="mt-6 font-medium">Tuyển · ALC</footer>
-              </blockquote>
+              <ul className="reveal grid content-center gap-6">
+                {about.facts.map((f) => (
+                  <li key={f.label} className="flex items-center gap-5">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-ink text-accent">
+                      <Check className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="hand block text-[22px] font-bold text-ink">{f.label}</span>
+                      <span className="text-[15px] text-muted">{f.value}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-3">
-              {alc.values.map((v) => (
-                <div key={v.title} className="bg-deep p-7">
-                  <h3 className="text-xl font-bold text-accent">{v.title}</h3>
-                  <p className="mt-2 opacity-75">{v.text}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-10 text-sm opacity-60">Nội dung trên kênh</p>
-            <p className="mt-2 text-lg">{alc.pillars.join(" · ")}</p>
           </div>
         </section>
 
         {/* Dịch vụ */}
-        <section className="py-20 sm:py-28">
-          <div className={wrap}>
-            <SectionHead id="dich-vu" title="Đầu tư cùng Tuyển Insights" lead="Từ bản tin mỗi phiên tới đồng hành cùng danh mục của bạn." />
-            <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+        <section id="dich-vu" className="sec sec-grad-top">
+          <Ghost text="Dịch vụ" />
+          <div className="wrap">
+            <Title title="Mình làm gì" small="Các" hand="dịch vụ" />
+            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
               {services.map((s) => (
-                <div key={s.title} className="bg-card p-8">
-                  <h3 className="text-xl font-bold">{s.title}</h3>
-                  <p className="mt-3 text-muted">{s.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Kinh nghiệm */}
-        <section className="bg-soft py-20 sm:py-28">
-          <div className={`${wrap} grid gap-12 lg:grid-cols-[1fr_1.4fr]`}>
-            <SectionHead id="kinh-nghiem" title="Kinh nghiệm" lead="Những gì mình đã làm và đang làm." />
-            <ol className="border-l-2 border-accent">
-              {experience.map((e) => (
-                <li key={e.title + e.period} className="relative pb-10 pl-8 last:pb-0">
-                  <span className="absolute -left-[9px] top-1.5 h-4 w-4 rounded-full border-2 border-accent bg-bg" />
-                  <p className="text-sm font-medium text-muted">{e.period}</p>
-                  <h3 className="mt-1 text-xl font-bold">{e.title}</h3>
-                  <p className="text-muted">{e.place}</p>
-                  <p className="mt-2">{e.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* Cộng đồng & quyền lợi */}
-        <section className="py-20 sm:py-28">
-          <div className={wrap}>
-            <SectionHead
-              id="cong-dong"
-              title="Tham gia cộng đồng Tuyển Insights"
-              lead="Chọn hình thức phù hợp với bạn. Điều kiện và quyền lợi bên dưới là nội dung mẫu, bạn sẽ tự sửa trong trang quản lý."
-            />
-            <div className="grid gap-6 md:grid-cols-3">
-              {tiers.map((t) => (
-                <div
-                  key={t.name}
-                  className={`flex flex-col rounded-2xl border p-8 ${t.featured ? "border-transparent bg-accent text-white shadow-lg" : "border-line bg-card"}`}
-                >
-                  <p className={`text-sm font-medium ${t.featured ? "" : "text-muted"}`}>{t.note}</p>
-                  <h3 className="mt-2 text-2xl font-bold">{t.name}</h3>
-                  <p className="mt-4 font-display text-3xl font-bold">{t.price}</p>
-                  <p className="mt-6 text-sm font-semibold">Điều kiện</p>
-                  <ul className="mt-2 space-y-1.5">
-                    {t.conditions.map((c) => (
-                      <li key={c} className="flex gap-2">
-                        <span aria-hidden="true">·</span>
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-6 text-sm font-semibold">Quyền lợi</p>
-                  <ul className="mt-2 flex-1 space-y-1.5">
-                    {t.benefits.map((b) => (
-                      <li key={b} className="flex gap-2">
-                        <span aria-hidden="true">✓</span>
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href="#lien-he"
-                    className={`mt-8 flex h-12 items-center justify-center rounded-full font-medium ${t.featured ? "bg-white text-[#262626]" : "border border-line"}`}
-                  >
-                    Đăng ký
+                <div key={s.title} className="reveal card flex flex-col !pb-24">
+                  <p className="kicker">{s.kicker}</p>
+                  <h3 className="mt-8">{s.title}</h3>
+                  <p className="mt-4">{s.text}</p>
+                  <a href={s.link} className="lnk absolute bottom-8 left-[34px] inline-flex items-center gap-2 !normal-case !text-[14px]">
+                    {s.linkLabel} <Arrow className="h-4 w-4 text-accent" />
                   </a>
+                  <Dots cols={4} rows={4} className="absolute bottom-4 right-4 opacity-80" />
                 </div>
               ))}
             </div>
-            <div className="mt-6 rounded-2xl border border-dashed border-line p-6 text-muted">
-              Khu vực cảm nhận khách hàng sẽ hiện ở đây khi bạn thêm cảm nhận thật từ trang quản lý.
+          </div>
+        </section>
+
+        {/* Kỹ năng */}
+        <section id="ky-nang" className="sec sec-grad-bottom">
+          <Ghost text="Kỹ năng" />
+          <div className="wrap">
+            <Title title="Kỹ năng" small="Thế" hand="mạnh của mình" />
+            <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+              {skills.map((s) => (
+                <div key={s.group} className="reveal">
+                  <div className="flex items-baseline justify-between">
+                    <h3 className="text-[19px] font-bold text-ink">{s.group}</h3>
+                    <span className="text-[13px] font-bold text-accent">{s.items.length}</span>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {s.items.map((it) => (
+                      <span key={it} className="rounded-full border-2 border-ink/80 bg-bg2 px-3.5 py-1 text-[14px] text-ink">
+                        {it}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="relative mt-6 h-[2px] bg-ink/20">
+                    <span className="absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-2 border-ink bg-accent" />
+                    <span className="absolute inset-y-0 left-0 right-2 bg-ink" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Dự án & ALC */}
+        <section id="du-an" className="sec sec-grad-top">
+          <Ghost text="Dự án" />
+          <div className="wrap">
+            <Title title="Dự án & ALC" small="Những" hand="gì mình làm" />
+            <Works tabs={workTabs} works={works} />
+            <figure className="reveal relative mt-16 overflow-hidden rounded-2xl border-2 border-line bg-accent px-8 py-12 text-center text-white shadow-[6px_6px_0_var(--shadow)] sm:px-16">
+              <p className="text-[12px] font-bold uppercase tracking-wide">ALC – Anh Lính Chì · {alc.tagline}</p>
+              <blockquote className="hand mx-auto mt-4 max-w-3xl text-[30px] font-bold leading-snug sm:text-[38px]">“{alc.quote}”</blockquote>
+              <figcaption className="mt-5 text-[13px] font-bold uppercase tracking-wide">Tuyển</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* Hành trình */}
+        <section id="hanh-trinh" className="sec sec-grad-bottom">
+          <Ghost text="Hành trình" />
+          <div className="wrap">
+            <Title title="Hành trình" small="Câu" hand="chuyện nghề" />
+            <div className="reveal grid gap-14 md:grid-cols-2">
+              <Accordion title="Học vấn" items={education} />
+              <Accordion title="Kinh nghiệm" items={experience} />
+            </div>
+          </div>
+        </section>
+
+        {testimonials.length > 0 && (
+          <section id="cam-nhan" className="sec sec-grad-top">
+            <Ghost text="Cảm nhận" />
+            <div className="wrap">
+              <Title title="Cảm nhận" small="Khách" hand="hàng nói gì" />
+              <div className="grid gap-8 md:grid-cols-3">
+                {testimonials.map((t) => (
+                  <figure key={t.name} className="reveal card">
+                    <blockquote className="text-[15px] text-muted">{t.text}</blockquote>
+                    <figcaption className="mt-6">
+                      <b className="block text-ink">{t.name}</b>
+                      <span className="text-[13px] text-muted">{t.role}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Cộng đồng */}
+        <section id="cong-dong" className="sec sec-grad-top">
+          <Ghost text="Cộng đồng" />
+          <div className="wrap">
+            <Title title="Tham gia cộng đồng" small="Bảng" hand="quyền lợi" />
+            <div className="grid gap-8 md:grid-cols-3">
+              {tiers.map((t) => (
+                <div key={t.name} className={`reveal card flex flex-col ${t.popular ? "border-2 border-line !overflow-visible" : ""}`}>
+                  {t.popular && (
+                    <span className="absolute right-6 top-0 -translate-y-1/2 rounded-full border-2 border-line bg-accent px-3 py-0.5 text-[11px] font-bold uppercase text-white">
+                      Phổ biến
+                    </span>
+                  )}
+                  <p className="kicker">{t.kicker}</p>
+                  <p className="mt-6 flex items-baseline gap-3">
+                    <span className="text-[38px] font-bold leading-none text-ink">{t.price}</span>
+                    <span className="text-[15px] font-bold text-ink">{t.name}</span>
+                  </p>
+                  <p className="mt-5">{t.text}</p>
+                  <ul className="mb-8 mt-6 flex-1 space-y-2.5">
+                    {t.items.map((it) => (
+                      <li key={it.label} className={`flex gap-3 text-[15px] ${it.on ? "text-ink" : "text-muted line-through opacity-60"}`}>
+                        <Check className={`mt-1 h-4 w-4 shrink-0 ${it.on ? "text-accent" : "opacity-0"}`} />
+                        {it.label}
+                      </li>
+                    ))}
+                  </ul>
+                  <a href="#lien-he" className="btn btn-accent w-full">
+                    Đăng ký <Arrow className="h-4 w-4" />
+                  </a>
+                  <Dots cols={3} rows={4} className="absolute bottom-24 right-3 opacity-60" />
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         {/* Bài viết */}
-        <section className="border-t border-line py-20 sm:py-28">
-          <div className={wrap}>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHead id="bai-viet" title="Góc chứng khoán" lead="Nhận định, kiến thức và góc nhìn ngành. Các bài dưới đây là bài mẫu." />
-            </div>
-            <div className="grid gap-6 md:grid-cols-3">
-              {posts.map((p) => (
-                <article key={p.title} className="flex flex-col rounded-2xl border border-line bg-card p-6">
-                  <p className="flex gap-3 text-sm text-muted">
-                    <span className="rounded-full bg-accent/15 px-2.5 text-accent">{p.tag}</span>
-                    {formatDate(p.date)}
-                  </p>
-                  <h3 className="mt-4 text-xl font-bold">{p.title}</h3>
-                  <p className="mt-2 flex-1 text-muted">{p.excerpt}</p>
-                  <span className="mt-6 font-medium">Đọc tiếp →</span>
+        <section id="bai-viet" className="sec sec-grad-bottom">
+          <Ghost text="Bài viết" />
+          <div className="wrap">
+            <Title title="Góc chứng khoán" small="Nhận" hand="định & kiến thức" />
+            <div className="grid gap-8 md:grid-cols-3">
+              {posts.map((p, i) => (
+                <article key={p.title} className="reveal card !p-6">
+                  <p className="kicker">{p.date}</p>
+                  <h3 className="mt-3">{p.title}</h3>
+                  <p className="mt-3">{p.excerpt}</p>
+                  <span className="lnk mt-5 inline-flex items-center gap-2 !normal-case !text-[14px]">
+                    Đọc tiếp <Arrow className="h-4 w-4 text-accent" />
+                  </span>
+                  <div className="mt-6 grid aspect-[16/9] place-items-center rounded-xl" style={{ background: ["#d9dce1", "#cfe9e1", "#ffdfb0"][i % 3] }}>
+                    <span className="hand text-[36px] font-bold text-black/60">{p.art}</span>
+                  </div>
                 </article>
               ))}
+            </div>
+            <p className="mt-6 text-center text-[13px] text-muted">Các bài trên là bài mẫu.</p>
+            <div className="reveal mt-8 text-center">
+              <a href="#bai-viet" className="btn">Xem tất cả</a>
             </div>
           </div>
         </section>
 
         {/* Liên hệ */}
-        <section className="bg-deep py-20 text-white sm:py-28">
-          <div className={`${wrap} grid gap-12 lg:grid-cols-2`}>
-            <div id="lien-he">
-              <h2 className="text-3xl font-bold sm:text-[44px]">Bắt đầu cùng mình</h2>
-              <p className="mt-4 max-w-lg text-lg opacity-75">Để lại thông tin, mình sẽ liên hệ lại để tư vấn hình thức phù hợp.</p>
-              <dl className="mt-10 grid gap-4 sm:grid-cols-2">
-                {contactRows.map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="text-sm opacity-60">{k}</dt>
-                    <dd className="font-medium">{v || "Điền sau"}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div className="text-ink">
-              <ContactForm />
+        <section id="lien-he" className="sec sec-grad-top">
+          <Ghost text="Liên hệ" />
+          <div className="wrap">
+            <Title title="Liên hệ" small="Cùng" hand="trao đổi nhé" />
+            <div className="grid gap-16 lg:grid-cols-[0.8fr_1.4fr]">
+              <div className="reveal relative pl-10">
+                <span className="absolute bottom-3 left-[13px] top-3 w-[2px] bg-ink" aria-hidden="true" />
+                <span className="absolute left-0 top-0 h-7 w-7 rounded-full border-2 border-ink bg-bg2 shadow-[3px_3px_0_var(--shadow)]" aria-hidden="true" />
+                <span className="absolute bottom-0 left-0 h-7 w-7 rounded-full border-2 border-ink bg-bg2 shadow-[3px_3px_0_var(--shadow)]" aria-hidden="true" />
+                <ul className="space-y-8 py-12">
+                  {contact.map((c) => (
+                    <li key={c.label} className="flex items-center gap-4">
+                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-ink bg-bg2 text-ink">
+                        <Glyph name={c.icon} />
+                      </span>
+                      <span className="h-[2px] w-6 bg-ink" aria-hidden="true" />
+                      <span>
+                        <span className="hand block text-[24px] font-bold text-ink">{c.label}</span>
+                        <span className="text-[14px] text-muted">{c.value || "Cập nhật sau"}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="reveal">
+                <ContactForm />
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line py-8">
-        <div className={`${wrap} flex flex-wrap justify-between gap-4 text-sm text-muted`}>
-          <p>© {new Date().getFullYear()} {profile.brand}</p>
-          <p>Nội dung trên trang mang tính tham khảo, không phải khuyến nghị đầu tư.</p>
+      <footer className="border-t border-ink/10 py-10">
+        <div className="wrap flex flex-wrap items-center justify-between gap-6 text-[12px] font-bold uppercase tracking-wide text-ink">
+          <SocialLinks />
+          <p>
+            © {new Date().getFullYear()} <span className="text-accent">{profile.firstName} {profile.lastName}</span>. Bảo lưu mọi quyền.
+          </p>
+          <p className="normal-case font-normal text-muted">Nội dung mang tính tham khảo, không phải khuyến nghị đầu tư.</p>
         </div>
       </footer>
     </>

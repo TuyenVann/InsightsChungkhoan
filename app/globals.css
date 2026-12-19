@@ -1,49 +1,113 @@
-@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Patrick+Hand&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Dancing+Script:wght@500;700&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --bg: #f0ebe3;
-  --ink: #262626;
-  --muted: #6b6b6b;
-  --line: #e2dbd0;
+  --bg2: #ffffff;
+  --ink: #000000;
+  --text: #262626;
+  --muted: #777777;
   --accent: #29a587;
   --card: #ffffff;
-  --soft: #e8e1d6;
-  --deep: #1d222a;
+  --line: #000000;
+  --shadow: rgba(0, 0, 0, 0.2);
+  --ghost: rgba(0, 0, 0, 0.035);
 }
 .dark {
-  --bg: #222831;
+  --bg: #1d222a;
+  --bg2: #222831;
   --ink: #ffffff;
+  --text: #ffffff;
   --muted: #a3a5a7;
-  --line: #3a4048;
   --accent: #29a587;
   --card: #31363c;
-  --soft: #1d222a;
-  --deep: #1d222a;
+  --line: #ffffff;
+  --shadow: rgba(255, 255, 255, 0.15);
+  --ghost: rgba(255, 255, 255, 0.035);
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
   --color-ink: var(--ink);
+  --color-text: var(--text);
   --color-muted: var(--muted);
-  --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-deep: var(--deep);
   --color-card: var(--card);
-  --color-soft: var(--soft);
-  --font-display: "Lexend", system-ui, sans-serif;
-  --font-sans: "Lexend", system-ui, sans-serif;
-  --font-hand: "Patrick Hand", cursive;
+  --color-line: var(--line);
+  --font-sans: "Josefin Sans", system-ui, sans-serif;
+  --font-hand: "Dancing Script", cursive;
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); overflow-x: clip; }
-* { min-width: 0; }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; font-weight: 600; }
-body { font-weight: 300; }
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid var(--ink); outline-offset: 2px;
+html { scroll-behavior: smooth; }
+body {
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%) fixed;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.7;
+  overflow-x: clip;
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+* { min-width: 0; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+
+/* Section scaffolding */
+.sec { position: relative; padding: 110px 0; overflow: hidden; }
+.sec-grad-top { background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%); }
+.sec-grad-bottom { background: linear-gradient(0deg, var(--bg) 0%, var(--bg2) 100%); }
+.wrap { position: relative; z-index: 2; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.ghost {
+  position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1;
+  font-family: var(--font-hand); font-weight: 700; font-size: clamp(120px, 18vw, 260px); line-height: 1;
+  color: var(--ghost); white-space: nowrap; pointer-events: none; user-select: none;
+}
+.m-title { text-align: center; text-transform: uppercase; font-weight: 700; font-size: clamp(30px, 4vw, 42px); letter-spacing: 1px; line-height: 1.1; color: var(--ink); }
+.m-sub { margin-top: 8px; text-align: center; }
+.m-sub small { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent); margin-right: 8px; letter-spacing: .5px; }
+.m-sub span { font-family: var(--font-hand); font-size: 26px; color: var(--ink); }
+
+/* Outlined pill buttons with offset shadow */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 52px; padding: 0 32px; border: 2px solid var(--line); border-radius: 40px;
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--ink);
+  background: var(--bg2); box-shadow: 4px 4px 0 var(--shadow); transition: transform .2s, box-shadow .2s;
+}
+.btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+.btn-accent { background: var(--accent); color: #fff; border-color: var(--line); }
+.lnk { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--ink); }
+
+/* Cards */
+.card { position: relative; background: var(--card); border-radius: 16px; padding: 34px; box-shadow: 0 10px 40px rgba(0,0,0,.04); overflow: hidden; }
+.kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--ink); }
+.kicker-accent { color: var(--accent); }
+.card h3 { font-size: 21px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.card p { font-size: 15px; color: var(--muted); }
+
+/* Hero name */
+.name { font-weight: 700; text-transform: uppercase; font-size: clamp(46px, 7vw, 92px); line-height: 1.12; letter-spacing: 1px; }
+.name .fill, .name .out { paint-order: stroke fill; -webkit-text-stroke: 4px var(--line); }
+.name .fill { color: var(--accent); text-shadow: 5px 5px 0 var(--shadow); }
+.name .out { color: var(--bg2); text-shadow: 5px 5px 0 var(--shadow); }
+.hand { font-family: var(--font-hand); }
+
+/* Inputs */
+.field { width: 100%; height: 54px; padding: 0 22px; border: 2px solid var(--line); border-radius: 30px; background: var(--bg2); color: var(--text); box-shadow: 4px 4px 0 var(--shadow); font-size: 16px; }
+textarea.field { height: 140px; padding: 16px 22px; border-radius: 24px; resize: vertical; }
+.label { display: block; margin: 0 0 8px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--ink); }
+.label b { color: var(--accent); }
+
+/* Reveal on scroll */
+.rv .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease; }
+.rv .reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  * { transition: none !important; animation: none !important; }
+}
+.blink { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }

@@ -1,39 +1,54 @@
 "use client";
 import { useState } from "react";
+import Dots from "./Dots";
 
-// Form đăng ký. Bước 3 sẽ nối form này vào cơ sở dữ liệu và gửi thông báo cho Tuyển.
+// Form đăng ký. Bước 3 sẽ nối vào cơ sở dữ liệu và báo cho Tuyển. Hiện chưa gửi đi đâu.
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
-  const field = "h-12 w-full rounded-xl border border-line bg-card px-4 text-base text-ink placeholder:text-muted";
-  if (sent)
-    return (
-      <div className="rounded-2xl border border-line bg-card p-6">
-        <p className="font-display text-xl font-bold">Đây là bản xem trước.</p>
-        <p className="mt-2 text-muted">Form sẽ lưu thông tin và báo cho Tuyển sau khi làm xong phần quản lý. Hiện chưa có gì được gửi đi.</p>
-        <button type="button" onClick={() => setSent(false)} className="mt-4 h-11 rounded-full border border-line px-5 font-medium">
-          Quay lại form
-        </button>
-      </div>
-    );
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSent(true);
-      }}
-      className="grid gap-3 rounded-2xl border border-line bg-card p-6"
-    >
-      <input id="name" name="name" required placeholder="Họ và tên" className={field} />
-      <input id="phone" name="phone" required inputMode="tel" placeholder="Số điện thoại hoặc Zalo" className={field} />
-      <select id="interest" name="interest" className={field} defaultValue="Thành viên">
-        <option>Thành viên</option>
-        <option>Khách hàng</option>
-        <option>Khách hàng VIP</option>
-      </select>
-      <textarea id="note" name="note" rows={3} placeholder="Bạn muốn hỏi gì?" className={`${field} h-auto py-3`} />
-      <button type="submit" className="h-12 rounded-full bg-accent font-medium text-white hover:opacity-90">
-        Gửi đăng ký
-      </button>
-    </form>
+    <div className="relative">
+      <Dots cols={6} rows={7} className="absolute -bottom-10 -left-12 hidden md:block" />
+      {sent ? (
+        <div className="card relative">
+          <h3>Đây là bản xem trước</h3>
+          <p className="mt-3">Form sẽ lưu thông tin và báo cho Tuyển sau khi làm xong phần quản lý. Hiện chưa có gì được gửi đi.</p>
+          <button type="button" onClick={() => setSent(false)} className="btn mt-6">Quay lại form</button>
+        </div>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSent(true);
+          }}
+          className="relative grid gap-6 sm:grid-cols-2"
+        >
+          <div>
+            <label htmlFor="name" className="label">Họ và tên <b>*</b></label>
+            <input id="name" name="name" required className="field" />
+          </div>
+          <div>
+            <label htmlFor="phone" className="label">Điện thoại / Zalo <b>*</b></label>
+            <input id="phone" name="phone" required inputMode="tel" className="field" />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="interest" className="label">Bạn quan tâm <b>*</b></label>
+            <select id="interest" name="interest" className="field" defaultValue="Thành viên">
+              <option>Thành viên</option>
+              <option>Khách hàng</option>
+              <option>Khách hàng VIP</option>
+              <option>Hợp tác lập trình</option>
+            </select>
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="note" className="label">Lời nhắn</label>
+            <textarea id="note" name="note" className="field" />
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-6 sm:col-span-2">
+            <span className="text-[13px] text-muted">* Thông tin chỉ dùng để Tuyển liên hệ lại.</span>
+            <button type="submit" className="btn">Gửi đăng ký</button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
