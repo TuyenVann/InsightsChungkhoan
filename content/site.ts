@@ -5,9 +5,9 @@ export const profile = {
   name: "Tuyển",
   role: "Nhà đầu tư chứng khoán · Developer",
   brand: "Tuyển Insights",
-  headline: "Đầu tư có kỷ luật, dựa trên dữ liệu.",
+  headline: "Chào, mình là Tuyển.",
   intro:
-    "Mình chia sẻ nhận định thị trường, chiến lược giao dịch và đồng hành cùng nhà đầu tư cá nhân trong cộng đồng Tuyển Insights.",
+    "Dân thể thao, developer và nhà đầu tư. Mình viết nhận định chứng khoán ở Tuyển Insights và kể chuyện tập luyện ở ALC – Anh Lính Chì.",
   // Điền số thật từ trang quản lý. Để trống thì hiện dấu gạch.
   stats: [
     { value: "", label: "năm trên thị trường" },
@@ -17,13 +17,48 @@ export const profile = {
 };
 
 export const nav = [
-  { href: "#gioi-thieu", label: "Giới thiệu" },
-  { href: "#dich-vu", label: "Dịch vụ" },
+  { href: "#ve-minh", label: "Về mình" },
+  { href: "#alc", label: "ALC" },
+  { href: "#dich-vu", label: "Chứng khoán" },
   { href: "#kinh-nghiem", label: "Kinh nghiệm" },
   { href: "#cong-dong", label: "Cộng đồng" },
   { href: "#bai-viet", label: "Bài viết" },
   { href: "#lien-he", label: "Liên hệ" },
 ];
+
+// Phần "Về mình". Bản nháp từ những gì Tuyển đã chia sẻ, Tuyển sửa lại theo giọng của mình.
+export const about = {
+  paragraphs: [
+    "Mình là Tuyển, đang sống ở Bảo Lộc. Mình tập Karate từ thời phổ thông, rồi học Đại học Thể dục Thể thao, chuyên ngành Giáo dục thể chất. Thể thao từng là phần rất quan trọng trong cuộc sống của mình, và giờ vẫn vậy.",
+    "Ngoài thể thao, mình là developer, và dùng nền tảng đó để tự xây công cụ phục vụ việc đầu tư. Mình chia sẻ nhận định thị trường và đồng hành cùng nhà đầu tư cá nhân trong cộng đồng Tuyển Insights.",
+  ],
+  facts: [
+    { label: "Sống tại", value: "Bảo Lộc" },
+    { label: "Học", value: "ĐH Thể dục Thể thao, Giáo dục thể chất" },
+    { label: "Nghề", value: "Developer · Nhà đầu tư" },
+    { label: "Thương hiệu", value: "Tuyển Insights · ALC" },
+  ],
+};
+
+// ALC – Anh Lính Chì. Lấy từ bản sắc thương hiệu ALC Tuyển đã xác định.
+export const alc = {
+  name: "ALC – Anh Lính Chì",
+  tagline: "Khiếm khuyết nhưng vẫn nhiệt huyết.",
+  quote: "Cơ thể mình thay đổi nhưng tình yêu cho thể thao thì không. Mình chỉ thay đổi cách chơi nó.",
+  intro:
+    "ALC là kênh của một người yêu thể thao, theo đuổi lối sống năng động và chủ động chăm sóc bản thân trong điều kiện vận động khác biệt. Không kể khổ, không phi thường, chỉ là trải nghiệm thật.",
+  sports: ["Nhảy dây", "Chạy bộ", "Hiking", "Trekking", "Bơi", "Calisthenics"],
+  values: [
+    { title: "Yêu thể thao", text: "Thể thao là một phần cuộc sống, không chỉ là thành tích." },
+    { title: "Kỷ luật", text: "Giữ thói quen tập và chăm sóc bản thân, kể cả ngày chán." },
+    { title: "Chủ động", text: "Không để hoàn cảnh quyết định toàn bộ cách sống." },
+    { title: "Chân thực", text: "Dám nói ngày tệ, buổi tập hỏng, sản phẩm dở." },
+    { title: "Tích cực", text: "Vui thật, chán thật, không lạc quan giả tạo." },
+    { title: "Trải nghiệm", text: "Sẵn sàng thử môn mới, nơi mới, điều mới." },
+  ],
+  pillars: ["Cảm xúc thể thao", "Adaptive Athlete", "Dinh dưỡng & phục hồi", "Lifestyle", "Cinematic", "Review"],
+  tiktok: "",
+};
 
 export const services = [
   {

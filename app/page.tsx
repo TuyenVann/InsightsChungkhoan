@@ -1,7 +1,6 @@
 import ThemeToggle from "@/components/ThemeToggle";
-import HeroChart from "@/components/HeroChart";
 import ContactForm from "@/components/ContactForm";
-import { profile, nav, services, experience, tiers, posts, contact } from "@/content/site";
+import { profile, about, alc, nav, services, experience, tiers, posts, contact } from "@/content/site";
 
 const wrap = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
 
@@ -53,20 +52,20 @@ export default function Home() {
 
       <main>
         {/* Hero */}
-        <section id="gioi-thieu" className="border-b border-line">
+        <section className="border-b border-line">
           <div className="grid lg:grid-cols-2">
             <div className="flex flex-col justify-center px-5 py-16 sm:px-8 lg:py-24 lg:pl-[max(2rem,calc((100vw-1240px)/2+2rem))]">
               <p className="font-medium text-muted">
-                {profile.name} · {profile.role}
+                {profile.role}
               </p>
               <h1 className="mt-4 text-4xl font-bold sm:text-[52px]">{profile.headline}</h1>
               <p className="mt-6 max-w-xl text-lg text-muted">{profile.intro}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#cong-dong" className="flex h-12 items-center rounded-full bg-ink px-6 font-medium text-bg">
-                  Xem quyền lợi khách hàng
+                <a href="#ve-minh" className="flex h-12 items-center rounded-full bg-ink px-6 font-medium text-bg">
+                  Tìm hiểu về mình
                 </a>
-                <a href="#bai-viet" className="flex h-12 items-center rounded-full border border-line px-6 font-medium">
-                  Đọc nhận định
+                <a href="#cong-dong" className="flex h-12 items-center rounded-full border border-line px-6 font-medium">
+                  Tham gia cộng đồng
                 </a>
               </div>
               <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-8">
@@ -78,27 +77,84 @@ export default function Home() {
                 ))}
               </dl>
             </div>
-            <div className="relative min-h-[360px] bg-mint text-mint-ink">
-              <div className="absolute inset-0 p-6 sm:p-10">
-                <HeroChart />
-              </div>
-              <div className="absolute bottom-6 left-6 flex items-center gap-3 rounded-full bg-white/90 py-2 pl-2 pr-5 text-[#0a0a0a] shadow-sm sm:bottom-10 sm:left-10">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-[#0a0a0a] font-display text-lg font-bold text-[#b8f5d0]">
-                  T
-                </span>
-                <span className="text-sm">
-                  <b className="block">Ảnh của bạn</b>
-                  sẽ đặt ở đây
-                </span>
+            <div className="relative grid min-h-[420px] place-items-center bg-mint text-mint-ink">
+              <div className="grid aspect-[4/5] w-[min(70%,380px)] place-items-center rounded-[28px] border-2 border-dashed border-[#0a0a0a]/40 bg-white/40 text-center">
+                <div>
+                  <p className="font-display text-7xl font-bold">T</p>
+                  <p className="mt-2 font-medium">Ảnh chân dung của bạn</p>
+                </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Về mình */}
+        <section className="py-20 sm:py-28">
+          <div className={`${wrap} grid gap-12 lg:grid-cols-[1fr_1.4fr]`}>
+            <SectionHead id="ve-minh" title="Về mình" />
+            <div>
+              {about.paragraphs.map((p) => (
+                <p key={p} className="mb-5 text-lg leading-relaxed">
+                  {p}
+                </p>
+              ))}
+              <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+                {about.facts.map((f) => (
+                  <div key={f.label} className="bg-bg p-5">
+                    <dt className="text-sm text-muted">{f.label}</dt>
+                    <dd className="mt-1 font-medium">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* ALC */}
+        <section className="bg-[#0a0a0a] py-20 text-[#f2f2f2] sm:py-28">
+          <div className={wrap}>
+            <div id="alc" className="grid gap-12 lg:grid-cols-2">
+              <div>
+                <p className="font-medium text-mint">{alc.name}</p>
+                <h2 className="mt-3 text-4xl font-bold sm:text-[52px]">{alc.tagline}</h2>
+                <p className="mt-6 max-w-xl text-lg opacity-75">{alc.intro}</p>
+                <div className="mt-8 flex flex-wrap gap-2">
+                  {alc.sports.map((s) => (
+                    <span key={s} className="rounded-full border border-white/20 px-4 py-1.5 text-sm">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+                {alc.tiktok ? (
+                  <a href={alc.tiktok} className="mt-8 inline-flex h-12 items-center rounded-full bg-mint px-6 font-medium text-[#0a0a0a]">
+                    Xem ALC trên TikTok
+                  </a>
+                ) : (
+                  <p className="mt-8 text-sm opacity-60">Link TikTok ALC: điền sau</p>
+                )}
+              </div>
+              <blockquote className="flex flex-col justify-center rounded-[28px] bg-mint p-8 text-[#0a0a0a] sm:p-12">
+                <p className="font-display text-2xl font-bold leading-snug sm:text-3xl">“{alc.quote}”</p>
+                <footer className="mt-6 font-medium">Tuyển · ALC</footer>
+              </blockquote>
+            </div>
+            <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-3">
+              {alc.values.map((v) => (
+                <div key={v.title} className="bg-[#0a0a0a] p-7">
+                  <h3 className="text-xl font-bold text-mint">{v.title}</h3>
+                  <p className="mt-2 opacity-75">{v.text}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-10 text-sm opacity-60">Nội dung trên kênh</p>
+            <p className="mt-2 text-lg">{alc.pillars.join(" · ")}</p>
           </div>
         </section>
 
         {/* Dịch vụ */}
         <section className="py-20 sm:py-28">
           <div className={wrap}>
-            <SectionHead id="dich-vu" title="Mình có thể giúp gì cho bạn" lead="Từ bản tin mỗi phiên tới đồng hành cùng danh mục của bạn." />
+            <SectionHead id="dich-vu" title="Đầu tư cùng Tuyển Insights" lead="Từ bản tin mỗi phiên tới đồng hành cùng danh mục của bạn." />
             <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
               {services.map((s) => (
                 <div key={s.title} className="bg-bg p-8">
