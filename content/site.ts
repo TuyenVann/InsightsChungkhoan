@@ -4,15 +4,21 @@ export const profile = {
   firstName: "Bùi Văn",
   lastName: "Tuyển",
   brand: "Tuyển",
-  roles: ["Software Developer", "Nhà đầu tư", "Anh Lính Chì"],
+  roles: ["Tư vấn chứng khoán", "Nhà đầu tư", "Software Developer", "Anh Lính Chì"],
   intro:
-    "Developer hơn 3 năm kinh nghiệm, nhà đầu tư chứng khoán và người mê thể thao. Mình viết nhận định ở Tuyển Insights và kể chuyện tập luyện ở ALC.",
+    "Tư vấn chứng khoán tại SSI, 7 năm đầu tư, 5 năm lập trình và là người mê thể thao. Mình viết nhận định ở Tuyển Insights và kể chuyện tập luyện ở ALC.",
   portrait: "images/portrait.webp",
+  badge: "Tư vấn chứng khoán · SSI",
   stats: [
-    { value: "3", plus: true, top: "Năm", bottom: "lập trình" },
-    { value: "6", plus: false, top: "Môn", bottom: "đang tập" },
+    { value: "7", plus: true, top: "Năm", bottom: "đầu tư" },
+    { value: "5", plus: true, top: "Năm", bottom: "lập trình" },
   ],
   backdrop: "Insights",
+};
+
+export const links = {
+  zaloGroup: "https://zalo.me/g/0emrlpv3hf8ngfgc6e8s",
+  openAccount: "https://iboard.ssi.com.vn/open-account?mgm=8D0924",
 };
 
 export const socials = {
@@ -36,13 +42,14 @@ export const menu = [
 
 export const about = {
   paragraphs: [
-    "Mình là Bùi Văn Tuyển, Software Developer hơn 3 năm kinh nghiệm xây dựng ứng dụng web, desktop và mobile trong mảng tự động hoá marketing online. Mình làm cả backend lẫn frontend, tích hợp API và tối ưu trải nghiệm người dùng.",
-    "Trước khi code, mình là dân thể thao: tập Karate từ thời phổ thông, học Đại học Thể dục Thể thao chuyên ngành Giáo dục thể chất. Giờ mình vẫn tập đều và chia sẻ hành trình đó ở kênh ALC – Anh Lính Chì.",
-    "Song song, mình đầu tư chứng khoán, dùng nền tảng developer để tự xây công cụ theo dõi thị trường, và chia sẻ nhận định cùng cộng đồng Tuyển Insights.",
+    "Mình là Bùi Văn Tuyển. Hiện mình làm tư vấn chứng khoán tại SSI, đồng hành cùng nhà đầu tư cá nhân từ lúc mở tài khoản, xây dựng danh mục đến theo dõi và quản trị rủi ro mỗi ngày.",
+    "Mình đã đầu tư chứng khoán 7 năm, đi qua đủ các nhịp tăng, giảm và đi ngang của thị trường. Điều mình rút ra là đầu tư bền vững đến từ kỷ luật và kế hoạch rõ ràng, không phải từ tin đồn hay cảm xúc. Đó cũng là tinh thần mình mang vào cộng đồng Tuyển Insights: nhận định có cơ sở, chiến lược có điểm vào, điểm cắt lỗ và tỷ trọng cụ thể.",
+    "Trước khi chuyển hẳn sang chứng khoán, mình có 5 năm làm Software Developer, xây ứng dụng web, desktop và mobile trong mảng tự động hoá marketing. Nền tảng đó giúp mình làm việc với dữ liệu nhanh hơn và tự xây công cụ theo dõi thị trường cho mình và khách hàng.",
+    "Ngoài công việc, mình là dân thể thao: tập Karate từ thời phổ thông, học Đại học Thể dục Thể thao chuyên ngành Giáo dục thể chất. Giờ mình vẫn tập đều và chia sẻ hành trình đó ở kênh ALC – Anh Lính Chì.",
   ],
   facts: [
-    { label: "Nghề", value: "Software Developer" },
-    { label: "Đang làm", value: "Modelty Strategy & Consulting" },
+    { label: "Đang làm", value: "Tư vấn chứng khoán tại SSI" },
+    { label: "Kinh nghiệm", value: "7 năm đầu tư · 5 năm lập trình" },
     { label: "Học", value: "FPT Polytechnic · ĐH Thể dục Thể thao" },
     { label: "Thương hiệu", value: "Tuyển Insights · ALC" },
   ],
@@ -66,9 +73,9 @@ export const services = [
   {
     kicker: "Cộng đồng",
     title: "Đồng hành cùng khách hàng",
-    text: "Hỗ trợ mở tài khoản, xây dựng danh mục và theo dõi định kỳ cho khách hàng trong nhóm.",
-    link: "#cong-dong",
-    linkLabel: "Xem quyền lợi",
+    text: "Hỗ trợ mở tài khoản SSI, xây dựng danh mục và theo dõi định kỳ cho khách hàng trong nhóm.",
+    link: "https://iboard.ssi.com.vn/open-account?mgm=8D0924",
+    linkLabel: "Mở tài khoản",
   },
   {
     kicker: "Lập trình",
@@ -156,9 +163,15 @@ export const education: Entry[] = [
 
 export const experience: Entry[] = [
   {
+    title: "SSI",
+    sub: "Tư vấn chứng khoán",
+    period: "Hiện tại",
+    text: "Tư vấn đầu tư, hỗ trợ khách hàng mở tài khoản, xây dựng danh mục và theo dõi thị trường mỗi ngày.",
+  },
+  {
     title: "Modelty Strategy & Consulting",
     sub: "Software Developer",
-    period: "08/2024 – nay",
+    period: "Từ 08/2024",
     text: "Backend NestJS và frontend ReactJS/NextJS, thiết kế database, tích hợp API bên thứ ba và message queue, triển khai AWS EC2, caching với Redis.",
   },
   {
@@ -182,6 +195,8 @@ export const tiers = [
   {
     kicker: "Cho người mới",
     name: "Thành viên",
+    cta: "Vào nhóm Zalo",
+    href: "https://zalo.me/g/0emrlpv3hf8ngfgc6e8s",
     price: "0đ",
     text: "Theo dõi thị trường cùng cộng đồng, không mất phí.",
     items: [
@@ -193,8 +208,10 @@ export const tiers = [
     popular: false,
   },
   {
-    kicker: "Mở tài khoản qua mình",
+    kicker: "Mở tài khoản SSI qua mình",
     name: "Khách hàng",
+    cta: "Mở tài khoản",
+    href: "https://iboard.ssi.com.vn/open-account?mgm=8D0924",
     price: "Mở TK",
     text: "Điều kiện cụ thể Tuyển sẽ điền trong trang quản lý.",
     items: [
@@ -208,6 +225,8 @@ export const tiers = [
   {
     kicker: "Cho danh mục lớn",
     name: "Khách hàng VIP",
+    cta: "Liên hệ",
+    href: "#lien-he",
     price: "VIP",
     text: "Cho tài khoản đạt ngưỡng giá trị Tuyển đặt ra.",
     items: [

@@ -8,7 +8,7 @@ import Accordion from "@/components/Accordion";
 import ContactForm from "@/components/ContactForm";
 import { Arrow, Check, Glyph } from "@/components/Icons";
 import {
-  profile, menu, about, services, skills, workTabs, works, alc,
+  profile, links, menu, about, services, skills, workTabs, works, alc,
   education, experience, testimonials, tiers, posts, contact,
 } from "@/content/site";
 
@@ -61,7 +61,7 @@ export default function Home() {
               <p className="reveal mt-7 max-w-[520px] text-muted">{profile.intro}</p>
               <SocialLinks className="reveal mt-7" />
               <div className="reveal mt-10 flex flex-wrap items-center gap-0">
-                <a href="#cong-dong" className="btn">Tham gia nhóm</a>
+                <a href={links.zaloGroup} target="_blank" rel="noreferrer" className="btn">Tham gia nhóm Zalo</a>
                 <span className="h-[2px] w-10 bg-ink" aria-hidden="true" />
                 <a href="#ve-minh" className="lnk pl-5">Về mình</a>
               </div>
@@ -69,6 +69,9 @@ export default function Home() {
 
             <div className="reveal relative mx-auto w-full max-w-[520px]">
               <Dots cols={5} rows={6} className="absolute right-0 top-[8%]" />
+              <div className="absolute left-[-4%] top-[30%] z-10 rounded-full border-2 border-line bg-accent px-5 py-2.5 text-[13px] font-bold uppercase tracking-wide text-white shadow-[4px_4px_0_var(--shadow)]">
+                {profile.badge}
+              </div>
               <Dots cols={5} rows={5} className="absolute bottom-[2%] left-[-6%]" />
               <div className="relative aspect-[1/1.25] w-full">
                 <div className="absolute bottom-0 left-0 aspect-square w-full rounded-full bg-accent" />
@@ -153,7 +156,7 @@ export default function Home() {
                   <p className="kicker">{s.kicker}</p>
                   <h3 className="mt-8">{s.title}</h3>
                   <p className="mt-4">{s.text}</p>
-                  <a href={s.link} className="lnk absolute bottom-8 left-[34px] inline-flex items-center gap-2 !normal-case !text-[14px]">
+                  <a href={s.link} {...(s.link.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className="lnk absolute bottom-8 left-[34px] inline-flex items-center gap-2 !normal-case !text-[14px]">
                     {s.linkLabel} <Arrow className="h-4 w-4 text-accent" />
                   </a>
                   <Dots cols={4} rows={4} className="absolute bottom-4 right-4 opacity-80" />
@@ -265,8 +268,8 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
-                  <a href="#lien-he" className="btn btn-accent w-full">
-                    Đăng ký <Arrow className="h-4 w-4" />
+                  <a href={t.href} {...(t.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className="btn btn-accent w-full">
+                    {t.cta} <Arrow className="h-4 w-4" />
                   </a>
                   <Dots cols={3} rows={4} className="absolute bottom-24 right-3 opacity-60" />
                 </div>
