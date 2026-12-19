@@ -48,6 +48,9 @@ export default function Home() {
                 <span className="absolute bottom-0 left-0 h-7 w-7 rounded-full border-2 border-ink bg-bg2 shadow-[3px_3px_0_var(--shadow)]" />
               </div>
               <Dots cols={6} rows={7} className="absolute -bottom-36 -left-16 hidden lg:block" />
+              <p className="reveal mb-6 inline-block rounded-full border-2 border-line bg-accent px-5 py-2 text-[12px] font-bold uppercase tracking-wide text-white shadow-[3px_3px_0_var(--shadow)]">
+                {profile.badge}
+              </p>
               <p className="reveal text-[14px] font-bold uppercase tracking-wide text-ink">
                 Xin chào, <span className="text-accent">mình là</span>
               </p>
@@ -69,9 +72,6 @@ export default function Home() {
 
             <div className="reveal relative mx-auto w-full max-w-[520px]">
               <Dots cols={5} rows={6} className="absolute right-0 top-[8%]" />
-              <div className="absolute left-[-4%] top-[30%] z-10 rounded-full border-2 border-line bg-accent px-5 py-2.5 text-[13px] font-bold uppercase tracking-wide text-white shadow-[4px_4px_0_var(--shadow)]">
-                {profile.badge}
-              </div>
               <Dots cols={5} rows={5} className="absolute bottom-[2%] left-[-6%]" />
               <div className="relative aspect-[1/1.25] w-full">
                 <div className="absolute bottom-0 left-0 aspect-square w-full rounded-full bg-accent" />
