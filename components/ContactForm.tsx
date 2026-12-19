@@ -31,7 +31,7 @@ export default function ContactForm() {
         <option>Khách hàng VIP</option>
       </select>
       <textarea id="note" name="note" rows={3} placeholder="Bạn muốn hỏi gì?" className={`${field} h-auto py-3`} />
-      <button type="submit" className="h-12 rounded-full bg-ink font-medium text-bg hover:opacity-90">
+      <button type="submit" className="h-12 rounded-full bg-accent font-medium text-white hover:opacity-90">
         Gửi đăng ký
       </button>
     </form>
