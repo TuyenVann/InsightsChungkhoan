@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import { Dancing_Script, Josefin_Sans } from "next/font/google";
 import "./globals.css";
+
+// next/font tự host font cùng domain, preload và chống nhảy layout; thay cho @import Google Fonts (chặn render).
+const sans = Josefin_Sans({ subsets: ["latin", "vietnamese"], weight: ["300", "400", "600", "700"], variable: "--font-josefin" });
+const hand = Dancing_Script({ subsets: ["latin", "vietnamese"], weight: ["500", "700"], variable: "--font-dancing" });
 
 export const metadata: Metadata = {
   title: "Bùi Văn Tuyển · Developer, nhà đầu tư, ALC",
@@ -11,7 +16,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t===
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning className={`${sans.variable} ${hand.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

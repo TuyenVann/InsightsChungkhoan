@@ -1,7 +1,7 @@
 "use client";
 import { useTransition } from "react";
 import { editSignup } from "@/lib/actions/admin";
-import { statusLabel } from "@/lib/format";
+import { STATUS_LABEL } from "@/modules/signups/signup.format";
 
 // Đổi trạng thái là lưu ngay, không cần bấm nút.
 export default function StatusSelect({ id, status, tone }: { id: number; status: string; tone: string }) {
@@ -19,7 +19,7 @@ export default function StatusSelect({ id, status, tone }: { id: number; status:
         start(() => editSignup(fd));
       }}
     >
-      {Object.entries(statusLabel).map(([v, l]) => (
+      {Object.entries(STATUS_LABEL).map(([v, l]) => (
         <option key={v} value={v}>
           {l}
         </option>

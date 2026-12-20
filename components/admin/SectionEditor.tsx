@@ -1,7 +1,8 @@
 "use client";
 import { useId, useState, useTransition } from "react";
-import type { Field, Section } from "@/content/sections";
-import { emptyValue } from "@/content/sections";
+import type { Field } from "@/modules/content/content.fields";
+import type { Section } from "@/modules/content/content.sections";
+import { emptyValue } from "@/modules/content/content.fields";
 import { saveSection, resetSection, type ActionResult } from "@/lib/actions/admin";
 
 type Obj = Record<string, unknown>;

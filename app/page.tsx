@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Header from "@/components/Header";
 import Reveal from "@/components/Reveal";
 import TypedRole from "@/components/TypedRole";
@@ -7,7 +8,7 @@ import Works from "@/components/Works";
 import Accordion from "@/components/Accordion";
 import ContactForm from "@/components/ContactForm";
 import { Arrow, Check, Glyph } from "@/components/Icons";
-import { getSiteContent } from "@/lib/content";
+import { getPublicContentService } from "@/lib/container";
 
 function Title({ title, small, hand }: { title: string; small: string; hand: string }) {
   return (
@@ -21,6 +22,9 @@ function Title({ title, small, hand }: { title: string; small: string; hand: str
   );
 }
 
+// Đường dẫn ảnh nhập trong Admin: "images/a.webp" → "/images/a.webp"; link http(s) giữ nguyên.
+const assetUrl = (src: string) => (/^(https?:)?\/\//.test(src) || src.startsWith("/") ? src : `/${src}`);
+
 const Ghost = ({ text }: { text: string }) => (
   <span className="ghost" aria-hidden="true">
     {text}
@@ -31,7 +35,7 @@ export default async function Home() {
   const {
     profile, links, socials, menu, about, services, skills, workTabs, works, alc,
     education, experience, testimonials, tiers, posts, contact,
-  } = await getSiteContent();
+  } = await getPublicContentService().getSiteContent();
   return (
     <>
       <Header brand={profile.brand} menu={menu} socials={socials} />
@@ -91,8 +95,16 @@ export default async function Home() {
                     maskRepeat: "no-repeat",
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={profile.portrait} alt={`Ảnh chân dung ${profile.firstName} ${profile.lastName}`} className="absolute bottom-0 left-1/2 w-[96%] -translate-x-1/2" />
+                  {/* Ảnh LCP: next/image tự chọn kích thước theo màn hình, ưu tiên tải trước. */}
+                  <Image
+                    src={assetUrl(profile.portrait)}
+                    alt={`Ảnh chân dung ${profile.firstName} ${profile.lastName}`}
+                    width={1000}
+                    height={1275}
+                    sizes="(max-width: 1024px) 90vw, 500px"
+                    priority
+                    className="absolute bottom-0 left-1/2 h-auto w-[96%] -translate-x-1/2"
+                  />
                 </div>
               </div>
               {profile.stats.map((s, i) => (

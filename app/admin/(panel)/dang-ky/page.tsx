@@ -1,23 +1,22 @@
-import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
-import { listSignups } from "@/lib/store";
-import { fmtTime, statusLabel, statusTone, zaloLink } from "@/lib/format";
+import { requireAdmin } from "@/lib/container";
 import { editSignup } from "@/lib/actions/admin";
 import StatusSelect from "@/components/admin/StatusSelect";
+import { fmtTime, STATUS_LABEL, STATUS_TONE, zaloLink } from "@/modules/signups/signup.format";
+import { SignupStatusSchema } from "@/modules/signups/signup.schema";
+import { SIGNUP_STATUSES } from "@/modules/signups/signup.types";
 
-const filters = [{ id: "all", label: "Tất cả" }, ...Object.entries(statusLabel).map(([id, label]) => ({ id, label }))];
+const filters = [{ id: "all", label: "Tất cả" }, ...SIGNUP_STATUSES.map((id) => ({ id, label: STATUS_LABEL[id] }))];
 
 export default async function Signups({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  await requireAdmin();
-  const { status = "all", q = "" } = await searchParams;
-  const all = await listSignups();
-  const needle = q.trim().toLowerCase();
-  const rows = all.filter(
-    (s) =>
-      (status === "all" || s.status === status) &&
-      (!needle || s.name.toLowerCase().includes(needle) || s.phone.includes(needle)),
-  );
-  const count = (id: string) => (id === "all" ? all.length : all.filter((s) => s.status === id).length);
+  const [{ signups }, params] = await Promise.all([requireAdmin(), searchParams]);
+  const parsedStatus = SignupStatusSchema.safeParse(params.status);
+  const status = parsedStatus.success ? parsedStatus.data : undefined;
+  const q = (params.q ?? "").trim();
+  // Lọc và tìm trong database; số đếm cho các nút lọc là truy vấn đếm riêng.
+  const [rows, stats] = await Promise.all([signups.list({ status, q }), signups.stats()]);
+  const count = (id: string) => (id === "all" ? stats.total : stats.byStatus[id as keyof typeof stats.byStatus]);
+  const active = status ?? "all";
 
   return (
     <div>
@@ -34,13 +33,13 @@ export default async function Signups({ searchParams }: { searchParams: Promise<
           <Link
             key={f.id}
             href={f.id === "all" ? "/admin/dang-ky" : `/admin/dang-ky?status=${f.id}`}
-            className={`a-btn a-btn-sm ${status === f.id ? "a-btn-primary" : ""}`}
+            className={`a-btn a-btn-sm ${active === f.id ? "a-btn-primary" : ""}`}
           >
             {f.label} · {count(f.id)}
           </Link>
         ))}
         <form className="ml-auto w-full sm:w-64">
-          {status !== "all" && <input type="hidden" name="status" value={status} />}
+          {status && <input type="hidden" name="status" value={status} />}
           <input name="q" defaultValue={q} placeholder="Tìm tên hoặc số điện thoại" className="a-input" />
         </form>
       </div>
@@ -80,7 +79,7 @@ export default async function Signups({ searchParams }: { searchParams: Promise<
                     </form>
                   </td>
                   <td>
-                    <StatusSelect id={s.id} status={s.status} tone={statusTone[s.status]} />
+                    <StatusSelect id={s.id} status={s.status} tone={STATUS_TONE[s.status]} />
                   </td>
                 </tr>
               ))}
