@@ -54,7 +54,8 @@ export const sections: Section[] = [
         { type: "strings", key: "roles", label: "Vai trò chạy chữ", help: "Mỗi dòng một vai trò" },
         ta("intro", "Giới thiệu ngắn"),
         t("badge", "Huy hiệu phía trên lời chào"),
-        t("portrait", "Ảnh chân dung", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
+        t("portrait", "Ảnh chân dung (trang chủ)", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
+        t("portfolioPhoto", "Ảnh toàn thân (Portfolio)", "Ảnh tách nền, dáng đứng dọc. Ví dụ images/portfolio.webp"),
         t("backdrop", "Chữ mờ phía sau"),
         {
           type: "list",

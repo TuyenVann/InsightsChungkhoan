@@ -8,6 +8,8 @@ export const profile = {
   intro:
     "Tư vấn chứng khoán tại SSI, 7 năm đầu tư, 5 năm lập trình và là người mê thể thao. Mình viết nhận định ở Tuyển Insights và kể chuyện tập luyện ở ALC.",
   portrait: "images/portrait.webp",
+  /** Ảnh toàn thân tách nền ở đầu trang Portfolio. */
+  portfolioPhoto: "images/portfolio.webp",
   badge: "Tư vấn chứng khoán · SSI",
   stats: [
     { value: "7", plus: true, top: "Năm", bottom: "đầu tư" },
