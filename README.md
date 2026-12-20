@@ -1,9 +1,11 @@
-# Portfolio · Tuyển Insights
+# Insights Chứng Khoán · Bùi Văn Tuyển
 
-Trang giới thiệu cá nhân: kinh nghiệm, dịch vụ, cộng đồng và quyền lợi khách hàng, bài viết chứng khoán, form đăng ký.
+- `/` trang tư vấn chứng khoán (không có menu): dịch vụ, gói cộng đồng, liên hệ + form đăng ký.
+- `/tuyen` portfolio: về mình, kỹ năng, dự án & ALC, hành trình.
+- `/tuyen/khoanh-khac` ảnh kiểu Pinterest theo năm, lọc theo nhóm, bấm ảnh xem lớn.
+- `/admin` trang quản lý: nội dung theo từng trang, Khoảnh khắc (tải ảnh), khách đăng ký.
 
-- Next.js 16 (App Router), Tailwind CSS 4, TypeScript
-- Nội dung hiện nằm trong `content/site.ts` (sẽ chuyển sang trang quản lý ở bước sau)
+Next.js 16 (App Router), Tailwind CSS 4, TypeScript, Supabase. Nội dung mặc định ở `content/site.ts`, bản sửa trong Admin lưu ở Supabase.
 
 ```bash
 npm install
@@ -36,5 +38,13 @@ Cài đặt đăng nhập:
 1. Supabase > **Authentication > Sign In / Providers**: tắt "Allow new users to sign up".
 2. **Authentication > Users > Add user**: tạo tài khoản bằng email và mật khẩu của bạn (tick Auto Confirm).
 3. Email đó phải có trong bảng `admins` (file `schema.sql` đã thêm sẵn). Thêm admin khác: `insert into public.admins (email) values ('...');`
+
+## Khoảnh khắc (Supabase Storage)
+
+Chạy lại `supabase/schema.sql` trong SQL Editor (an toàn khi chạy nhiều lần): tạo bảng `moments` và bucket `moments` (public, tối đa 5 MB, chỉ nhận ảnh; chỉ admin tải lên/xoá). Ảnh được nén sang WebP ngay trên trình duyệt trước khi tải lên, thường còn 200–500 KB.
+
+## Giữ Supabase không bị tạm dừng
+
+Gói Free của Supabase tạm dừng project sau 1 tuần không có truy cập. `vercel.json` khai báo Vercel Cron gọi `/api/keepalive` mỗi ngày lúc 08:00 giờ VN (chỉ chạy trên production). Nên thêm biến `CRON_SECRET` (chuỗi ngẫu nhiên bất kỳ) trên Vercel để chỉ Vercel Cron gọi được route này.
 
 Muốn xem thử Admin khi chưa có Supabase: chạy `npm run dev:demo` (không cần đăng nhập, dữ liệu lưu tạm trong `.data/`). `npm run dev` thường và bản production không bao giờ bật chế độ này: thiếu cấu hình thì `/admin` chuyển về trang chủ.

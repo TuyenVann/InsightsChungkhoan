@@ -18,6 +18,15 @@ import { LocalSignupRepository } from "@/modules/signups/local-signup.repository
 import { NullSignupRepository } from "@/modules/signups/null-signup.repository";
 import { NoopNotifier, ResendNotifier, type SignupNotifier } from "@/modules/signups/signup.notifier";
 import { SignupAdminService, SignupSubmitService } from "@/modules/signups/signup.service";
+import type { MomentRepository } from "@/modules/moments/moment.repository";
+import { SupabaseMomentRepository } from "@/modules/moments/supabase-moment.repository";
+import { LocalMomentRepository } from "@/modules/moments/local-moment.repository";
+import { NullMomentRepository } from "@/modules/moments/null-moment.repository";
+import { MomentAdminService, MomentService } from "@/modules/moments/moment.service";
+import type { MediaStorage } from "@/modules/media/media.storage";
+import { SupabaseMediaStorage } from "@/modules/media/supabase-media.storage";
+import { LocalMediaStorage } from "@/modules/media/local-media.storage";
+import { NullMediaStorage } from "@/modules/media/null-media.storage";
 
 /**
  * Composition root: nơi DUY NHẤT quyết định dùng Supabase, demo hay "chưa cấu hình".
@@ -27,8 +36,17 @@ type Mode = "supabase" | "demo" | "off";
 const mode: Mode = hasSupabase ? "supabase" : demoMode ? "demo" : "off";
 
 // Bản demo dùng chung một instance để hàng đợi ghi file không bị tách đôi.
-const local = mode === "demo" ? { content: new LocalContentRepository(), signups: new LocalSignupRepository() } : null;
-const nulls = { content: new NullContentRepository(), signups: new NullSignupRepository() };
+const MOMENTS_BUCKET = "moments";
+const local =
+  mode === "demo"
+    ? {
+        content: new LocalContentRepository(),
+        signups: new LocalSignupRepository(),
+        moments: new LocalMomentRepository(),
+        media: new LocalMediaStorage(MOMENTS_BUCKET),
+      }
+    : null;
+const nulls = { content: new NullContentRepository(), signups: new NullSignupRepository(), moments: new NullMomentRepository(), media: new NullMediaStorage() };
 
 function contentRepo(db: () => SupabaseClient): ContentRepository {
   if (mode === "supabase") return new SupabaseContentRepository(db());
@@ -38,6 +56,16 @@ function contentRepo(db: () => SupabaseClient): ContentRepository {
 function signupRepo(db: () => SupabaseClient): SignupRepository {
   if (mode === "supabase") return new SupabaseSignupRepository(db());
   return local?.signups ?? nulls.signups;
+}
+
+function momentRepo(db: () => SupabaseClient): MomentRepository {
+  if (mode === "supabase") return new SupabaseMomentRepository(db());
+  return local?.moments ?? nulls.moments;
+}
+
+function momentMedia(db: () => SupabaseClient): MediaStorage {
+  if (mode === "supabase") return new SupabaseMediaStorage(db(), MOMENTS_BUCKET);
+  return local?.media ?? nulls.media;
 }
 
 function createNotifier(): SignupNotifier {
@@ -54,6 +82,9 @@ export const getPublicContentService = () => (publicContent ??= new ContentServi
 let submit: SignupSubmitService | undefined;
 export const getSignupSubmitService = () => (submit ??= new SignupSubmitService(signupRepo(getPublicClient), createNotifier()));
 
+let publicMoments: MomentService | undefined;
+export const getPublicMomentService = () => (publicMoments ??= new MomentService(momentRepo(getPublicClient), momentMedia(getPublicClient)));
+
 // ---- Phía admin: theo từng request (cookie đăng nhập) ----
 /** React cache: trong một request, layout và page dùng chung một client và một lần kiểm tra quyền. */
 export const getAdminContext = cache(async () => {
@@ -64,6 +95,7 @@ export const getAdminContext = cache(async () => {
     auth,
     content: new ContentService(content, content),
     signups: new SignupAdminService(signupRepo(() => db!)),
+    moments: new MomentAdminService(momentRepo(() => db!), momentMedia(() => db!)),
   };
 });
 

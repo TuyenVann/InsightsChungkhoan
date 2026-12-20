@@ -1,4 +1,4 @@
-// Toàn bộ nội dung của trang. Ở bước 3 phần này chuyển sang trang quản lý để Tuyển tự sửa.
+// Nội dung mặc định của các trang. Phần nào đã lưu trong Admin thì bản lưu được dùng thay.
 
 export const profile = {
   firstName: "Bùi Văn",
@@ -28,16 +28,12 @@ export const socials = {
   github: "https://github.com/TuyenVann",
 };
 
+// Menu ☰ của các trang phụ. Trang chủ (tư vấn) không có menu.
 export const menu = [
-  { href: "#home", label: "Trang chủ" },
-  { href: "#ve-minh", label: "Về mình" },
-  { href: "#dich-vu", label: "Dịch vụ" },
-  { href: "#ky-nang", label: "Kỹ năng" },
-  { href: "#du-an", label: "Dự án & ALC" },
-  { href: "#hanh-trinh", label: "Hành trình" },
-  { href: "#cong-dong", label: "Cộng đồng" },
-  { href: "#bai-viet", label: "Bài viết" },
-  { href: "#lien-he", label: "Liên hệ" },
+  { href: "/", label: "Trang chủ" },
+  { href: "/tuyen", label: "Portfolio" },
+  { href: "/tuyen/khoanh-khac", label: "Khoảnh khắc" },
+  { href: "/#lien-he", label: "Liên hệ" },
 ];
 
 export const about = {
@@ -60,8 +56,8 @@ export const services = [
     kicker: "Chứng khoán",
     title: "Nhận định thị trường",
     text: "Bản tin mỗi phiên: xu hướng chỉ số, dòng tiền, nhóm ngành đáng chú ý và các mốc cần theo dõi.",
-    link: "#bai-viet",
-    linkLabel: "Đọc nhận định",
+    link: "https://zalo.me/g/0emrlpv3hf8ngfgc6e8s",
+    linkLabel: "Vào nhóm Zalo",
   },
   {
     kicker: "Chứng khoán",
@@ -237,12 +233,6 @@ export const tiers = [
     ],
     popular: false,
   },
-];
-
-export const posts = [
-  { date: "18/12/2026", title: "Thị trường tuần tới: các mốc cần theo dõi", excerpt: "Tóm tắt diễn biến tuần qua và kịch bản cho tuần mới.", art: "Nhận định" },
-  { date: "15/12/2026", title: "Quản trị rủi ro: cắt lỗ thế nào cho đúng", excerpt: "Ba nguyên tắc giúp bảo toàn vốn trong giai đoạn biến động.", art: "Kiến thức" },
-  { date: "10/12/2026", title: "Nhóm ngân hàng: điều gì dẫn dắt dòng tiền", excerpt: "Góc nhìn về định giá và lợi nhuận của nhóm ngân hàng.", art: "Ngành" },
 ];
 
 // Để trống thì hiện "Cập nhật sau".

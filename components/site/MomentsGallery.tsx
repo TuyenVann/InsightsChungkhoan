@@ -1,0 +1,173 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import Image from "next/image";
+import { CATEGORY_LABEL, MOMENT_CATEGORIES, type Moment, type MomentCategory } from "@/modules/moments/moment.types";
+
+type Filter = "all" | MomentCategory;
+
+const fmtDate = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+
+/** Gom theo năm trong một lượt (danh sách đã sắp mới nhất trước). */
+function byYear(list: Moment[]) {
+  const out: { year: string; items: Moment[] }[] = [];
+  for (const m of list) {
+    const year = m.taken_on.slice(0, 4);
+    const last = out[out.length - 1];
+    if (last?.year === year) last.items.push(m);
+    else out.push({ year, items: [m] });
+  }
+  return out;
+}
+
+// Lưới ảnh kiểu Pinterest (CSS columns, không cần JS tính vị trí), lọc theo nhóm, bấm ảnh mở lightbox.
+export default function MomentsGallery({ moments }: { moments: Moment[] }) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [open, setOpen] = useState<number | null>(null);
+
+  const counts = useMemo(() => {
+    const c = { all: moments.length } as Record<Filter, number>;
+    for (const m of moments) c[m.category] = (c[m.category] ?? 0) + 1;
+    return c;
+  }, [moments]);
+  const shown = useMemo(() => (filter === "all" ? moments : moments.filter((m) => m.category === filter)), [moments, filter]);
+  const years = useMemo(() => byYear(shown), [shown]);
+  // Vị trí trong `shown` để lightbox đi tới/lui đúng thứ tự đang xem.
+  const indexOf = useMemo(() => new Map(shown.map((m, i) => [m.id, i])), [shown]);
+
+  const tabs: { value: Filter; label: string }[] = [{ value: "all", label: "Tất cả" }, ...MOMENT_CATEGORIES];
+
+  if (moments.length === 0) {
+    return (
+      <div className="reveal card mx-auto max-w-xl text-center">
+        <p className="hand text-[30px] font-bold text-ink">Sắp có ảnh</p>
+        <p className="mt-2">Những khoảnh khắc đầu tiên đang được chọn lọc. Quay lại sau nhé.</p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="mb-12 flex flex-wrap justify-center gap-3" role="tablist" aria-label="Lọc theo nhóm">
+        {tabs.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            role="tab"
+            aria-selected={filter === t.value}
+            onClick={() => setFilter(t.value)}
+            disabled={!counts[t.value]}
+            className={`rounded-full border-2 border-line px-5 py-2 text-[13px] font-bold uppercase tracking-wide shadow-[3px_3px_0_var(--shadow)] transition-colors disabled:opacity-40 ${
+              filter === t.value ? "bg-accent text-white" : "bg-bg2 text-ink hover:text-accent"
+            }`}
+          >
+            {t.label} <span className="opacity-70">{counts[t.value] ?? 0}</span>
+          </button>
+        ))}
+      </div>
+
+      {years.map(({ year, items }) => (
+        <section key={year} className="mb-14" aria-label={`Năm ${year}`}>
+          <h2 className="mb-6 flex items-center gap-4 text-[26px] font-bold text-ink">
+            {year}
+            <span className="h-[2px] w-24 bg-ink" aria-hidden="true" />
+            <span className="text-[13px] font-normal text-muted">{items.length} ảnh</span>
+          </h2>
+          <div className="columns-2 gap-4 md:columns-3 md:gap-5">
+            {items.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setOpen(indexOf.get(m.id)!)}
+                className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-2xl border-2 border-line bg-card text-left shadow-[4px_4px_0_var(--shadow)] md:mb-5"
+              >
+                <Image
+                  src={m.url}
+                  alt={m.caption}
+                  width={m.width}
+                  height={m.height}
+                  sizes="(max-width: 768px) 50vw, 380px"
+                  className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-[13px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <b className="block">{m.caption}</b>
+                  {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {open !== null && shown[open] && <Lightbox list={shown} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+function Lightbox({ list, index, onIndex, onClose }: { list: Moment[]; index: number; onIndex: (i: number) => void; onClose: () => void }) {
+  const m = list[index];
+  const go = useCallback((d: number) => onIndex((index + d + list.length) % list.length), [index, list.length, onIndex]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight") go(1);
+      else if (e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", key);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+    };
+  }, [go, onClose]);
+
+  // Portal ra <body>: tránh bị kẹt trong stacking context của section (header nằm đè lên).
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={m.caption} className="fixed inset-0 z-[60] flex flex-col bg-black/95 text-white backdrop-blur-sm" onClick={onClose}>
+      <div className="flex items-center justify-between p-4 text-[13px]">
+        <span className="opacity-70">
+          {index + 1} / {list.length}
+        </span>
+        <button type="button" onClick={onClose} aria-label="Đóng" className="grid h-11 w-11 place-items-center rounded-full border border-white/30">
+          <svg className="h-5 w-5" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+      </div>
+      <div className="relative min-h-0 flex-1" onClick={(e) => e.stopPropagation()}>
+        <Image key={m.id} src={m.url} alt={m.caption} fill sizes="100vw" className="object-contain" />
+        {list.length > 1 && (
+          <>
+            <NavBtn side="left" onClick={() => go(-1)} />
+            <NavBtn side="right" onClick={() => go(1)} />
+          </>
+        )}
+      </div>
+      <div className="mx-auto w-full max-w-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>
+        <p className="text-[17px] font-bold">{m.caption}</p>
+        <p className="mt-1 text-[13px] opacity-70">
+          {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
+        </p>
+        {m.story && <p className="mx-auto mt-3 max-h-32 max-w-2xl overflow-y-auto whitespace-pre-line text-[15px] opacity-90">{m.story}</p>}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function NavBtn({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={side === "left" ? "Ảnh trước" : "Ảnh sau"}
+      className={`absolute top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-black/40 hover:bg-black/60 ${side === "left" ? "left-3" : "right-3"}`}
+    >
+      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d={side === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+      </svg>
+    </button>
+  );
+}

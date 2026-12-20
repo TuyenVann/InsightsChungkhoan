@@ -22,6 +22,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <Nav newCount={newCount} />
         <div className="mt-auto hidden space-y-3 text-sm md:block">
           <a href="/" target="_blank" className="a-nav">Xem trang chủ ↗</a>
+          <a href="/tuyen" target="_blank" className="a-nav">Xem Portfolio ↗</a>
           <p className="px-3.5 text-xs text-muted break-all">{user.email}</p>
           {!user.demo && (
             <form action={signOut}>
