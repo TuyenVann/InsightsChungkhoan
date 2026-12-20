@@ -22,7 +22,7 @@ function byYear(list: Moment[]) {
 
 /**
  * Xếp kiểu Pinterest: lần lượt đặt từng ảnh vào cột đang thấp nhất. Chiều cao tính từ width/height đã lưu
- * (cột rộng bằng nhau nên chỉ cần tỉ lệ h/w), không phải chờ ảnh tải. O(n·k) với k ≤ 4 cột.
+ * (cột rộng bằng nhau nên chỉ cần tỉ lệ h/w), không phải chờ ảnh tải. O(n·k) với k ≤ 5 cột.
  * Nhờ vậy đọc từ trái sang phải vẫn đúng thứ tự thời gian và các cột dài gần bằng nhau.
  */
 function toColumns(items: Moment[], k: number): Moment[][] {
@@ -38,6 +38,14 @@ function toColumns(items: Moment[], k: number): Moment[][] {
   return cols;
 }
 
+/** Số cột theo cỡ màn hình (giống Pinterest: ảnh nhỏ, nhiều cột). */
+const LAYOUTS = [
+  { cols: 2, className: "flex gap-2 md:hidden", sizes: "50vw" },
+  { cols: 3, className: "hidden gap-3 md:flex lg:hidden", sizes: "33vw" },
+  { cols: 4, className: "hidden gap-4 lg:flex xl:hidden", sizes: "25vw" },
+  { cols: 5, className: "hidden gap-4 xl:flex", sizes: "(max-width: 1536px) 20vw, 280px" },
+] as const;
+
 // Lưới ảnh kiểu Pinterest, lọc theo nhóm, bấm ảnh mở lightbox.
 export default function MomentsGallery({ moments }: { moments: Moment[] }) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -49,12 +57,9 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
     return c;
   }, [moments]);
   const shown = useMemo(() => (filter === "all" ? moments : moments.filter((m) => m.category === filter)), [moments, filter]);
-  // Dựng sẵn bố cục 2 cột (điện thoại), 3 cột (tablet), 4 cột (máy tính); CSS chọn cái hiện ra nên không nháy bố cục lúc tải.
+  // Dựng sẵn bố cục cho từng cỡ màn hình; CSS chọn cái hiện ra nên không nháy bố cục lúc tải.
   // Ảnh trong bố cục bị ẩn (display:none) có loading="lazy" nên trình duyệt không tải.
-  const years = useMemo(
-    () => byYear(shown).map((y) => ({ ...y, two: toColumns(y.items, 2), three: toColumns(y.items, 3), four: toColumns(y.items, 4) })),
-    [shown],
-  );
+  const years = useMemo(() => byYear(shown).map((y) => ({ ...y, layouts: LAYOUTS.map((l) => toColumns(y.items, l.cols)) })), [shown]);
   // Vị trí trong `shown` để lightbox đi tới/lui đúng thứ tự đang xem.
   const indexOf = useMemo(() => new Map(shown.map((m, i) => [m.id, i])), [shown]);
 
@@ -89,16 +94,16 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
         ))}
       </div>
 
-      {years.map(({ year, items, two, three, four }) => (
+      {years.map(({ year, items, layouts }) => (
         <section key={year} className="mb-14" aria-label={`Năm ${year}`}>
           <h2 className="mb-6 flex items-center gap-4 text-[26px] font-bold text-ink">
             {year}
             <span className="h-[2px] w-24 bg-ink" aria-hidden="true" />
             <span className="text-[13px] font-normal text-muted">{items.length} ảnh</span>
           </h2>
-          <Masonry cols={two} className="flex gap-2 md:hidden" sizes="50vw" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
-          <Masonry cols={three} className="hidden gap-2.5 md:flex lg:hidden" sizes="33vw" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
-          <Masonry cols={four} className="hidden gap-2.5 lg:flex" sizes="(max-width: 1180px) 25vw, 280px" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
+          {LAYOUTS.map((l, i) => (
+            <Masonry key={l.cols} cols={layouts[i]} className={l.className} sizes={l.sizes} onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
+          ))}
         </section>
       ))}
 
@@ -111,16 +116,18 @@ function Masonry({ cols, className, sizes, onOpen }: { cols: Moment[][]; classNa
   return (
     <div className={className}>
       {cols.map((col, i) => (
-        <div key={i} className="flex min-w-0 flex-1 flex-col gap-2 md:gap-2.5">
+        <div key={i} className="flex min-w-0 flex-1 flex-col gap-2 md:gap-3 lg:gap-4">
           {col.map((m) => (
             <button
               key={m.id}
               type="button"
               onClick={() => onOpen(m)}
-              className="group relative block w-full overflow-hidden rounded-xl border-2 border-line bg-card text-left"
+              className="group relative block w-full overflow-hidden rounded-2xl bg-ink/5 text-left"
             >
-              <Image src={m.url} alt={momentAlt(m)} width={m.width} height={m.height} sizes={sizes} className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]" />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-[13px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <Image src={m.url} alt={momentAlt(m)} width={m.width} height={m.height} sizes={sizes} className="h-auto w-full" />
+              {/* Rê chuột: ảnh tối nhẹ như Pinterest, hiện chú thích và ngày. */}
+              <span className="absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/25" aria-hidden="true" />
+              <span className="absolute inset-x-0 bottom-0 p-3 text-[13px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [text-shadow:0_1px_3px_rgba(0,0,0,.6)]">
                 {m.caption && <b className="block">{m.caption}</b>}
                 {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
               </span>
