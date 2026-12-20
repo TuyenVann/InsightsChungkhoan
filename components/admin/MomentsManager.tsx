@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { addMoment, deleteMoment, editMoment } from "@/lib/actions/admin";
@@ -135,7 +136,7 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
         {moments.length === 0 ? (
           <p className="mt-3 text-sm text-muted">Chưa có ảnh nào. Trang Khoảnh khắc đang hiện “Sắp có ảnh”.</p>
         ) : (
-          <ul className="mt-4 grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {moments.map((m) => (
               <MomentCard key={m.id} m={m} onChanged={() => router.refresh()} />
             ))}
@@ -148,88 +149,141 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
 
 const fmtDate = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 
-/** Thẻ ảnh đã đăng: mặc định chỉ xem, bấm "Sửa" mới mở form chỉnh sửa. */
+/** Thẻ ảnh đã đăng: luôn gọn; bấm ⋯ mở hộp chỉnh sửa (ảnh lớn bên trái, form bên phải). */
 function MomentCard({ m, onChanged }: { m: Moment; onChanged: () => void }) {
-  const [pending, start] = useTransition();
   const [editing, setEditing] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [confirm, setConfirm] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   return (
     <li className="a-card overflow-hidden">
-      <div className="relative aspect-square bg-ink/5">
-        <Image src={m.url} alt={momentAlt(m)} fill sizes="(max-width: 640px) 50vw, 220px" className="object-cover" />
-      </div>
-      {!editing ? (
-        <div className="flex items-start gap-1 p-2.5">
-          <div className="min-w-0 flex-1">
-            <p className={`truncate text-sm font-semibold ${m.caption ? "text-ink" : "italic text-muted"}`}>{m.caption || "Không có chú thích"}</p>
-            <p className="truncate text-[11px] text-muted">
-              {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
-              {m.story ? " · có câu chuyện" : ""}
-            </p>
-            {msg && <p className={`mt-1 text-xs ${msg.ok ? "text-accent" : "text-red-600"}`}>{msg.text}</p>}
-          </div>
-          <button type="button" className="a-icon shrink-0" aria-label="Sửa ảnh" title="Sửa" onClick={() => (setEditing(true), setMsg(null))}>
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="5" cy="12" r="1.8" />
-              <circle cx="12" cy="12" r="1.8" />
-              <circle cx="19" cy="12" r="1.8" />
-            </svg>
-          </button>
+      <button type="button" className="relative block aspect-square w-full bg-ink/5" onClick={() => setEditing(true)} aria-label="Sửa ảnh">
+        <Image src={m.url} alt={momentAlt(m)} fill sizes="(max-width: 640px) 50vw, 240px" className="object-cover" />
+      </button>
+      <div className="flex items-start gap-1 p-2.5">
+        <div className="min-w-0 flex-1">
+          <p className={`truncate text-sm font-semibold ${m.caption ? "text-ink" : "italic text-muted"}`}>{m.caption || "Không có chú thích"}</p>
+          <p className="truncate text-[11px] text-muted">
+            {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
+            {m.story ? " · có câu chuyện" : ""}
+          </p>
+          {saved && <p className="mt-0.5 text-[11px] text-accent">Đã lưu</p>}
         </div>
-      ) : (
+        <button type="button" className="a-icon shrink-0" aria-label="Sửa ảnh" title="Sửa" onClick={() => setEditing(true)}>
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.8" />
+            <circle cx="12" cy="12" r="1.8" />
+            <circle cx="19" cy="12" r="1.8" />
+          </svg>
+        </button>
+      </div>
+      {editing && (
+        <EditDialog
+          m={m}
+          onClose={() => setEditing(false)}
+          onDone={(didSave) => {
+            setEditing(false);
+            setSaved(didSave);
+            onChanged();
+          }}
+        />
+      )}
+    </li>
+  );
+}
+
+function EditDialog({ m, onClose, onDone }: { m: Moment; onClose: () => void; onDone: (saved: boolean) => void }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === "Escape" && !pending && onClose();
+    window.addEventListener("keydown", key);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose, pending]);
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={() => !pending && onClose()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Sửa ảnh"
+        className="a-card grid max-h-[92vh] w-full max-w-3xl overflow-hidden md:grid-cols-[1fr_1.1fr]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative min-h-56 bg-black/90 md:min-h-[420px]">
+          <Image src={m.url} alt={momentAlt(m)} fill sizes="(max-width: 768px) 100vw, 380px" className="object-contain" />
+        </div>
         <form
-          className="grid gap-2 p-2.5 text-sm"
+          className="grid content-start gap-3 overflow-y-auto p-5"
           action={(form) =>
             start(async () => {
               const r = await editMoment(m.id, form);
-              setMsg({ ok: r.ok, text: r.message });
-              if (r.ok) {
-                setEditing(false);
-                onChanged();
-              }
+              if (r.ok) onDone(true);
+              else setError(r.message);
             })
           }
-          onChange={() => setMsg(null)}
+          onChange={() => setError(null)}
         >
-          <input name="caption" className="a-input" defaultValue={m.caption} maxLength={200} placeholder="Chú thích ngắn (không bắt buộc)" />
-          <input name="taken_on" type="date" className="a-input" defaultValue={m.taken_on} required />
-          <select name="category" className="a-input" defaultValue={m.category}>
-            {MOMENT_CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
-          </select>
-          <textarea name="story" className="a-input min-h-16 py-2" defaultValue={m.story ?? ""} placeholder="Câu chuyện (không bắt buộc)" maxLength={3000} />
-          {msg && !msg.ok && <p className="text-sm text-red-600">{msg.text}</p>}
-          <div className="flex flex-wrap items-center gap-2">
-            <button className="a-btn a-btn-sm a-btn-primary" disabled={pending}>{pending ? "Đang lưu…" : "Lưu"}</button>
-            <button type="button" className="a-btn a-btn-sm" disabled={pending} onClick={() => (setEditing(false), setConfirm(false))}>
-              Huỷ
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-ink">Sửa ảnh</h2>
+            <button type="button" className="a-icon" aria-label="Đóng" onClick={onClose} disabled={pending}>
+              <svg className="h-5 w-5" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
             </button>
-            {confirm ? (
-              <button
-                type="button"
-                className="a-btn a-btn-sm ml-auto !border-red-500 !text-red-600"
-                disabled={pending}
-                onClick={() =>
-                  start(async () => {
-                    const r = await deleteMoment(m.id);
-                    if (r.ok) onChanged();
-                    else setMsg({ ok: false, text: r.message });
-                  })
-                }
-              >
-                Xoá hẳn?
-              </button>
-            ) : (
-              <button type="button" className="a-btn a-btn-sm ml-auto" onClick={() => setConfirm(true)}>
-                Xoá
-              </button>
-            )}
+          </div>
+          <div>
+            <label className="a-label" htmlFor={`cap-${m.id}`}>Chú thích</label>
+            <input id={`cap-${m.id}`} name="caption" className="a-input" defaultValue={m.caption} maxLength={200} placeholder="Không bắt buộc" autoFocus />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="a-label" htmlFor={`date-${m.id}`}>Ngày chụp</label>
+              <input id={`date-${m.id}`} name="taken_on" type="date" className="a-input" defaultValue={m.taken_on} required />
+            </div>
+            <div>
+              <label className="a-label" htmlFor={`cat-${m.id}`}>Nhóm</label>
+              <select id={`cat-${m.id}`} name="category" className="a-input" defaultValue={m.category}>
+                {MOMENT_CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="a-label" htmlFor={`story-${m.id}`}>Câu chuyện</label>
+            <textarea id={`story-${m.id}`} name="story" className="a-input min-h-28 py-2" defaultValue={m.story ?? ""} placeholder="Không bắt buộc" maxLength={3000} />
+          </div>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <div className="mt-1 flex items-center gap-2">
+            <button className="a-btn a-btn-primary" disabled={pending}>{pending ? "Đang lưu…" : "Lưu"}</button>
+            <button type="button" className="a-btn" disabled={pending} onClick={onClose}>Huỷ</button>
+            <button
+              type="button"
+              className={`a-btn ml-auto ${confirm ? "!border-red-500 !text-red-600" : ""}`}
+              disabled={pending}
+              onClick={() =>
+                confirm
+                  ? start(async () => {
+                      const r = await deleteMoment(m.id);
+                      if (r.ok) onDone(false);
+                      else setError(r.message);
+                    })
+                  : setConfirm(true)
+              }
+            >
+              {confirm ? "Bấm lần nữa để xoá" : "Xoá ảnh"}
+            </button>
           </div>
         </form>
-      )}
-    </li>
+      </div>
+    </div>,
+    document.body,
   );
 }
