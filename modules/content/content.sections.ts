@@ -1,18 +1,14 @@
 // Mô tả các phần nội dung Tuyển sửa được trong trang quản lý.
 // Mỗi phần có giá trị mặc định lấy từ content/site.ts; khi đã lưu trong Admin thì bản lưu được dùng thay.
 import { z } from "zod";
-import * as site from "./site";
+import * as site from "@/content/site";
+import type { SectionKey } from "./content.types";
+import type { Field } from "./content.fields";
 
-export type Field =
-  | { type: "text" | "textarea" | "url"; key: string; label: string; help?: string; optional?: boolean }
-  | { type: "bool"; key: string; label: string; help?: string }
-  | { type: "select"; key: string; label: string; options: { value: string; label: string }[]; help?: string }
-  | { type: "strings"; key: string; label: string; help?: string; multiline?: boolean }
-  | { type: "list"; key: string; label: string; help?: string; itemLabel: string; titleKey?: string; fields: Field[] }
-  | { type: "group"; key: string; label: string; help?: string; fields: Field[] };
+export type { Field } from "./content.fields";
 
 export type Section = {
-  key: string;
+  key: SectionKey;
   title: string;
   desc: string;
   /** Phần là một danh sách (mảng) thay vì một nhóm trường. */
@@ -263,7 +259,8 @@ export const sections: Section[] = [
   },
 ];
 
-export const sectionByKey = (key: string) => sections.find((s) => s.key === key);
+const byKey = new Map<string, Section>(sections.map((s) => [s.key, s]));
+export const sectionByKey = (key: string): Section | undefined => byKey.get(key);
 
 // Dựng zod schema từ mô tả trường để kiểm tra dữ liệu trước khi lưu.
 function fieldSchema(f: Field): z.ZodType {
@@ -292,21 +289,10 @@ function fieldSchema(f: Field): z.ZodType {
 
 const groupSchema = (fields: Field[]) => z.object(Object.fromEntries(fields.map((f) => [f.key, fieldSchema(f)])));
 
-export const sectionSchema = (s: Section) => fieldSchema(s.root);
-
-// Giá trị trống cho một mục mới trong danh sách.
-export function emptyValue(f: Field): unknown {
-  switch (f.type) {
-    case "bool":
-      return false;
-    case "select":
-      return f.options[0]?.value ?? "";
-    case "strings":
-    case "list":
-      return [];
-    case "group":
-      return Object.fromEntries(f.fields.map((x) => [x.key, emptyValue(x)]));
-    default:
-      return "";
-  }
+// Dựng schema một lần cho mỗi phần rồi dùng lại (trang chủ parse 13 phần mỗi lần render).
+const schemaCache = new Map<SectionKey, z.ZodType>();
+export function sectionSchema(s: Section): z.ZodType {
+  let schema = schemaCache.get(s.key);
+  if (!schema) schemaCache.set(s.key, (schema = fieldSchema(s.root)));
+  return schema;
 }

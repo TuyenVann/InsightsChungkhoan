@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin";
-import { listSignups } from "@/lib/store";
+import { requireAdmin } from "@/lib/container";
 import { signOut } from "@/lib/actions/admin";
 import Nav from "@/components/admin/Nav";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -8,8 +7,8 @@ import ThemeToggle from "@/components/ThemeToggle";
 export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireAdmin();
-  const newCount = (await listSignups()).filter((s) => s.status === "new").length;
+  const { user, signups } = await requireAdmin();
+  const newCount = (await signups.stats()).byStatus.new;
   return (
     <div className="mx-auto flex min-h-screen max-w-[1280px] flex-col md:flex-row">
       <aside className="flex flex-col gap-6 border-b border-ink/10 p-5 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
