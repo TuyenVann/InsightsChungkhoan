@@ -1,7 +1,7 @@
 import type * as site from "@/content/site";
 
 export type SectionKey =
-  | "profile" | "links" | "socials" | "about" | "services" | "skills" | "works"
+  | "profile" | "links" | "socials" | "portfolioSocials" | "about" | "services" | "skills" | "works"
   | "alc" | "experience" | "education" | "tiers" | "testimonials" | "contact";
 
 export type ContentRow = { key: string; data: unknown; updated_at: string };

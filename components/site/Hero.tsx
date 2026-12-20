@@ -23,6 +23,7 @@ export default function Hero({
   socials,
   actions,
 }: Pick<SiteContent, "profile" | "socials"> & { actions: React.ReactNode }) {
+  // Trang chủ là trang tư vấn: không hiện GitHub.
   return (
     <section id="home" className="sec sec-grad-top flex min-h-screen items-center !pb-24 !pt-32">
       <Ghost text={profile.backdrop} />
@@ -48,7 +49,7 @@ export default function Hero({
             <TypedRole roles={profile.roles} />
           </p>
           <p className="reveal mt-7 max-w-[520px] text-muted">{profile.intro}</p>
-          <SocialLinks socials={socials} className="reveal mt-7" />
+          <SocialLinks socials={socials} exclude={["github"]} className="reveal mt-7" />
           <div className="reveal mt-10 flex flex-wrap items-center gap-3">{actions}</div>
         </div>
 

@@ -25,7 +25,7 @@ Kiến trúc theo module nghiệp vụ, áp SOLID: UI và server action chỉ g�
 ```
 modules/
   shared/     result.ts (Result, ServiceUnavailableError) · json-file-store.ts (demo)
-  content/    content.fields.ts (kiểu trường, dùng được ở client) · content.sections.ts (13 phần + zod schema, cache)
+  content/    content.fields.ts (kiểu trường, dùng được ở client) · content.sections.ts (14 phần + zod schema, cache)
               content.repository.ts (ContentReader/ContentWriter) · supabase-/local-/null-content.repository.ts
               content.service.ts (gộp bản lưu + mặc định, save, reset)
   signups/    signup.types/schema/format/csv.ts · signup.repository.ts (SignupWriter/SignupAdminRepository)

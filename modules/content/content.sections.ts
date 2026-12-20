@@ -12,7 +12,7 @@ export type SectionPage = "home" | "portfolio" | "shared";
 export const SECTION_PAGES: { page: SectionPage; title: string; desc: string; href?: string }[] = [
   { page: "home", title: "Trang chủ · Tư vấn", desc: "Trang / : dịch vụ, gói cộng đồng, cảm nhận, liên hệ.", href: "/" },
   { page: "portfolio", title: "Portfolio", desc: "Trang /tuyen : về mình, kỹ năng, dự án & ALC, hành trình.", href: "/tuyen" },
-  { page: "shared", title: "Dùng chung", desc: "Đầu trang, link và mạng xã hội hiện trên nhiều trang.", href: "/" },
+  { page: "shared", title: "Dùng chung", desc: "Đầu trang và link đăng ký dùng trên nhiều trang.", href: "/" },
 ];
 
 export type Section = {
@@ -88,13 +88,26 @@ export const sections: Section[] = [
   },
   {
     key: "socials",
-    page: "shared",
-    title: "Mạng xã hội",
-    desc: "Để trống thì icon vẫn hiện nhưng không bấm được.",
+    page: "home",
+    title: "Mạng xã hội · Trang chủ",
+    desc: "Icon ở trang chủ (GitHub không hiện ở trang này). Để trống thì icon vẫn hiện nhưng không bấm được.",
     defaults: site.socials,
     root: {
       type: "group",
       key: "socials",
+      label: "Mạng xã hội",
+      fields: [url("tiktok", "TikTok"), url("facebook", "Facebook"), url("zalo", "Zalo cá nhân"), url("github", "GitHub")],
+    },
+  },
+  {
+    key: "portfolioSocials",
+    page: "portfolio",
+    title: "Mạng xã hội · Portfolio",
+    desc: "Icon ở trang Portfolio và Khoảnh khắc. Để trống thì icon vẫn hiện nhưng không bấm được.",
+    defaults: site.portfolioSocials,
+    root: {
+      type: "group",
+      key: "portfolioSocials",
       label: "Mạng xã hội",
       fields: [url("tiktok", "TikTok"), url("facebook", "Facebook"), url("zalo", "Zalo cá nhân"), url("github", "GitHub")],
     },

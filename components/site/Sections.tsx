@@ -233,11 +233,16 @@ export function Contact({ contact }: Pick<C, "contact">) {
   );
 }
 
-export function Footer({ profile, socials, extra }: Pick<C, "profile" | "socials"> & { extra?: React.ReactNode }) {
+export function Footer({
+  profile,
+  socials,
+  extra,
+  exclude,
+}: Pick<C, "profile" | "socials"> & { extra?: React.ReactNode; exclude?: React.ComponentProps<typeof SocialLinks>["exclude"] }) {
   return (
     <footer className="border-t border-ink/10 py-10">
       <div className="wrap flex flex-wrap items-center justify-between gap-6 text-[12px] font-bold uppercase tracking-wide text-ink">
-        <SocialLinks socials={socials} />
+        <SocialLinks socials={socials} exclude={exclude} />
         <p>
           © {new Date().getFullYear()}{" "}
           <span className="text-accent">
