@@ -20,7 +20,25 @@ function byYear(list: Moment[]) {
   return out;
 }
 
-// Lưới ảnh kiểu Pinterest (CSS columns, không cần JS tính vị trí), lọc theo nhóm, bấm ảnh mở lightbox.
+/**
+ * Xếp kiểu Pinterest: lần lượt đặt từng ảnh vào cột đang thấp nhất. Chiều cao tính từ width/height đã lưu
+ * (cột rộng bằng nhau nên chỉ cần tỉ lệ h/w), không phải chờ ảnh tải. O(n·k) với k ≤ 3 cột.
+ * Nhờ vậy đọc từ trái sang phải vẫn đúng thứ tự thời gian và các cột dài gần bằng nhau.
+ */
+function toColumns(items: Moment[], k: number): Moment[][] {
+  const cols: Moment[][] = Array.from({ length: k }, () => []);
+  const heights = new Array<number>(k).fill(0);
+  const GAP = 0.04; // khoảng cách giữa ảnh, tính theo bề rộng cột
+  for (const m of items) {
+    let c = 0;
+    for (let i = 1; i < k; i++) if (heights[i] < heights[c] - 1e-6) c = i;
+    cols[c].push(m);
+    heights[c] += m.height / m.width + GAP;
+  }
+  return cols;
+}
+
+// Lưới ảnh kiểu Pinterest, lọc theo nhóm, bấm ảnh mở lightbox.
 export default function MomentsGallery({ moments }: { moments: Moment[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<number | null>(null);
@@ -31,7 +49,9 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
     return c;
   }, [moments]);
   const shown = useMemo(() => (filter === "all" ? moments : moments.filter((m) => m.category === filter)), [moments, filter]);
-  const years = useMemo(() => byYear(shown), [shown]);
+  // Dựng sẵn bố cục 2 cột (điện thoại) và 3 cột (máy tính); CSS chọn cái hiện ra nên không nháy bố cục lúc tải.
+  // Ảnh trong bố cục bị ẩn (display:none) có loading="lazy" nên trình duyệt không tải.
+  const years = useMemo(() => byYear(shown).map((y) => ({ ...y, two: toColumns(y.items, 2), three: toColumns(y.items, 3) })), [shown]);
   // Vị trí trong `shown` để lightbox đi tới/lui đúng thứ tự đang xem.
   const indexOf = useMemo(() => new Map(shown.map((m, i) => [m.id, i])), [shown]);
 
@@ -66,41 +86,45 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
         ))}
       </div>
 
-      {years.map(({ year, items }) => (
+      {years.map(({ year, items, two, three }) => (
         <section key={year} className="mb-14" aria-label={`Năm ${year}`}>
           <h2 className="mb-6 flex items-center gap-4 text-[26px] font-bold text-ink">
             {year}
             <span className="h-[2px] w-24 bg-ink" aria-hidden="true" />
             <span className="text-[13px] font-normal text-muted">{items.length} ảnh</span>
           </h2>
-          <div className="columns-2 gap-4 md:columns-3 md:gap-5">
-            {items.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setOpen(indexOf.get(m.id)!)}
-                className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-2xl border-2 border-line bg-card text-left shadow-[4px_4px_0_var(--shadow)] md:mb-5"
-              >
-                <Image
-                  src={m.url}
-                  alt={m.caption}
-                  width={m.width}
-                  height={m.height}
-                  sizes="(max-width: 768px) 50vw, 380px"
-                  className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-[13px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                  <b className="block">{m.caption}</b>
-                  {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
-                </span>
-              </button>
-            ))}
-          </div>
+          <Masonry cols={two} className="flex gap-2 md:hidden" sizes="50vw" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
+          <Masonry cols={three} className="hidden gap-2.5 md:flex" sizes="(max-width: 1180px) 33vw, 380px" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
         </section>
       ))}
 
       {open !== null && shown[open] && <Lightbox list={shown} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+function Masonry({ cols, className, sizes, onOpen }: { cols: Moment[][]; className: string; sizes: string; onOpen: (m: Moment) => void }) {
+  return (
+    <div className={className}>
+      {cols.map((col, i) => (
+        <div key={i} className="flex min-w-0 flex-1 flex-col gap-2 md:gap-2.5">
+          {col.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => onOpen(m)}
+              className="group relative block w-full overflow-hidden rounded-xl border-2 border-line bg-card text-left"
+            >
+              <Image src={m.url} alt={m.caption} width={m.width} height={m.height} sizes={sizes} className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-[13px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <b className="block">{m.caption}</b>
+                {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
+              </span>
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 
