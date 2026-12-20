@@ -22,10 +22,10 @@ export class ContentService {
     }
   }
 
-  /** Nội dung trang chủ: mỗi phần lấy bản lưu nếu hợp lệ, không thì dùng mặc định trong content/site.ts. */
+  /** Nội dung các trang: mỗi phần lấy bản lưu nếu hợp lệ, không thì dùng mặc định trong content/site.ts. */
   async getSiteContent(rows?: Map<string, ContentRow>): Promise<SiteContent> {
     const saved = rows ?? (await this.savedRows());
-    const out: Record<string, unknown> = { menu: site.menu, workTabs: site.workTabs, posts: site.posts };
+    const out: Record<string, unknown> = { menu: site.menu, workTabs: site.workTabs };
     for (const s of sections) {
       const row = saved.get(s.key);
       const parsed = row && sectionSchema(s).safeParse(row.data);

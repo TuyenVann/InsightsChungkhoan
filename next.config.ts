@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     // Bản xuất tĩnh không có server tối ưu ảnh.
     unoptimized: Boolean(process.env.STATIC_EXPORT),
   },
+  // Ảnh Khoảnh khắc được nén ở trình duyệt (~300 KB) rồi gửi qua server action; chặn cứng 4 MB ở service.
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   ...(process.env.STATIC_EXPORT ? { output: "export" as const } : {}),
 };
 

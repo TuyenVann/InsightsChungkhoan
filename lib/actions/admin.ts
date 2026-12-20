@@ -19,9 +19,9 @@ export async function signOut() {
   redirect("/");
 }
 
+/** Nội dung dùng chung nhiều trang (/, /tuyen, /tuyen/khoanh-khac, Admin) nên làm mới cả cây. */
 function refreshPages() {
-  revalidatePath("/");
-  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
 }
 
 export async function saveSection(key: string, data: unknown): Promise<ActionResult> {
@@ -29,7 +29,7 @@ export async function saveSection(key: string, data: unknown): Promise<ActionRes
   const r = await content.save(key, data);
   if (!r.ok) return { ok: false, message: r.error };
   refreshPages();
-  return { ok: true, message: "Đã lưu. Trang chủ đã cập nhật.", data: r.value };
+  return { ok: true, message: "Đã lưu. Trang đã cập nhật.", data: r.value };
 }
 
 export async function resetSection(key: string): Promise<ActionResult> {
@@ -48,4 +48,38 @@ export async function editSignup(form: FormData) {
     admin_note: form.get("admin_note") ?? undefined,
   });
   if (r.ok) revalidatePath("/admin", "layout");
+}
+
+// ---- Khoảnh khắc ----
+const momentFields = (form: FormData) => ({
+  taken_on: form.get("taken_on"),
+  category: form.get("category"),
+  caption: form.get("caption"),
+  story: form.get("story"),
+  width: form.get("width"),
+  height: form.get("height"),
+});
+
+export async function addMoment(form: FormData): Promise<ActionResult> {
+  const { moments } = await requireAdmin();
+  const r = await moments.create(form.get("file"), momentFields(form));
+  if (!r.ok) return { ok: false, message: r.error };
+  refreshPages();
+  return { ok: true, message: "Đã thêm ảnh.", data: r.value };
+}
+
+export async function editMoment(id: number, form: FormData): Promise<ActionResult> {
+  const { moments } = await requireAdmin();
+  const r = await moments.update(id, momentFields(form));
+  if (!r.ok) return { ok: false, message: r.error };
+  refreshPages();
+  return { ok: true, message: "Đã lưu." };
+}
+
+export async function deleteMoment(id: number): Promise<ActionResult> {
+  const { moments } = await requireAdmin();
+  const r = await moments.remove(id);
+  if (!r.ok) return { ok: false, message: r.error };
+  refreshPages();
+  return { ok: true, message: "Đã xoá ảnh." };
 }

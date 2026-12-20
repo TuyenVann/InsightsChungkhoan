@@ -7,3 +7,6 @@ next-env.d.ts
 .vercel
 !.env.example
 .data
+
+# Ảnh upload ở chế độ demo
+/public/uploads

@@ -1,0 +1,20 @@
+import { z } from "zod";
+import { MOMENT_CATEGORIES, type MomentCategory } from "./moment.types";
+
+const category = z.enum(MOMENT_CATEGORIES.map((c) => c.value) as [MomentCategory, ...MomentCategory[]], { error: "Chọn nhóm ảnh" });
+const takenOn = z.iso.date({ error: "Ngày chụp chưa đúng" });
+const caption = z.string({ error: "Nhập chú thích ngắn" }).trim().min(1, "Nhập chú thích ngắn").max(200, "Chú thích tối đa 200 ký tự");
+const story = z
+  .string()
+  .trim()
+  .max(3000, "Câu chuyện tối đa 3000 ký tự")
+  .nullish()
+  .transform((s) => s || null);
+const size = z.coerce.number().int().min(1).max(10000);
+
+export const MomentPatchSchema = z.object({ taken_on: takenOn, category, caption, story });
+export const MomentInputSchema = MomentPatchSchema.extend({ width: size, height: size });
+
+/** Ảnh đã được nén ở trình duyệt; máy chủ vẫn chặn loại và cỡ file. */
+export const IMAGE_TYPES = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;

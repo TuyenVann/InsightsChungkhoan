@@ -7,8 +7,17 @@ import type { Field } from "./content.fields";
 
 export type { Field } from "./content.fields";
 
+/** Trang mà phần nội dung xuất hiện, để Admin nhóm lại cho dễ tìm. */
+export type SectionPage = "home" | "portfolio" | "shared";
+export const SECTION_PAGES: { page: SectionPage; title: string; desc: string; href?: string }[] = [
+  { page: "home", title: "Trang chủ · Tư vấn", desc: "Trang / : dịch vụ, gói cộng đồng, cảm nhận, liên hệ.", href: "/" },
+  { page: "portfolio", title: "Portfolio", desc: "Trang /tuyen : về mình, kỹ năng, dự án & ALC, hành trình.", href: "/tuyen" },
+  { page: "shared", title: "Dùng chung", desc: "Đầu trang, link và mạng xã hội hiện trên nhiều trang.", href: "/" },
+];
+
 export type Section = {
   key: SectionKey;
+  page: SectionPage;
   title: string;
   desc: string;
   /** Phần là một danh sách (mảng) thay vì một nhóm trường. */
@@ -30,8 +39,9 @@ const entryFields: Field[] = [
 export const sections: Section[] = [
   {
     key: "profile",
+    page: "shared",
     title: "Đầu trang",
-    desc: "Tên, vai trò chạy chữ, lời giới thiệu ngắn, huy hiệu và hai ô số liệu cạnh ảnh.",
+    desc: "Tên, vai trò chạy chữ, lời giới thiệu, huy hiệu và ô số liệu cạnh ảnh (trang chủ và đầu trang Portfolio).",
     defaults: site.profile,
     root: {
       type: "group",
@@ -44,7 +54,8 @@ export const sections: Section[] = [
         { type: "strings", key: "roles", label: "Vai trò chạy chữ", help: "Mỗi dòng một vai trò" },
         ta("intro", "Giới thiệu ngắn"),
         t("badge", "Huy hiệu phía trên lời chào"),
-        t("portrait", "Ảnh chân dung", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
+        t("portrait", "Ảnh chân dung (trang chủ)", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
+        t("portfolioPhoto", "Ảnh toàn thân (Portfolio)", "Ảnh tách nền, dáng đứng dọc. Ví dụ images/portfolio.webp"),
         t("backdrop", "Chữ mờ phía sau"),
         {
           type: "list",
@@ -64,6 +75,7 @@ export const sections: Section[] = [
   },
   {
     key: "links",
+    page: "shared",
     title: "Link đăng ký",
     desc: "Link nhóm Zalo và link mở tài khoản SSI dùng ở các nút trên trang.",
     defaults: site.links,
@@ -76,6 +88,7 @@ export const sections: Section[] = [
   },
   {
     key: "socials",
+    page: "shared",
     title: "Mạng xã hội",
     desc: "Để trống thì icon vẫn hiện nhưng không bấm được.",
     defaults: site.socials,
@@ -88,6 +101,7 @@ export const sections: Section[] = [
   },
   {
     key: "about",
+    page: "portfolio",
     title: "Về mình",
     desc: "Câu chuyện của bạn và các dòng thông tin nhanh.",
     defaults: site.about,
@@ -110,6 +124,7 @@ export const sections: Section[] = [
   },
   {
     key: "services",
+    page: "home",
     title: "Dịch vụ",
     desc: "Các thẻ dịch vụ.",
     defaults: site.services,
@@ -124,6 +139,7 @@ export const sections: Section[] = [
   },
   {
     key: "skills",
+    page: "portfolio",
     title: "Kỹ năng",
     desc: "Các nhóm kỹ năng hiện dạng thẻ.",
     defaults: site.skills,
@@ -138,6 +154,7 @@ export const sections: Section[] = [
   },
   {
     key: "works",
+    page: "portfolio",
     title: "Dự án & ALC",
     desc: "Thẻ dự án phần mềm và các trụ cột ALC.",
     defaults: site.works,
@@ -166,6 +183,7 @@ export const sections: Section[] = [
   },
   {
     key: "alc",
+    page: "portfolio",
     title: "Câu nói ALC",
     desc: "Dải trích dẫn dưới phần dự án.",
     defaults: site.alc,
@@ -173,6 +191,7 @@ export const sections: Section[] = [
   },
   {
     key: "experience",
+    page: "portfolio",
     title: "Kinh nghiệm",
     desc: "Cột Kinh nghiệm trong phần Hành trình. Mục trên cùng mở sẵn.",
     defaults: site.experience,
@@ -180,6 +199,7 @@ export const sections: Section[] = [
   },
   {
     key: "education",
+    page: "portfolio",
     title: "Học vấn",
     desc: "Cột Học vấn trong phần Hành trình.",
     defaults: site.education,
@@ -187,6 +207,7 @@ export const sections: Section[] = [
   },
   {
     key: "tiers",
+    page: "home",
     title: "Gói cộng đồng",
     desc: "Ba gói Thành viên, Khách hàng, VIP: quyền lợi, điều kiện và nút bấm.",
     defaults: site.tiers,
@@ -217,6 +238,7 @@ export const sections: Section[] = [
   },
   {
     key: "testimonials",
+    page: "home",
     title: "Cảm nhận khách hàng",
     desc: "Chỉ thêm cảm nhận thật. Danh sách trống thì phần này tự ẩn.",
     defaults: site.testimonials,
@@ -231,6 +253,7 @@ export const sections: Section[] = [
   },
   {
     key: "contact",
+    page: "home",
     title: "Thông tin liên hệ",
     desc: "Để trống thì hiện “Cập nhật sau”.",
     defaults: site.contact,

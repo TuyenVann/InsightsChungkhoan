@@ -31,19 +31,25 @@ modules/
   signups/    signup.types/schema/format/csv.ts · signup.repository.ts (SignupWriter/SignupAdminRepository)
               supabase-/local-/null-signup.repository.ts · signup.notifier.ts (Resend/Noop) · signup.service.ts
   auth/       auth.gateway.ts · supabase-auth.gateway.ts · static-auth.gateway.ts (Demo/Disabled)
+  moments/    moment.types/schema.ts · moment.repository.ts · supabase-/local-/null-moment.repository.ts
+              moment.service.ts (MomentService đọc cho khách, MomentAdminService thêm/sửa/xoá + upload)
+  media/      media.storage.ts (MediaStorage) · supabase-/local-/null-media.storage.ts
 lib/
   container.ts   composition root: mode supabase | demo | off; service cho khách (không cookie, trang tĩnh)
                  và cho admin (React cache theo request); requireAdmin()/getAdmin()
   supabase/clients.ts · env.ts · actions/admin.ts (server action mỏng)
-content/site.ts  nội dung mặc định
-app/             trang; app/admin/* trang quản lý; app/api/signup
+content/site.ts  nội dung mặc định (menu ☰ của trang phụ cũng ở đây)
+components/site/ Hero, Sections (các phần dùng lại giữa trang), MomentsGallery (client: lọc, masonry, lightbox)
+lib/client/      compress-image.ts (nén WebP trên trình duyệt trước khi upload)
+app/             / (tư vấn, KHÔNG menu) · /tuyen (portfolio) · /tuyen/khoanh-khac · app/admin/* · app/api/signup · app/api/keepalive (Vercel Cron)
 ```
 
 - Thêm nguồn dữ liệu/kênh thông báo: viết class mới implements interface, đăng ký trong `lib/container.ts`. Không thêm `if` vào service.
-- Thêm phần nội dung sửa được: khai báo trong `content/site.ts` + `modules/content/content.sections.ts` (+ `SectionKey`).
+- Thêm phần nội dung sửa được: khai báo trong `content/site.ts` + `modules/content/content.sections.ts` (+ `SectionKey`, và `page` để Admin nhóm theo trang).
+- Trang chủ `/` là trang tư vấn, tập trung một mục tiêu nên không có menu ☰ (Header không truyền `menu`). Trang phụ truyền `menu`. Khi có forum, trang tư vấn chuyển sang `/tu-van` (redirect).
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
 - Không phải admin thì `/admin/*` chuyển về trang chủ; chỉ `/admin/dang-nhap` mở. Mỗi trang/route admin tự gọi `requireAdmin()` (layout và page chạy song song).
-- Hiệu năng: trang chủ dựng tĩnh, lưu trong Admin thì `revalidatePath`; đếm/lọc/tìm đăng ký chạy trong DB; font qua `next/font`; ảnh qua `next/image`; client component không import zod hay dữ liệu mặc định.
+- Hiệu năng: mọi trang công khai dựng tĩnh, lưu trong Admin thì `revalidatePath("/", "layout")`; đếm/lọc/tìm đăng ký chạy trong DB; font qua `next/font`; ảnh qua `next/image`; client component không import zod hay dữ liệu mặc định.
 
 ## Lệnh
 
@@ -58,4 +64,4 @@ app/             trang; app/admin/* trang quản lý; app/api/signup
 - Phase 1 (đang làm): portfolio + Admin (xong), sau đó blog phân tích mã + kiến thức (danh mục, tag, mã cổ phiếu, trang `/ma/HPG`), soạn bài trong Admin.
 - Trong bài viết: hộp tác giả cuối bài "Bùi Văn Tuyển · Tư vấn chứng khoán tại SSI" + link nhỏ "Trao đổi với Tuyển", một dòng nhẹ mời vào nhóm Zalo. Nút mở tài khoản SSI chỉ ở trang chủ (Cộng đồng) và Về mình, không đặt trong bài.
 - Sau này nếu trang có giá trị: tài khoản người dùng (đăng nhập email và số điện thoại), cộng đồng kiểu Medium. Giữ một app Next.js chia module, tách NestJS khi cần.
-- Chưa có: upload ảnh (Supabase Storage), tên miền, SEO.
+- Chưa có: tên miền, SEO (sitemap, ảnh chia sẻ).
