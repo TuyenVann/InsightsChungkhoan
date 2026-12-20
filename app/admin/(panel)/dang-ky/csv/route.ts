@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/admin";
 import { listSignups } from "@/lib/store";
 import { fmtTime, statusLabel } from "@/lib/format";
@@ -10,7 +11,7 @@ const cell = (v: string) => {
 };
 
 export async function GET() {
-  if (!(await getAdmin())) return new Response("Unauthorized", { status: 401 });
+  if (!(await getAdmin())) redirect("/");
   const rows = await listSignups();
   const head = ["Thời gian", "Họ tên", "Điện thoại", "Quan tâm", "Lời nhắn", "Trạng thái", "Ghi chú"];
   const lines = rows.map((s) =>

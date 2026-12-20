@@ -26,7 +26,7 @@ export async function signOut() {
     const supabase = await authClient();
     await supabase.auth.signOut();
   }
-  redirect("/admin/dang-nhap");
+  redirect("/");
 }
 
 export async function saveSection(key: string, data: unknown): Promise<ActionResult> {

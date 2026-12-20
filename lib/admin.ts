@@ -17,8 +17,9 @@ export async function getAdmin(): Promise<AdminUser | null> {
   return email && env.adminEmails.includes(email) ? { email, demo: false } : null;
 }
 
+// Chưa đăng nhập admin thì mọi trang /admin (trừ /admin/dang-nhap) đều đưa về trang chủ.
 export async function requireAdmin(): Promise<AdminUser> {
   const user = await getAdmin();
-  if (!user) redirect("/admin/dang-nhap");
+  if (!user) redirect("/");
   return user;
 }
