@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Tuyển · Tuyển Insights",
-  description: "Nhận định thị trường, chiến lược giao dịch và cộng đồng nhà đầu tư Tuyển Insights.",
+  title: "Bùi Văn Tuyển · Developer, nhà đầu tư, ALC",
+  description: "Portfolio của Bùi Văn Tuyển: lập trình, đầu tư chứng khoán cùng Tuyển Insights và hành trình thể thao ALC – Anh Lính Chì.",
 };
 
 // Áp dụng giao diện sáng/tối trước khi trang hiện ra để không bị nháy.

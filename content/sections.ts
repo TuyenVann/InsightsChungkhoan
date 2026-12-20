@@ -1,0 +1,308 @@
+// Mô tả các phần nội dung Tuyển sửa được trong trang quản lý.
+// Mỗi phần có giá trị mặc định lấy từ content/site.ts; khi đã lưu trong Admin thì bản lưu được dùng thay.
+import { z } from "zod";
+import * as site from "./site";
+
+export type Field =
+  | { type: "text" | "textarea" | "url"; key: string; label: string; help?: string; optional?: boolean }
+  | { type: "bool"; key: string; label: string; help?: string }
+  | { type: "select"; key: string; label: string; options: { value: string; label: string }[]; help?: string }
+  | { type: "strings"; key: string; label: string; help?: string; multiline?: boolean }
+  | { type: "list"; key: string; label: string; help?: string; itemLabel: string; titleKey?: string; fields: Field[] }
+  | { type: "group"; key: string; label: string; help?: string; fields: Field[] };
+
+export type Section = {
+  key: string;
+  title: string;
+  desc: string;
+  /** Phần là một danh sách (mảng) thay vì một nhóm trường. */
+  root: Extract<Field, { type: "list" | "group" }>;
+  defaults: unknown;
+};
+
+const t = (key: string, label: string, help?: string): Field => ({ type: "text", key, label, help });
+const ta = (key: string, label: string, help?: string): Field => ({ type: "textarea", key, label, help });
+const url = (key: string, label: string, help?: string): Field => ({ type: "url", key, label, help, optional: true });
+
+const entryFields: Field[] = [
+  t("title", "Tên"),
+  t("sub", "Vai trò / chuyên ngành"),
+  t("period", "Thời gian", "Ví dụ: 01/2022 – 05/2024, hoặc Hiện tại"),
+  ta("text", "Mô tả"),
+];
+
+export const sections: Section[] = [
+  {
+    key: "profile",
+    title: "Đầu trang",
+    desc: "Tên, vai trò chạy chữ, lời giới thiệu ngắn, huy hiệu và hai ô số liệu cạnh ảnh.",
+    defaults: site.profile,
+    root: {
+      type: "group",
+      key: "profile",
+      label: "Đầu trang",
+      fields: [
+        t("firstName", "Họ và tên đệm"),
+        t("lastName", "Tên (chữ viền)"),
+        t("brand", "Tên logo góc trái"),
+        { type: "strings", key: "roles", label: "Vai trò chạy chữ", help: "Mỗi dòng một vai trò" },
+        ta("intro", "Giới thiệu ngắn"),
+        t("badge", "Huy hiệu phía trên lời chào"),
+        t("portrait", "Ảnh chân dung", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
+        t("backdrop", "Chữ mờ phía sau"),
+        {
+          type: "list",
+          key: "stats",
+          label: "Ô số liệu cạnh ảnh",
+          itemLabel: "ô số liệu",
+          titleKey: "bottom",
+          fields: [
+            t("value", "Con số"),
+            { type: "bool", key: "plus", label: "Có dấu +" },
+            t("top", "Dòng trên"),
+            t("bottom", "Dòng dưới"),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    key: "links",
+    title: "Link đăng ký",
+    desc: "Link nhóm Zalo và link mở tài khoản SSI dùng ở các nút trên trang.",
+    defaults: site.links,
+    root: {
+      type: "group",
+      key: "links",
+      label: "Link",
+      fields: [url("zaloGroup", "Nhóm Zalo cộng đồng"), url("openAccount", "Mở tài khoản SSI (link giới thiệu)")],
+    },
+  },
+  {
+    key: "socials",
+    title: "Mạng xã hội",
+    desc: "Để trống thì icon vẫn hiện nhưng không bấm được.",
+    defaults: site.socials,
+    root: {
+      type: "group",
+      key: "socials",
+      label: "Mạng xã hội",
+      fields: [url("tiktok", "TikTok"), url("facebook", "Facebook"), url("zalo", "Zalo cá nhân"), url("github", "GitHub")],
+    },
+  },
+  {
+    key: "about",
+    title: "Về mình",
+    desc: "Câu chuyện của bạn và các dòng thông tin nhanh.",
+    defaults: site.about,
+    root: {
+      type: "group",
+      key: "about",
+      label: "Về mình",
+      fields: [
+        { type: "strings", key: "paragraphs", label: "Các đoạn văn", multiline: true, help: "Mỗi ô là một đoạn" },
+        {
+          type: "list",
+          key: "facts",
+          label: "Thông tin nhanh",
+          itemLabel: "dòng",
+          titleKey: "label",
+          fields: [t("label", "Nhãn"), t("value", "Nội dung")],
+        },
+      ],
+    },
+  },
+  {
+    key: "services",
+    title: "Dịch vụ",
+    desc: "Các thẻ dịch vụ.",
+    defaults: site.services,
+    root: {
+      type: "list",
+      key: "services",
+      label: "Dịch vụ",
+      itemLabel: "dịch vụ",
+      titleKey: "title",
+      fields: [t("kicker", "Nhóm"), t("title", "Tên"), ta("text", "Mô tả"), t("link", "Link", "Link ngoài hoặc #muc-trong-trang"), t("linkLabel", "Chữ trên link")],
+    },
+  },
+  {
+    key: "skills",
+    title: "Kỹ năng",
+    desc: "Các nhóm kỹ năng hiện dạng thẻ.",
+    defaults: site.skills,
+    root: {
+      type: "list",
+      key: "skills",
+      label: "Kỹ năng",
+      itemLabel: "nhóm",
+      titleKey: "group",
+      fields: [t("group", "Tên nhóm"), { type: "strings", key: "items", label: "Kỹ năng", help: "Mỗi dòng một kỹ năng" }],
+    },
+  },
+  {
+    key: "works",
+    title: "Dự án & ALC",
+    desc: "Thẻ dự án phần mềm và các trụ cột ALC.",
+    defaults: site.works,
+    root: {
+      type: "list",
+      key: "works",
+      label: "Dự án",
+      itemLabel: "dự án",
+      titleKey: "title",
+      fields: [
+        {
+          type: "select",
+          key: "cat",
+          label: "Nhóm",
+          options: [
+            { value: "dev", label: "Dự án phần mềm" },
+            { value: "alc", label: "ALC – Anh Lính Chì" },
+          ],
+        },
+        t("tags", "Dòng nhỏ phía trên"),
+        t("title", "Tên"),
+        ta("text", "Mô tả"),
+        t("art", "Chữ trên ảnh minh hoạ"),
+      ],
+    },
+  },
+  {
+    key: "alc",
+    title: "Câu nói ALC",
+    desc: "Dải trích dẫn dưới phần dự án.",
+    defaults: site.alc,
+    root: { type: "group", key: "alc", label: "ALC", fields: [ta("quote", "Câu trích dẫn"), t("tagline", "Khẩu hiệu")] },
+  },
+  {
+    key: "experience",
+    title: "Kinh nghiệm",
+    desc: "Cột Kinh nghiệm trong phần Hành trình. Mục trên cùng mở sẵn.",
+    defaults: site.experience,
+    root: { type: "list", key: "experience", label: "Kinh nghiệm", itemLabel: "nơi làm", titleKey: "title", fields: entryFields },
+  },
+  {
+    key: "education",
+    title: "Học vấn",
+    desc: "Cột Học vấn trong phần Hành trình.",
+    defaults: site.education,
+    root: { type: "list", key: "education", label: "Học vấn", itemLabel: "mục", titleKey: "title", fields: entryFields },
+  },
+  {
+    key: "tiers",
+    title: "Gói cộng đồng",
+    desc: "Ba gói Thành viên, Khách hàng, VIP: quyền lợi, điều kiện và nút bấm.",
+    defaults: site.tiers,
+    root: {
+      type: "list",
+      key: "tiers",
+      label: "Gói",
+      itemLabel: "gói",
+      titleKey: "name",
+      fields: [
+        t("kicker", "Dòng nhỏ phía trên"),
+        t("name", "Tên gói"),
+        t("price", "Giá / nhãn lớn"),
+        ta("text", "Điều kiện / mô tả"),
+        {
+          type: "list",
+          key: "items",
+          label: "Quyền lợi",
+          itemLabel: "quyền lợi",
+          titleKey: "label",
+          fields: [t("label", "Quyền lợi"), { type: "bool", key: "on", label: "Có trong gói" }],
+        },
+        t("cta", "Chữ trên nút"),
+        t("href", "Link nút", "Link ngoài hoặc #lien-he"),
+        { type: "bool", key: "popular", label: "Gắn nhãn Phổ biến" },
+      ],
+    },
+  },
+  {
+    key: "testimonials",
+    title: "Cảm nhận khách hàng",
+    desc: "Chỉ thêm cảm nhận thật. Danh sách trống thì phần này tự ẩn.",
+    defaults: site.testimonials,
+    root: {
+      type: "list",
+      key: "testimonials",
+      label: "Cảm nhận",
+      itemLabel: "cảm nhận",
+      titleKey: "name",
+      fields: [t("name", "Tên"), t("role", "Mô tả ngắn"), ta("text", "Lời cảm nhận")],
+    },
+  },
+  {
+    key: "contact",
+    title: "Thông tin liên hệ",
+    desc: "Để trống thì hiện “Cập nhật sau”.",
+    defaults: site.contact,
+    root: {
+      type: "list",
+      key: "contact",
+      label: "Liên hệ",
+      itemLabel: "dòng",
+      titleKey: "label",
+      fields: [
+        {
+          type: "select",
+          key: "icon",
+          label: "Biểu tượng",
+          options: [
+            { value: "map", label: "Địa chỉ" },
+            { value: "user", label: "Người" },
+            { value: "mail", label: "Email" },
+            { value: "phone", label: "Điện thoại" },
+          ],
+        },
+        t("label", "Nhãn"),
+        t("value", "Nội dung"),
+      ],
+    },
+  },
+];
+
+export const sectionByKey = (key: string) => sections.find((s) => s.key === key);
+
+// Dựng zod schema từ mô tả trường để kiểm tra dữ liệu trước khi lưu.
+function fieldSchema(f: Field): z.ZodType {
+  switch (f.type) {
+    case "text":
+    case "textarea":
+      return z.string().trim().max(5000);
+    case "url":
+      return z.union([z.literal(""), z.url({ protocol: /^https?$/, error: `${f.label}: link phải bắt đầu bằng http(s)://` })]);
+    case "bool":
+      return z.boolean();
+    case "select":
+      return z.enum(f.options.map((o) => o.value) as [string, ...string[]]);
+    case "strings":
+      return z.array(z.string().trim().max(5000)).max(100);
+    case "list":
+      return z.array(groupSchema(f.fields)).max(100);
+    case "group":
+      return groupSchema(f.fields);
+  }
+}
+
+const groupSchema = (fields: Field[]) => z.object(Object.fromEntries(fields.map((f) => [f.key, fieldSchema(f)])));
+
+export const sectionSchema = (s: Section) => fieldSchema(s.root);
+
+// Giá trị trống cho một mục mới trong danh sách.
+export function emptyValue(f: Field): unknown {
+  switch (f.type) {
+    case "bool":
+      return false;
+    case "select":
+      return f.options[0]?.value ?? "";
+    case "strings":
+    case "list":
+      return [];
+    case "group":
+      return Object.fromEntries(f.fields.map((x) => [x.key, emptyValue(x)]));
+    default:
+      return "";
+  }
+}
