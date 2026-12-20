@@ -7,10 +7,7 @@ import Works from "@/components/Works";
 import Accordion from "@/components/Accordion";
 import ContactForm from "@/components/ContactForm";
 import { Arrow, Check, Glyph } from "@/components/Icons";
-import {
-  profile, links, menu, about, services, skills, workTabs, works, alc,
-  education, experience, testimonials, tiers, posts, contact,
-} from "@/content/site";
+import { getSiteContent } from "@/lib/content";
 
 function Title({ title, small, hand }: { title: string; small: string; hand: string }) {
   return (
@@ -30,10 +27,14 @@ const Ghost = ({ text }: { text: string }) => (
   </span>
 );
 
-export default function Home() {
+export default async function Home() {
+  const {
+    profile, links, socials, menu, about, services, skills, workTabs, works, alc,
+    education, experience, testimonials, tiers, posts, contact,
+  } = await getSiteContent();
   return (
     <>
-      <Header brand={profile.brand} menu={menu} />
+      <Header brand={profile.brand} menu={menu} socials={socials} />
       <Reveal />
 
       <main>
@@ -62,7 +63,7 @@ export default function Home() {
                 <TypedRole roles={profile.roles} />
               </p>
               <p className="reveal mt-7 max-w-[520px] text-muted">{profile.intro}</p>
-              <SocialLinks className="reveal mt-7" />
+              <SocialLinks socials={socials} className="reveal mt-7" />
               <div className="reveal mt-10 flex flex-wrap items-center gap-0">
                 <a href={links.zaloGroup} target="_blank" rel="noreferrer" className="btn">Tham gia nhóm Zalo</a>
                 <span className="h-[2px] w-10 bg-ink" aria-hidden="true" />
@@ -340,7 +341,7 @@ export default function Home() {
 
       <footer className="border-t border-ink/10 py-10">
         <div className="wrap flex flex-wrap items-center justify-between gap-6 text-[12px] font-bold uppercase tracking-wide text-ink">
-          <SocialLinks />
+          <SocialLinks socials={socials} />
           <p>
             © {new Date().getFullYear()} <span className="text-accent">{profile.firstName} {profile.lastName}</span>. Bảo lưu mọi quyền.
           </p>

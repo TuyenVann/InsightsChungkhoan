@@ -1,8 +1,8 @@
-import { socials } from "@/content/site";
+import type { socials as Socials } from "@/content/site";
 import { TikTok, Facebook, Zalo, Github } from "./Icons";
 
 // Icon mạng xã hội. Link chưa điền thì vẫn hiện icon nhưng không bấm được.
-export default function SocialLinks({ className = "" }: { className?: string }) {
+export default function SocialLinks({ socials, className = "" }: { socials: typeof Socials; className?: string }) {
   const list = [
     { href: socials.tiktok, label: "TikTok", Icon: TikTok },
     { href: socials.facebook, label: "Facebook", Icon: Facebook },

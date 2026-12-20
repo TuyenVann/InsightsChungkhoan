@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
+import { insertSignup, StoreUnavailable } from "@/lib/store";
 import { Resend } from "resend";
 
 const Signup = z.object({
@@ -31,17 +31,17 @@ export async function POST(req: Request) {
   const { website, ...data } = parsed.data;
   if (website) return NextResponse.json({ ok: true }); // bot, bỏ qua
 
-  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, NOTIFY_EMAIL, RESEND_FROM } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    console.error("signup: thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY");
-    return NextResponse.json({ error: "Hệ thống chưa sẵn sàng, bạn nhắn Zalo giúp mình nhé." }, { status: 503 });
-  }
+  const { RESEND_API_KEY, NOTIFY_EMAIL, RESEND_FROM } = process.env;
 
   // 1. Lưu vào database trước để không mất khách nếu email lỗi.
-  const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-  const { error } = await db.from("signups").insert(data);
-  if (error) {
-    console.error("signup: lỗi lưu database", error.message);
+  try {
+    await insertSignup(data);
+  } catch (e) {
+    if (e instanceof StoreUnavailable) {
+      console.error("signup: thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY");
+      return NextResponse.json({ error: "Hệ thống chưa sẵn sàng, bạn nhắn Zalo giúp mình nhé." }, { status: 503 });
+    }
+    console.error("signup: lỗi lưu database", (e as Error).message);
     return NextResponse.json({ error: "Chưa lưu được, bạn thử lại sau ít phút nhé." }, { status: 500 });
   }
 
