@@ -34,7 +34,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <main className="flex-1 p-5 md:p-10">
         {user.demo && (
           <p className="mb-6 rounded-xl border border-amber-500/40 bg-amber-100/60 px-4 py-3 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-200">
-            Đang chạy chế độ demo trên máy: chưa nối Supabase nên không cần đăng nhập, dữ liệu lưu tạm trong thư mục .data/.
+            Đang chạy chế độ demo (npm run dev:demo): không cần đăng nhập, dữ liệu lưu tạm trong thư mục .data/. Chạy npm run dev với .env.local để dùng Supabase thật.
           </p>
         )}
         {children}

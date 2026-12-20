@@ -23,7 +23,7 @@ Trang cá nhân của Tuyển: tư vấn chứng khoán tại SSI, nhà đầu t
 - `app/page.tsx`: trang chủ (một trang nhiều phần). Nội dung lấy qua `lib/content.ts`.
 - `content/site.ts`: nội dung mặc định. `content/sections.ts`: mô tả các phần sửa được trong Admin (trường, nhãn, zod schema tự dựng từ đây). Thêm trường mới thì khai báo ở cả hai file.
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Mọi quyền nằm ở RLS trong `supabase/schema.sql`: khách đọc `site_content` và gửi `signups`; admin (email trong bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
-- `lib/store.ts`: đọc/ghi Supabase (`publicClient` cho khách, `authClient` mang cookie cho admin). Chạy dev không có biến Supabase thì dùng chế độ demo, lưu vào `.data/`.
+- `lib/store.ts`: đọc/ghi Supabase (`publicClient` cho khách, `authClient` mang cookie cho admin). Chế độ demo (`npm run dev:demo`, cờ `ADMIN_DEMO=1`) lưu vào `.data/`.
 - `lib/admin.ts`: kiểm tra quyền admin (Supabase Auth + `is_admin()`). Không phải admin thì chuyển về trang chủ; chỉ `/admin/dang-nhap` mở cho người lạ. Mỗi trang admin và route đều gọi `requireAdmin()`/`getAdmin()` riêng, không chỉ dựa vào layout.
 - `lib/actions/admin.ts`: server actions (đăng nhập, lưu nội dung, cập nhật đăng ký).
 - `app/admin/`: trang quản lý (`/admin`, `/admin/noi-dung`, `/admin/dang-ky`, `/admin/dang-nhap`). `proxy.ts` làm mới phiên đăng nhập.
@@ -32,7 +32,8 @@ Trang cá nhân của Tuyển: tư vấn chứng khoán tại SSI, nhà đầu t
 
 ## Lệnh
 
-- `npm run dev`: chạy local (không có `.env.local` thì Admin ở chế độ demo).
+- `npm run dev`: chạy local với `.env.local` (Supabase thật).
+- `npm run dev:demo`: Admin chế độ demo, không cần Supabase, không cần đăng nhập (chỉ khi chưa có biến Supabase).
 - `npm run build`: kiểm tra build trước khi đưa Tuyển duyệt.
 - `STATIC_EXPORT=1 npx next build`: xuất tĩnh để xem trước; cần tạm dời `app/api`, `app/admin`, `proxy.ts` ra ngoài.
 

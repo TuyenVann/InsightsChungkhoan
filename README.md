@@ -37,4 +37,4 @@ Cài đặt đăng nhập:
 2. **Authentication > Users > Add user**: tạo tài khoản bằng email và mật khẩu của bạn (tick Auto Confirm).
 3. Email đó phải có trong bảng `admins` (file `schema.sql` đã thêm sẵn). Thêm admin khác: `insert into public.admins (email) values ('...');`
 
-Chạy `npm run dev` khi chưa có biến Supabase thì Admin chạy chế độ demo: không cần đăng nhập, dữ liệu lưu tạm trong `.data/`. Bản build production không bao giờ bật chế độ này.
+Muốn xem thử Admin khi chưa có Supabase: chạy `npm run dev:demo` (không cần đăng nhập, dữ liệu lưu tạm trong `.data/`). `npm run dev` thường và bản production không bao giờ bật chế độ này: thiếu cấu hình thì `/admin` chuyển về trang chủ.
