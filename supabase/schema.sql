@@ -78,7 +78,7 @@ create table if not exists public.moments (
   id         bigint generated always as identity primary key,
   taken_on   date not null,
   category   text not null,
-  caption    text not null,
+  caption    text not null default '',  -- có thể để trống
   story      text,
   image_path text not null unique,  -- đường dẫn trong bucket "moments", ví dụ 2026/uuid.webp
   width      int not null,
@@ -88,7 +88,7 @@ create table if not exists public.moments (
 alter table public.moments drop constraint if exists moments_valid;
 alter table public.moments add constraint moments_valid check (
   category in ('chung-khoan', 'the-thao', 'cuoc-song')
-  and char_length(caption) between 1 and 200
+  and char_length(caption) <= 200
   and char_length(coalesce(story, '')) <= 3000
   and width between 1 and 10000 and height between 1 and 10000
 );

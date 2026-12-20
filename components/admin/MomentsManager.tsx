@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { addMoment, deleteMoment, editMoment } from "@/lib/actions/admin";
 import { compressImage, fileDate } from "@/lib/client/compress-image";
-import { MOMENT_CATEGORIES, type Moment, type MomentCategory } from "@/modules/moments/moment.types";
+import { CATEGORY_LABEL, MOMENT_CATEGORIES, momentAlt, type Moment, type MomentCategory } from "@/modules/moments/moment.types";
 
 type Draft = { key: string; file: File; preview: string; taken_on: string; category: MomentCategory; caption: string; story: string; status: "idle" | "busy" | "error"; error?: string };
 
@@ -57,7 +57,7 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
         patch(d.key, { status: "error", error: r.message });
         return false;
       }
-      setNote(`Đã thêm “${d.caption}” (${kb(img.blob.size)}, gốc ${kb(d.file.size)}).`);
+      setNote(`Đã thêm ${d.caption ? `“${d.caption}”` : "ảnh"} (${kb(img.blob.size)}, gốc ${kb(d.file.size)}).`);
       drop(d.key);
       return true;
     } catch (e) {
@@ -99,7 +99,7 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
                   {/* eslint-disable-next-line @next/next/no-img-element -- ảnh xem trước từ máy, chưa có URL thật */}
                   <img src={d.preview} alt="" className="h-28 w-28 shrink-0 rounded-lg object-cover" />
                   <div className="grid flex-1 gap-2">
-                    <input className="a-input" placeholder="Chú thích ngắn *" value={d.caption} maxLength={200} onChange={(e) => patch(d.key, { caption: e.target.value })} />
+                    <input className="a-input" placeholder="Chú thích ngắn (không bắt buộc)" value={d.caption} maxLength={200} onChange={(e) => patch(d.key, { caption: e.target.value })} />
                     <div className="flex gap-2">
                       <input type="date" className="a-input" value={d.taken_on} onChange={(e) => patch(d.key, { taken_on: e.target.value })} />
                       <select className="a-input" value={d.category} onChange={(e) => patch(d.key, { category: e.target.value as MomentCategory })}>
@@ -111,7 +111,7 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
                     <textarea className="a-input min-h-16 py-2" placeholder="Câu chuyện (không bắt buộc)" value={d.story} maxLength={3000} onChange={(e) => patch(d.key, { story: e.target.value })} />
                     {d.error && <p className="text-sm text-red-600">{d.error}</p>}
                     <div className="flex gap-2">
-                      <button type="button" className="a-btn a-btn-sm a-btn-primary" disabled={d.status === "busy" || !d.caption.trim()} onClick={async () => (await upload(d)) && router.refresh()}>
+                      <button type="button" className="a-btn a-btn-sm a-btn-primary" disabled={d.status === "busy"} onClick={async () => (await upload(d)) && router.refresh()}>
                         {d.status === "busy" ? "Đang tải…" : "Tải lên"}
                       </button>
                       <button type="button" className="a-btn a-btn-sm" disabled={d.status === "busy"} onClick={() => drop(d.key)}>Bỏ</button>
@@ -121,7 +121,7 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
               ))}
             </ul>
             {drafts.length > 1 && (
-              <button type="button" className="a-btn a-btn-primary mt-4" disabled={drafts.some((d) => d.status === "busy" || !d.caption.trim())} onClick={uploadAll}>
+              <button type="button" className="a-btn a-btn-primary mt-4" disabled={drafts.some((d) => d.status === "busy")} onClick={uploadAll}>
                 Tải lên tất cả ({drafts.length})
               </button>
             )}
@@ -135,7 +135,7 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
         {moments.length === 0 ? (
           <p className="mt-3 text-sm text-muted">Chưa có ảnh nào. Trang Khoảnh khắc đang hiện “Sắp có ảnh”.</p>
         ) : (
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-4 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {moments.map((m) => (
               <MomentCard key={m.id} m={m} onChanged={() => router.refresh()} />
             ))}
@@ -146,45 +146,69 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
   );
 }
 
+const fmtDate = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+
+/** Thẻ ảnh đã đăng: mặc định chỉ xem, bấm "Sửa" mới mở form chỉnh sửa. */
 function MomentCard({ m, onChanged }: { m: Moment; onChanged: () => void }) {
   const [pending, start] = useTransition();
+  const [editing, setEditing] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
 
   return (
     <li className="a-card overflow-hidden">
       <div className="relative aspect-[4/3] bg-ink/5">
-        <Image src={m.url} alt={m.caption} fill sizes="(max-width: 640px) 100vw, 360px" className="object-cover" />
+        <Image src={m.url} alt={momentAlt(m)} fill sizes="(max-width: 640px) 100vw, 300px" className="object-cover" />
       </div>
-      <form
-        className="grid gap-2 p-4"
-        action={(form) =>
-          start(async () => {
-            const r = await editMoment(m.id, form);
-            setMsg({ ok: r.ok, text: r.message });
-            if (r.ok) onChanged();
-          })
-        }
-        onChange={() => setMsg(null)}
-      >
-        <input name="caption" className="a-input" defaultValue={m.caption} maxLength={200} required />
-        <div className="flex gap-2">
-          <input name="taken_on" type="date" className="a-input" defaultValue={m.taken_on} required />
-          <select name="category" className="a-input" defaultValue={m.category}>
-            {MOMENT_CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
-          </select>
+      {!editing ? (
+        <div className="flex items-start gap-2 p-3">
+          <div className="min-w-0 flex-1">
+            <p className={`truncate font-semibold ${m.caption ? "text-ink" : "italic text-muted"}`}>{m.caption || "Không có chú thích"}</p>
+            <p className="text-xs text-muted">
+              {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
+              {m.story ? " · có câu chuyện" : ""}
+            </p>
+            {msg && <p className={`mt-1 text-xs ${msg.ok ? "text-accent" : "text-red-600"}`}>{msg.text}</p>}
+          </div>
+          <button type="button" className="a-btn a-btn-sm" onClick={() => (setEditing(true), setMsg(null))}>
+            Sửa
+          </button>
         </div>
-        <textarea name="story" className="a-input min-h-16 py-2" defaultValue={m.story ?? ""} placeholder="Câu chuyện (không bắt buộc)" maxLength={3000} />
-        {msg && <p className={`text-sm ${msg.ok ? "text-accent" : "text-red-600"}`}>{msg.text}</p>}
-        <div className="flex items-center gap-2">
-          <button className="a-btn a-btn-sm a-btn-primary" disabled={pending}>{pending ? "Đang lưu…" : "Lưu"}</button>
-          {confirm ? (
-            <>
+      ) : (
+        <form
+          className="grid gap-2 p-3"
+          action={(form) =>
+            start(async () => {
+              const r = await editMoment(m.id, form);
+              setMsg({ ok: r.ok, text: r.message });
+              if (r.ok) {
+                setEditing(false);
+                onChanged();
+              }
+            })
+          }
+          onChange={() => setMsg(null)}
+        >
+          <input name="caption" className="a-input" defaultValue={m.caption} maxLength={200} placeholder="Chú thích ngắn (không bắt buộc)" />
+          <div className="flex gap-2">
+            <input name="taken_on" type="date" className="a-input" defaultValue={m.taken_on} required />
+            <select name="category" className="a-input" defaultValue={m.category}>
+              {MOMENT_CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </select>
+          </div>
+          <textarea name="story" className="a-input min-h-16 py-2" defaultValue={m.story ?? ""} placeholder="Câu chuyện (không bắt buộc)" maxLength={3000} />
+          {msg && !msg.ok && <p className="text-sm text-red-600">{msg.text}</p>}
+          <div className="flex flex-wrap items-center gap-2">
+            <button className="a-btn a-btn-sm a-btn-primary" disabled={pending}>{pending ? "Đang lưu…" : "Lưu"}</button>
+            <button type="button" className="a-btn a-btn-sm" disabled={pending} onClick={() => (setEditing(false), setConfirm(false))}>
+              Huỷ
+            </button>
+            {confirm ? (
               <button
                 type="button"
-                className="a-btn a-btn-sm !border-red-500 !text-red-600"
+                className="a-btn a-btn-sm ml-auto !border-red-500 !text-red-600"
                 disabled={pending}
                 onClick={() =>
                   start(async () => {
@@ -194,15 +218,16 @@ function MomentCard({ m, onChanged }: { m: Moment; onChanged: () => void }) {
                   })
                 }
               >
-                Xoá hẳn
+                Xoá hẳn?
               </button>
-              <button type="button" className="a-btn a-btn-sm" onClick={() => setConfirm(false)}>Thôi</button>
-            </>
-          ) : (
-            <button type="button" className="a-btn a-btn-sm ml-auto" onClick={() => setConfirm(true)}>Xoá</button>
-          )}
-        </div>
-      </form>
+            ) : (
+              <button type="button" className="a-btn a-btn-sm ml-auto" onClick={() => setConfirm(true)}>
+                Xoá
+              </button>
+            )}
+          </div>
+        </form>
+      )}
     </li>
   );
 }

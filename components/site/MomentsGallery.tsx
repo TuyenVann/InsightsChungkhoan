@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { CATEGORY_LABEL, MOMENT_CATEGORIES, type Moment, type MomentCategory } from "@/modules/moments/moment.types";
+import { CATEGORY_LABEL, MOMENT_CATEGORIES, momentAlt, type Moment, type MomentCategory } from "@/modules/moments/moment.types";
 
 type Filter = "all" | MomentCategory;
 
@@ -22,7 +22,7 @@ function byYear(list: Moment[]) {
 
 /**
  * Xếp kiểu Pinterest: lần lượt đặt từng ảnh vào cột đang thấp nhất. Chiều cao tính từ width/height đã lưu
- * (cột rộng bằng nhau nên chỉ cần tỉ lệ h/w), không phải chờ ảnh tải. O(n·k) với k ≤ 3 cột.
+ * (cột rộng bằng nhau nên chỉ cần tỉ lệ h/w), không phải chờ ảnh tải. O(n·k) với k ≤ 4 cột.
  * Nhờ vậy đọc từ trái sang phải vẫn đúng thứ tự thời gian và các cột dài gần bằng nhau.
  */
 function toColumns(items: Moment[], k: number): Moment[][] {
@@ -49,9 +49,12 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
     return c;
   }, [moments]);
   const shown = useMemo(() => (filter === "all" ? moments : moments.filter((m) => m.category === filter)), [moments, filter]);
-  // Dựng sẵn bố cục 2 cột (điện thoại) và 3 cột (máy tính); CSS chọn cái hiện ra nên không nháy bố cục lúc tải.
+  // Dựng sẵn bố cục 2 cột (điện thoại), 3 cột (tablet), 4 cột (máy tính); CSS chọn cái hiện ra nên không nháy bố cục lúc tải.
   // Ảnh trong bố cục bị ẩn (display:none) có loading="lazy" nên trình duyệt không tải.
-  const years = useMemo(() => byYear(shown).map((y) => ({ ...y, two: toColumns(y.items, 2), three: toColumns(y.items, 3) })), [shown]);
+  const years = useMemo(
+    () => byYear(shown).map((y) => ({ ...y, two: toColumns(y.items, 2), three: toColumns(y.items, 3), four: toColumns(y.items, 4) })),
+    [shown],
+  );
   // Vị trí trong `shown` để lightbox đi tới/lui đúng thứ tự đang xem.
   const indexOf = useMemo(() => new Map(shown.map((m, i) => [m.id, i])), [shown]);
 
@@ -86,7 +89,7 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
         ))}
       </div>
 
-      {years.map(({ year, items, two, three }) => (
+      {years.map(({ year, items, two, three, four }) => (
         <section key={year} className="mb-14" aria-label={`Năm ${year}`}>
           <h2 className="mb-6 flex items-center gap-4 text-[26px] font-bold text-ink">
             {year}
@@ -94,7 +97,8 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
             <span className="text-[13px] font-normal text-muted">{items.length} ảnh</span>
           </h2>
           <Masonry cols={two} className="flex gap-2 md:hidden" sizes="50vw" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
-          <Masonry cols={three} className="hidden gap-2.5 md:flex" sizes="(max-width: 1180px) 33vw, 380px" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
+          <Masonry cols={three} className="hidden gap-2.5 md:flex lg:hidden" sizes="33vw" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
+          <Masonry cols={four} className="hidden gap-2.5 lg:flex" sizes="(max-width: 1180px) 25vw, 280px" onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
         </section>
       ))}
 
@@ -115,9 +119,9 @@ function Masonry({ cols, className, sizes, onOpen }: { cols: Moment[][]; classNa
               onClick={() => onOpen(m)}
               className="group relative block w-full overflow-hidden rounded-xl border-2 border-line bg-card text-left"
             >
-              <Image src={m.url} alt={m.caption} width={m.width} height={m.height} sizes={sizes} className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+              <Image src={m.url} alt={momentAlt(m)} width={m.width} height={m.height} sizes={sizes} className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]" />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-[13px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                <b className="block">{m.caption}</b>
+                {m.caption && <b className="block">{m.caption}</b>}
                 {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
               </span>
             </button>
@@ -149,7 +153,7 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Moment[]; index: nu
 
   // Portal ra <body>: tránh bị kẹt trong stacking context của section (header nằm đè lên).
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={m.caption} className="fixed inset-0 z-[60] flex flex-col bg-black/95 text-white backdrop-blur-sm" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={momentAlt(m)} className="fixed inset-0 z-[60] flex flex-col bg-black/95 text-white backdrop-blur-sm" onClick={onClose}>
       <div className="flex items-center justify-between p-4 text-[13px]">
         <span className="opacity-70">
           {index + 1} / {list.length}
@@ -161,7 +165,7 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Moment[]; index: nu
         </button>
       </div>
       <div className="relative min-h-0 flex-1" onClick={(e) => e.stopPropagation()}>
-        <Image key={m.id} src={m.url} alt={m.caption} fill sizes="100vw" className="object-contain" />
+        <Image key={m.id} src={m.url} alt={momentAlt(m)} fill sizes="100vw" className="object-contain" />
         {list.length > 1 && (
           <>
             <NavBtn side="left" onClick={() => go(-1)} />
@@ -170,7 +174,7 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Moment[]; index: nu
         )}
       </div>
       <div className="mx-auto w-full max-w-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>
-        <p className="text-[17px] font-bold">{m.caption}</p>
+        {m.caption && <p className="text-[17px] font-bold">{m.caption}</p>}
         <p className="mt-1 text-[13px] opacity-70">
           {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
         </p>

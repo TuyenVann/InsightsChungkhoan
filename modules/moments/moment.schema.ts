@@ -3,7 +3,8 @@ import { MOMENT_CATEGORIES, type MomentCategory } from "./moment.types";
 
 const category = z.enum(MOMENT_CATEGORIES.map((c) => c.value) as [MomentCategory, ...MomentCategory[]], { error: "Chọn nhóm ảnh" });
 const takenOn = z.iso.date({ error: "Ngày chụp chưa đúng" });
-const caption = z.string({ error: "Nhập chú thích ngắn" }).trim().min(1, "Nhập chú thích ngắn").max(200, "Chú thích tối đa 200 ký tự");
+// Chú thích không bắt buộc: bỏ trống thì lưu chuỗi rỗng.
+const caption = z.string().trim().max(200, "Chú thích tối đa 200 ký tự").nullish().transform((s) => s ?? "");
 const story = z
   .string()
   .trim()
