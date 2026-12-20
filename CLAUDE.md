@@ -20,22 +20,38 @@ Trang cá nhân của Tuyển: tư vấn chứng khoán tại SSI, nhà đầu t
 
 ## Cấu trúc
 
-- `app/page.tsx`: trang chủ (một trang nhiều phần). Nội dung lấy qua `lib/content.ts`.
-- `content/site.ts`: nội dung mặc định. `content/sections.ts`: mô tả các phần sửa được trong Admin (trường, nhãn, zod schema tự dựng từ đây). Thêm trường mới thì khai báo ở cả hai file.
-- Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Mọi quyền nằm ở RLS trong `supabase/schema.sql`: khách đọc `site_content` và gửi `signups`; admin (email trong bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
-- `lib/store.ts`: đọc/ghi Supabase (`publicClient` cho khách, `authClient` mang cookie cho admin). Chế độ demo (`npm run dev:demo`, cờ `ADMIN_DEMO=1`) lưu vào `.data/`.
-- `lib/admin.ts`: kiểm tra quyền admin (Supabase Auth + `is_admin()`). Không phải admin thì chuyển về trang chủ; chỉ `/admin/dang-nhap` mở cho người lạ. Mỗi trang admin và route đều gọi `requireAdmin()`/`getAdmin()` riêng, không chỉ dựa vào layout.
-- `lib/actions/admin.ts`: server actions (đăng nhập, lưu nội dung, cập nhật đăng ký).
-- `app/admin/`: trang quản lý (`/admin`, `/admin/noi-dung`, `/admin/dang-ky`, `/admin/dang-nhap`). `proxy.ts` làm mới phiên đăng nhập.
-- `app/api/signup/route.ts`: form Liên hệ → lưu `signups` → email báo Tuyển.
-- `supabase/schema.sql`: bảng, ràng buộc và policy RLS (chạy lại nhiều lần vẫn an toàn).
+Kiến trúc theo module nghiệp vụ, áp SOLID: UI và server action chỉ gọi service; service phụ thuộc interface repository; chọn nguồn dữ liệu ở đúng một chỗ.
+
+```
+modules/
+  shared/     result.ts (Result, ServiceUnavailableError) · json-file-store.ts (demo)
+  content/    content.fields.ts (kiểu trường, dùng được ở client) · content.sections.ts (13 phần + zod schema, cache)
+              content.repository.ts (ContentReader/ContentWriter) · supabase-/local-/null-content.repository.ts
+              content.service.ts (gộp bản lưu + mặc định, save, reset)
+  signups/    signup.types/schema/format/csv.ts · signup.repository.ts (SignupWriter/SignupAdminRepository)
+              supabase-/local-/null-signup.repository.ts · signup.notifier.ts (Resend/Noop) · signup.service.ts
+  auth/       auth.gateway.ts · supabase-auth.gateway.ts · static-auth.gateway.ts (Demo/Disabled)
+lib/
+  container.ts   composition root: mode supabase | demo | off; service cho khách (không cookie, trang tĩnh)
+                 và cho admin (React cache theo request); requireAdmin()/getAdmin()
+  supabase/clients.ts · env.ts · actions/admin.ts (server action mỏng)
+content/site.ts  nội dung mặc định
+app/             trang; app/admin/* trang quản lý; app/api/signup
+```
+
+- Thêm nguồn dữ liệu/kênh thông báo: viết class mới implements interface, đăng ký trong `lib/container.ts`. Không thêm `if` vào service.
+- Thêm phần nội dung sửa được: khai báo trong `content/site.ts` + `modules/content/content.sections.ts` (+ `SectionKey`).
+- Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
+- Không phải admin thì `/admin/*` chuyển về trang chủ; chỉ `/admin/dang-nhap` mở. Mỗi trang/route admin tự gọi `requireAdmin()` (layout và page chạy song song).
+- Hiệu năng: trang chủ dựng tĩnh, lưu trong Admin thì `revalidatePath`; đếm/lọc/tìm đăng ký chạy trong DB; font qua `next/font`; ảnh qua `next/image`; client component không import zod hay dữ liệu mặc định.
 
 ## Lệnh
 
 - `npm run dev`: chạy local với `.env.local` (Supabase thật).
 - `npm run dev:demo`: Admin chế độ demo, không cần Supabase, không cần đăng nhập (chỉ khi chưa có biến Supabase).
 - `npm run build`: kiểm tra build trước khi đưa Tuyển duyệt.
-- `STATIC_EXPORT=1 npx next build`: xuất tĩnh để xem trước; cần tạm dời `app/api`, `app/admin`, `proxy.ts` ra ngoài.
+- Xem trước: dùng link Vercel của nhánh (staging: https://staging-insightschungkhoan.vercel.app).
+- Luồng git: nhánh mới từ `staging` → push nhánh → merge vào `staging` → PR `staging` → `main` (production). Không sửa thẳng `main`.
 
 ## Hướng đi
 
