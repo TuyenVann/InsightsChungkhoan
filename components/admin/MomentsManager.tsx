@@ -135,7 +135,7 @@ export default function MomentsManager({ moments }: { moments: Moment[] }) {
         {moments.length === 0 ? (
           <p className="mt-3 text-sm text-muted">Chưa có ảnh nào. Trang Khoảnh khắc đang hiện “Sắp có ảnh”.</p>
         ) : (
-          <ul className="mt-4 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="mt-4 grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {moments.map((m) => (
               <MomentCard key={m.id} m={m} onChanged={() => router.refresh()} />
             ))}
@@ -157,26 +157,30 @@ function MomentCard({ m, onChanged }: { m: Moment; onChanged: () => void }) {
 
   return (
     <li className="a-card overflow-hidden">
-      <div className="relative aspect-[4/3] bg-ink/5">
-        <Image src={m.url} alt={momentAlt(m)} fill sizes="(max-width: 640px) 100vw, 300px" className="object-cover" />
+      <div className="relative aspect-square bg-ink/5">
+        <Image src={m.url} alt={momentAlt(m)} fill sizes="(max-width: 640px) 50vw, 220px" className="object-cover" />
       </div>
       {!editing ? (
-        <div className="flex items-start gap-2 p-3">
+        <div className="flex items-start gap-1 p-2.5">
           <div className="min-w-0 flex-1">
-            <p className={`truncate font-semibold ${m.caption ? "text-ink" : "italic text-muted"}`}>{m.caption || "Không có chú thích"}</p>
-            <p className="text-xs text-muted">
+            <p className={`truncate text-sm font-semibold ${m.caption ? "text-ink" : "italic text-muted"}`}>{m.caption || "Không có chú thích"}</p>
+            <p className="truncate text-[11px] text-muted">
               {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
               {m.story ? " · có câu chuyện" : ""}
             </p>
             {msg && <p className={`mt-1 text-xs ${msg.ok ? "text-accent" : "text-red-600"}`}>{msg.text}</p>}
           </div>
-          <button type="button" className="a-btn a-btn-sm" onClick={() => (setEditing(true), setMsg(null))}>
-            Sửa
+          <button type="button" className="a-icon shrink-0" aria-label="Sửa ảnh" title="Sửa" onClick={() => (setEditing(true), setMsg(null))}>
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.8" />
+              <circle cx="12" cy="12" r="1.8" />
+              <circle cx="19" cy="12" r="1.8" />
+            </svg>
           </button>
         </div>
       ) : (
         <form
-          className="grid gap-2 p-3"
+          className="grid gap-2 p-2.5 text-sm"
           action={(form) =>
             start(async () => {
               const r = await editMoment(m.id, form);
@@ -190,14 +194,12 @@ function MomentCard({ m, onChanged }: { m: Moment; onChanged: () => void }) {
           onChange={() => setMsg(null)}
         >
           <input name="caption" className="a-input" defaultValue={m.caption} maxLength={200} placeholder="Chú thích ngắn (không bắt buộc)" />
-          <div className="flex gap-2">
-            <input name="taken_on" type="date" className="a-input" defaultValue={m.taken_on} required />
-            <select name="category" className="a-input" defaultValue={m.category}>
-              {MOMENT_CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
-          </div>
+          <input name="taken_on" type="date" className="a-input" defaultValue={m.taken_on} required />
+          <select name="category" className="a-input" defaultValue={m.category}>
+            {MOMENT_CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>{c.label}</option>
+            ))}
+          </select>
           <textarea name="story" className="a-input min-h-16 py-2" defaultValue={m.story ?? ""} placeholder="Câu chuyện (không bắt buộc)" maxLength={3000} />
           {msg && !msg.ok && <p className="text-sm text-red-600">{msg.text}</p>}
           <div className="flex flex-wrap items-center gap-2">
