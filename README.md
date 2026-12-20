@@ -18,8 +18,8 @@ Triển khai: kết nối repo này với Vercel, không cần cấu hình thêm
 
 Khi có người gửi form, `/api/signup` lưu vào bảng `signups` trên Supabase rồi gửi email báo qua Resend.
 
-1. Tạo project miễn phí trên supabase.com. Vào **SQL Editor**, chạy file `supabase/schema.sql`.
-2. Vào **Project Settings > API Keys**, lấy `Project URL`, publishable key (hoặc `anon`) và secret key (hoặc `service_role`).
+1. Tạo project miễn phí trên supabase.com. Vào **SQL Editor**, chạy file `supabase/schema.sql` (tạo bảng, policy RLS và thêm email admin).
+2. Lấy `Project URL` (**Project Settings > Data API**) và publishable key (**Project Settings > API Keys**). Web chỉ cần 2 giá trị này, không dùng secret key: quyền đọc/ghi do RLS quyết định.
 3. Tạo tài khoản resend.com (dùng email muốn nhận thông báo), vào **API Keys** tạo key.
 4. Trên Vercel: **Settings > Environment Variables**, thêm các biến trong `.env.example`. Chạy local thì copy thành `.env.local`.
 5. Có tên miền riêng thì xác thực tên miền trong Resend và đổi `RESEND_FROM` thành `Tuyển <hello@tenmien.vn>`.
@@ -35,6 +35,6 @@ Cài đặt đăng nhập:
 
 1. Supabase > **Authentication > Sign In / Providers**: tắt "Allow new users to sign up".
 2. **Authentication > Users > Add user**: tạo tài khoản bằng email và mật khẩu của bạn (tick Auto Confirm).
-3. Thêm `SUPABASE_ANON_KEY` và `ADMIN_EMAILS` (email vừa tạo) vào biến môi trường trên Vercel.
+3. Email đó phải có trong bảng `admins` (file `schema.sql` đã thêm sẵn). Thêm admin khác: `insert into public.admins (email) values ('...');`
 
 Chạy `npm run dev` khi chưa có biến Supabase thì Admin chạy chế độ demo: không cần đăng nhập, dữ liệu lưu tạm trong `.data/`. Bản build production không bao giờ bật chế độ này.

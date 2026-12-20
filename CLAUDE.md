@@ -9,7 +9,7 @@ Trang cá nhân của Tuyển: tư vấn chứng khoán tại SSI, nhà đầu t
 - Trả lời bằng tiếng Việt, ngắn gọn, thoải mái (gọi "bro" được).
 - **Không bao giờ push lên GitHub khi chưa được Tuyển đồng ý.** Quy trình: làm trên máy → cho xem demo (chạy thử, ảnh chụp) → Tuyển duyệt → mới commit/push.
 - Thay đổi lớn về thiết kế hoặc cấu trúc thì hỏi trước khi làm. Chủ động đề xuất ý tưởng và hỏi lại để ra đúng sản phẩm Tuyển muốn.
-- Không đưa khoá bí mật (Supabase secret key, Resend key) vào code, commit hay chat. Chỉ đặt trong `.env.local` hoặc biến môi trường Vercel.
+- Không đưa khoá bí mật (Resend key...) vào code, commit hay chat. Chỉ đặt trong `.env.local` hoặc biến môi trường Vercel. Web không dùng Supabase secret key.
 - Không đưa thông tin sức khoẻ của ALC lên trang.
 
 ## Stack
@@ -22,8 +22,9 @@ Trang cá nhân của Tuyển: tư vấn chứng khoán tại SSI, nhà đầu t
 
 - `app/page.tsx`: trang chủ (một trang nhiều phần). Nội dung lấy qua `lib/content.ts`.
 - `content/site.ts`: nội dung mặc định. `content/sections.ts`: mô tả các phần sửa được trong Admin (trường, nhãn, zod schema tự dựng từ đây). Thêm trường mới thì khai báo ở cả hai file.
-- `lib/store.ts`: đọc/ghi Supabase (`site_content`, `signups`) bằng service role. Chạy dev không có biến Supabase thì dùng chế độ demo, lưu vào `.data/`.
-- `lib/admin.ts`: kiểm tra quyền admin (Supabase Auth + `ADMIN_EMAILS`). Mỗi trang admin và route đều gọi `requireAdmin()`/`getAdmin()` riêng, không chỉ dựa vào layout.
+- Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Mọi quyền nằm ở RLS trong `supabase/schema.sql`: khách đọc `site_content` và gửi `signups`; admin (email trong bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
+- `lib/store.ts`: đọc/ghi Supabase (`publicClient` cho khách, `authClient` mang cookie cho admin). Chạy dev không có biến Supabase thì dùng chế độ demo, lưu vào `.data/`.
+- `lib/admin.ts`: kiểm tra quyền admin (Supabase Auth + `is_admin()`). Không phải admin thì chuyển về trang chủ; chỉ `/admin/dang-nhap` mở cho người lạ. Mỗi trang admin và route đều gọi `requireAdmin()`/`getAdmin()` riêng, không chỉ dựa vào layout.
 - `lib/actions/admin.ts`: server actions (đăng nhập, lưu nội dung, cập nhật đăng ký).
 - `app/admin/`: trang quản lý (`/admin`, `/admin/noi-dung`, `/admin/dang-ky`, `/admin/dang-nhap`). `proxy.ts` làm mới phiên đăng nhập.
 - `app/api/signup/route.ts`: form Liên hệ → lưu `signups` → email báo Tuyển.

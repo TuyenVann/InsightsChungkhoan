@@ -1,8 +1,8 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { createClient } from "@supabase/supabase-js";
-import { env, hasSupabase, demoMode } from "./env";
+import { hasSupabase, demoMode } from "./env";
+import { authClient, publicClient } from "./supabase/server";
 
 export type SignupStatus = "new" | "contacted" | "done" | "spam";
 export type Signup = {
@@ -19,8 +19,8 @@ export type ContentRow = { key: string; data: unknown; updated_at: string };
 
 export class StoreUnavailable extends Error {}
 
-const admin = () =>
-  createClient(env.supabaseUrl, env.serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+// Ghi/đọc dữ liệu riêng tư đi qua phiên đăng nhập của admin; RLS từ chối nếu không phải admin.
+const admin = () => authClient();
 
 // ---- Bản lưu tạm trên máy cho chế độ demo ----
 const dataDir = path.join(process.cwd(), ".data");
@@ -43,7 +43,7 @@ function ensure() {
 // ---- Nội dung trang ----
 export async function listContent(): Promise<ContentRow[]> {
   if (!hasSupabase) return demoMode ? readJson<ContentRow[]>("content.json", []) : [];
-  const { data, error } = await admin().from("site_content").select("key, data, updated_at");
+  const { data, error } = await publicClient().from("site_content").select("key, data, updated_at");
   if (error) {
     console.error("site_content:", error.message);
     return [];
@@ -59,7 +59,7 @@ export async function saveContent(key: string, data: unknown) {
     await writeJson("content.json", [...rows, { key, data, updated_at }]);
     return;
   }
-  const { error } = await admin().from("site_content").upsert({ key, data, updated_at });
+  const { error } = await (await admin()).from("site_content").upsert({ key, data, updated_at });
   if (error) throw new Error(error.message);
 }
 
@@ -70,7 +70,7 @@ export async function deleteContent(key: string) {
     await writeJson("content.json", rows);
     return;
   }
-  const { error } = await admin().from("site_content").delete().eq("key", key);
+  const { error } = await (await admin()).from("site_content").delete().eq("key", key);
   if (error) throw new Error(error.message);
 }
 
@@ -84,7 +84,7 @@ export async function insertSignup(s: Pick<Signup, "name" | "phone" | "interest"
     await writeJson("signups.json", rows);
     return;
   }
-  const { error } = await admin().from("signups").insert(s);
+  const { error } = await publicClient().from("signups").insert(s);
   if (error) throw new Error(error.message);
 }
 
@@ -94,7 +94,7 @@ export async function listSignups(): Promise<Signup[]> {
     const rows = await readJson<Signup[]>("signups.json", []);
     return rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
-  const { data, error } = await admin()
+  const { data, error } = await (await admin())
     .from("signups")
     .select("id, created_at, name, phone, interest, note, status, admin_note")
     .order("created_at", { ascending: false })
@@ -113,6 +113,6 @@ export async function updateSignup(id: number, patch: Partial<Pick<Signup, "stat
     );
     return;
   }
-  const { error } = await admin().from("signups").update(patch).eq("id", id);
+  const { error } = await (await admin()).from("signups").update(patch).eq("id", id);
   if (error) throw new Error(error.message);
 }

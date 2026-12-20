@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     await insertSignup(data);
   } catch (e) {
     if (e instanceof StoreUnavailable) {
-      console.error("signup: thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY");
+      console.error("signup: thiếu NEXT_PUBLIC_SUPABASE_URL hoặc NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
       return NextResponse.json({ error: "Hệ thống chưa sẵn sàng, bạn nhắn Zalo giúp mình nhé." }, { status: 503 });
     }
     console.error("signup: lỗi lưu database", (e as Error).message);

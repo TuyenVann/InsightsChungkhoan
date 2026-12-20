@@ -4,20 +4,23 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sectionByKey, sectionSchema } from "@/content/sections";
 import { requireAdmin, authReady } from "@/lib/admin";
-import { env } from "@/lib/env";
 import { authClient } from "@/lib/supabase/server";
 import { saveContent, deleteContent, updateSignup } from "@/lib/store";
 
 export type ActionResult = { ok: true; message: string } | { ok: false; message: string };
 
 export async function signIn(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  if (!authReady) return { ok: false, message: "Chưa cấu hình Supabase và ADMIN_EMAILS trên máy chủ." };
+  if (!authReady) return { ok: false, message: "Chưa cấu hình Supabase trên máy chủ." };
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
-  if (!env.adminEmails.includes(email)) return { ok: false, message: "Email hoặc mật khẩu không đúng." };
   const supabase = await authClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { ok: false, message: "Email hoặc mật khẩu không đúng." };
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (isAdmin !== true) {
+    await supabase.auth.signOut();
+    return { ok: false, message: "Tài khoản này không có quyền quản lý." };
+  }
   redirect("/admin");
 }
 

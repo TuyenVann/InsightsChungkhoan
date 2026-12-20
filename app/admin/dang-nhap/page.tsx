@@ -15,8 +15,8 @@ export default async function LoginPage() {
           <LoginForm />
         ) : (
           <p className="card mt-8 p-5 text-sm">
-            Máy chủ chưa có cấu hình đăng nhập. Cần đặt SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY và
-            ADMIN_EMAILS trên Vercel (xem README).
+            Máy chủ chưa có cấu hình đăng nhập. Cần đặt NEXT_PUBLIC_SUPABASE_URL và NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+            (xem README).
           </p>
         )}
       </div>
