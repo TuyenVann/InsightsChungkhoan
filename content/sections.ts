@@ -272,7 +272,11 @@ function fieldSchema(f: Field): z.ZodType {
     case "textarea":
       return z.string().trim().max(5000);
     case "url":
-      return z.union([z.literal(""), z.url({ protocol: /^https?$/, error: `${f.label}: link phải bắt đầu bằng http(s)://` })]);
+      // Thiếu http(s):// thì tự thêm https:// (ví dụ "facebook.com/tuyen").
+      return z.preprocess(
+        (v) => (typeof v === "string" && v.trim() && !/^https?:\/\//i.test(v.trim()) ? `https://${v.trim()}` : typeof v === "string" ? v.trim() : v),
+        z.union([z.literal(""), z.url({ protocol: /^https?$/, error: `${f.label}: link chưa đúng` })]),
+      );
     case "bool":
       return z.boolean();
     case "select":

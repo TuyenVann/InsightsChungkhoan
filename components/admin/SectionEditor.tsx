@@ -15,7 +15,11 @@ export default function SectionEditor({
   initial: unknown;
   edited: boolean;
 }) {
-  const [value, setValue] = useState<unknown>(initial);
+  const [value, setValueRaw] = useState<unknown>(initial);
+  const setValue = (v: unknown) => {
+    setValueRaw(v);
+    setResult((r) => (r && !r.ok ? null : r)); // sửa tiếp thì ẩn lỗi cũ
+  };
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
   const [result, setResult] = useState<ActionResult | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -26,7 +30,12 @@ export default function SectionEditor({
     start(async () => {
       const r = await saveSection(section.key, value);
       setResult(r);
-      if (r.ok) setSaved(JSON.stringify(value));
+      if (r.ok) {
+        // Máy chủ có thể chuẩn hoá dữ liệu (ví dụ thêm https://), nên lấy lại bản đã lưu.
+        const next = r.data ?? value;
+        setValue(next);
+        setSaved(JSON.stringify(next));
+      }
     });
   }
 
@@ -67,7 +76,7 @@ export default function SectionEditor({
             role="status"
             className={`text-sm ${result && !result.ok ? "text-red-600 dark:text-red-400" : "text-muted"}`}
           >
-            {dirty ? "Có thay đổi chưa lưu" : result?.message}
+            {result && !result.ok ? result.message : dirty ? "Có thay đổi chưa lưu" : result?.message}
           </p>
         </div>
       </div>

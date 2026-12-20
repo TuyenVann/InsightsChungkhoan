@@ -7,7 +7,7 @@ import { requireAdmin, authReady } from "@/lib/admin";
 import { authClient } from "@/lib/supabase/server";
 import { saveContent, deleteContent, updateSignup } from "@/lib/store";
 
-export type ActionResult = { ok: true; message: string } | { ok: false; message: string };
+export type ActionResult = { ok: true; message: string; data?: unknown } | { ok: false; message: string };
 
 export async function signIn(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   if (!authReady) return { ok: false, message: "Chưa cấu hình Supabase trên máy chủ." };
@@ -45,7 +45,7 @@ export async function saveSection(key: string, data: unknown): Promise<ActionRes
   }
   revalidatePath("/");
   revalidatePath("/admin", "layout");
-  return { ok: true, message: "Đã lưu. Trang chủ đã cập nhật." };
+  return { ok: true, message: "Đã lưu. Trang chủ đã cập nhật.", data: parsed.data };
 }
 
 export async function resetSection(key: string): Promise<ActionResult> {
