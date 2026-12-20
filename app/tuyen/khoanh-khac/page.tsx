@@ -21,7 +21,7 @@ export default async function Moments() {
       <main>
         <section className="sec sec-grad-top min-h-screen !pt-40">
           <Ghost text="Moments" />
-          <div className="wrap">
+          <div className="wrap !max-w-[1480px]">
             <Title title="Khoảnh khắc" small="Chứng khoán," hand="thể thao &amp; cuộc sống" />
             <MomentsGallery moments={moments} />
           </div>
