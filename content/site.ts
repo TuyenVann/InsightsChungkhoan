@@ -23,9 +23,18 @@ export const links = {
   openAccount: "https://iboard.ssi.com.vn/open-account?mgm=8D0924",
 };
 
+// Mạng xã hội ở trang chủ (tư vấn).
 export const socials = {
   tiktok: "",
   facebook: "",
+  zalo: "",
+  github: "https://github.com/TuyenVann",
+};
+
+// Mạng xã hội ở trang Portfolio và Khoảnh khắc (kênh cá nhân, ALC).
+export const portfolioSocials: typeof socials = {
+  tiktok: "https://www.tiktok.com/@anhlinhchii",
+  facebook: "https://www.facebook.com/TuyenVann.dev",
   zalo: "",
   github: "https://github.com/TuyenVann",
 };

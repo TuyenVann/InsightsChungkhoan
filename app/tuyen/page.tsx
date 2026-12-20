@@ -22,7 +22,7 @@ export default async function Portfolio() {
   const { profile } = c;
   return (
     <>
-      <Header brand={profile.brand} menu={c.menu} socials={c.socials} />
+      <Header brand={profile.brand} menu={c.menu} socials={c.portfolioSocials} />
       <Reveal />
       <main>
         <section className="sec sec-grad-top !pb-16 !pt-32">
@@ -38,7 +38,7 @@ export default async function Portfolio() {
                 <TypedRole roles={profile.roles} />
               </p>
               <p className="reveal mt-6 max-w-[560px] text-muted">{profile.intro}</p>
-              <SocialLinks socials={c.socials} className="reveal mt-7" />
+              <SocialLinks socials={c.portfolioSocials} className="reveal mt-7" />
               <div className="reveal mt-10 flex flex-wrap items-center gap-4">
                 <Link href="/tuyen/khoanh-khac" className="btn">
                   Xem khoảnh khắc <Arrow className="h-4 w-4" />
@@ -86,7 +86,7 @@ export default async function Portfolio() {
         <Projects workTabs={c.workTabs} works={c.works} alc={c.alc} />
         <Journey education={c.education} experience={c.experience} />
       </main>
-      <Footer profile={profile} socials={c.socials} />
+      <Footer profile={profile} socials={c.portfolioSocials} />
     </>
   );
 }

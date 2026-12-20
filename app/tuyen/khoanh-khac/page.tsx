@@ -16,7 +16,7 @@ export default async function Moments() {
   const [c, moments] = await Promise.all([getPublicContentService().getSiteContent(), getPublicMomentService().list()]);
   return (
     <>
-      <Header brand={c.profile.brand} menu={c.menu} socials={c.socials} />
+      <Header brand={c.profile.brand} menu={c.menu} socials={c.portfolioSocials} />
       <Reveal />
       <main>
         <section className="sec sec-grad-top min-h-screen !pt-40">
@@ -27,7 +27,7 @@ export default async function Moments() {
           </div>
         </section>
       </main>
-      <Footer profile={c.profile} socials={c.socials} />
+      <Footer profile={c.profile} socials={c.portfolioSocials} />
     </>
   );
 }

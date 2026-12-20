@@ -42,6 +42,7 @@ export default async function Home() {
       <Footer
         profile={c.profile}
         socials={c.socials}
+        exclude={["github"]}
         extra={
           <Link href="/tuyen" className="lnk inline-flex items-center gap-2 hover:text-accent">
             Về Tuyển <Arrow className="h-4 w-4 text-accent" />

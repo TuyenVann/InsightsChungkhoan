@@ -5,11 +5,12 @@ import ThemeToggle from "./ThemeToggle";
 import Dots from "./Dots";
 import SocialLinks from "./SocialLinks";
 import type { socials as Socials } from "@/content/site";
+import type { ComponentProps } from "react";
 
 type Item = { href: string; label: string };
 
 // Logo bên trái, nút sáng/tối bên phải. Có `menu` thì thêm nút ☰ mở panel bên phải (trang chủ tư vấn không truyền menu).
-export default function Header({ brand, menu, socials }: { brand: string; menu?: Item[]; socials: typeof Socials }) {
+export default function Header({ brand, menu, socials, exclude }: { brand: string; menu?: Item[]; socials: typeof Socials; exclude?: ComponentProps<typeof SocialLinks>["exclude"] }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -88,7 +89,7 @@ export default function Header({ brand, menu, socials }: { brand: string; menu?:
                   </li>
                 ))}
               </ul>
-              <SocialLinks socials={socials} className="mt-10" />
+              <SocialLinks socials={socials} exclude={exclude} className="mt-10" />
               <span className="absolute -bottom-[14px] -left-[15px] h-7 w-7 rounded-full border-2 border-ink bg-bg2 shadow-[3px_3px_0_var(--shadow)]" />
             </div>
           </nav>
