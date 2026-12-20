@@ -28,7 +28,7 @@ Trang cá nhân của Tuyển: tư vấn chứng khoán tại SSI, nhà đầu t
 - `lib/actions/admin.ts`: server actions (đăng nhập, lưu nội dung, cập nhật đăng ký).
 - `app/admin/`: trang quản lý (`/admin`, `/admin/noi-dung`, `/admin/dang-ky`, `/admin/dang-nhap`). `proxy.ts` làm mới phiên đăng nhập.
 - `app/api/signup/route.ts`: form Liên hệ → lưu `signups` → email báo Tuyển.
-- `supabase/schema.sql`: bảng và RLS (bật RLS, không policy, chỉ server đọc/ghi).
+- `supabase/schema.sql`: bảng, ràng buộc và policy RLS (chạy lại nhiều lần vẫn an toàn).
 
 ## Lệnh
 
