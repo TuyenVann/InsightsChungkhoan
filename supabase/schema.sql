@@ -35,14 +35,19 @@ create table if not exists public.signups (
   status     text not null default 'new'  -- new | contacted | done | spam
 );
 alter table public.signups add column if not exists admin_note text;
+-- Form có một ô "Email / SĐT": khách để email hoặc số điện thoại, ít nhất một cái.
+alter table public.signups add column if not exists email text;
+alter table public.signups alter column phone drop not null;
 
 -- Ai cũng gửi form được, nên database tự chặn dữ liệu bất thường.
 alter table public.signups drop constraint if exists signups_valid;
 alter table public.signups add constraint signups_valid check (
   char_length(name) between 2 and 100
-  and phone ~ '^[0-9+().[:space:]-]{8,20}$'
+  and (phone is null or phone ~ '^[0-9+().[:space:]-]{8,20}$')
+  and (phone is not null or email is not null)
   and interest in ('Thành viên', 'Khách hàng', 'Khách hàng VIP', 'Hợp tác lập trình')
   and char_length(coalesce(note, '')) <= 1000
+  and (email is null or (char_length(email) <= 200 and email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'))
   and status in ('new', 'contacted', 'done', 'spam')
   and char_length(coalesce(admin_note, '')) <= 2000
 );
@@ -85,11 +90,16 @@ create table if not exists public.moments (
   height     int not null,
   created_at timestamptz not null default now()
 );
+-- Bản tiếng Anh cho trang /en (không bắt buộc). "if not exists" để chạy lại file này trên DB cũ vẫn được.
+alter table public.moments add column if not exists caption_en text;
+alter table public.moments add column if not exists story_en text;
 alter table public.moments drop constraint if exists moments_valid;
 alter table public.moments add constraint moments_valid check (
   category in ('chung-khoan', 'the-thao', 'cuoc-song')
   and char_length(caption) <= 200
   and char_length(coalesce(story, '')) <= 3000
+  and char_length(coalesce(caption_en, '')) <= 200
+  and char_length(coalesce(story_en, '')) <= 3000
   and width between 1 and 10000 and height between 1 and 10000
 );
 -- Trang đọc theo thứ tự này, index giúp sắp xếp không phải quét cả bảng.

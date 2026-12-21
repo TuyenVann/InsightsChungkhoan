@@ -4,7 +4,18 @@ import { TikTok, Facebook, Zalo, Github } from "./Icons";
 // Icon mạng xã hội. Link chưa điền thì vẫn hiện icon nhưng không bấm được.
 type Key = keyof typeof Socials;
 
-export default function SocialLinks({ socials, className = "", exclude = [] }: { socials: typeof Socials; className?: string; exclude?: Key[] }) {
+export default function SocialLinks({
+  socials,
+  className = "",
+  exclude = [],
+  later = "cập nhật sau",
+}: {
+  socials: typeof Socials;
+  className?: string;
+  exclude?: Key[];
+  /** Chữ cho icon chưa có link, theo ngôn ngữ trang. */
+  later?: string;
+}) {
   const list = (
     [
       { key: "tiktok", label: "TikTok", Icon: TikTok },
@@ -23,7 +34,7 @@ export default function SocialLinks({ socials, className = "", exclude = [] }: {
             <Icon />
           </a>
         ) : (
-          <span key={label} aria-label={`${label} (cập nhật sau)`} title={`${label}: cập nhật sau`} className="opacity-80">
+          <span key={label} aria-label={`${label} (${later})`} title={`${label}: ${later}`} className="opacity-80">
             <Icon />
           </span>
         )

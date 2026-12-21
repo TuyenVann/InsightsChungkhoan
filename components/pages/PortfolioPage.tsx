@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import Header from "@/components/Header";
@@ -10,41 +9,40 @@ import { Ghost, assetUrl } from "@/components/site/Heading";
 import { About, Footer, Journey, Projects, Skills } from "@/components/site/Sections";
 import { Arrow } from "@/components/Icons";
 import { getPublicContentService } from "@/lib/container";
-
-export const metadata: Metadata = {
-  title: "Về Tuyển · Portfolio | Insights Chứng Khoán",
-  description: "Bùi Văn Tuyển: tư vấn chứng khoán tại SSI, 5 năm lập trình, thương hiệu thể thao ALC – Anh Lính Chì. Kỹ năng, dự án và hành trình.",
-};
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { localizeHref, type Locale } from "@/lib/i18n/locale";
 
 // Portfolio: đầu trang gọn (không lặp ảnh lớn của trang chủ), rồi Về mình · Kỹ năng · Dự án & ALC · Hành trình.
-export default async function Portfolio() {
-  const c = await getPublicContentService().getSiteContent();
+export default async function PortfolioPage({ locale }: { locale: Locale }) {
+  const c = await getPublicContentService().getSiteContent(locale);
+  const t = getDictionary(locale);
+  const href = (p: string) => localizeHref(p, locale);
   const { profile } = c;
   return (
     <>
-      <Header brand={profile.brand} menu={c.menu} socials={c.portfolioSocials} />
+      <Header brand={profile.brand} menu={c.menu.map((m) => ({ ...m, href: href(m.href) }))} socials={c.portfolioSocials} locale={locale} t={t.header} />
       <Reveal />
       <main>
         <section className="sec sec-grad-top !pb-16 !pt-32">
           <Ghost text="Portfolio" />
           <div className="wrap grid items-center gap-10 lg:grid-cols-[1.25fr_1fr]">
             <div>
-              <p className="reveal kicker kicker-accent">Portfolio</p>
+              <p className="reveal kicker kicker-accent">{t.portfolio.kicker}</p>
               <h1 className="reveal name mt-4">
                 <span className="fill">{profile.firstName}</span> <span className="out">{profile.lastName}</span>
               </h1>
               <p className="reveal mt-5 flex flex-wrap items-baseline gap-3">
-                <span className="text-[14px] font-bold uppercase text-ink">Mình là</span>
+                <span className="text-[14px] font-bold uppercase text-ink">{t.hero.roleLead}</span>
                 <TypedRole roles={profile.roles} />
               </p>
               <p className="reveal mt-6 max-w-[560px] text-muted">{profile.intro}</p>
-              <SocialLinks socials={c.portfolioSocials} className="reveal mt-7" />
+              <SocialLinks socials={c.portfolioSocials} later={t.socials.later} className="reveal mt-7" />
               <div className="reveal mt-10 flex flex-wrap items-center gap-4">
-                <Link href="/tuyen/khoanh-khac" className="btn">
-                  Xem khoảnh khắc <Arrow className="h-4 w-4" />
+                <Link href={href("/tuyen/khoanh-khac")} className="btn">
+                  {t.portfolio.seeMoments} <Arrow className="h-4 w-4" />
                 </Link>
-                <Link href="/#lien-he" className="lnk pl-2">
-                  Liên hệ
+                <Link href={href("/#lien-he")} className="lnk pl-2">
+                  {t.portfolio.contact}
                 </Link>
               </div>
             </div>
@@ -76,17 +74,18 @@ export default async function Portfolio() {
         </section>
         <About
           about={c.about}
+          t={t}
           cta={
             <a href={c.links.openAccount} target="_blank" rel="noreferrer" className="btn btn-accent">
-              Mở tài khoản SSI cùng Tuyển <Arrow className="h-4 w-4" />
+              {t.portfolio.openAccount} <Arrow className="h-4 w-4" />
             </a>
           }
         />
-        <Skills skills={c.skills} />
-        <Projects workTabs={c.workTabs} works={c.works} alc={c.alc} />
-        <Journey education={c.education} experience={c.experience} />
+        <Skills skills={c.skills} t={t} />
+        <Projects workTabs={c.workTabs} works={c.works} alc={c.alc} t={t} />
+        <Journey education={c.education} experience={c.experience} t={t} />
       </main>
-      <Footer profile={profile} socials={c.portfolioSocials} />
+      <Footer profile={profile} socials={c.portfolioSocials} t={t} />
     </>
   );
 }

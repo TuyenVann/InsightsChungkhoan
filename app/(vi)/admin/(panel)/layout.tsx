@@ -17,7 +17,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <span className="font-hand text-2xl text-ink">Tuyển</span>
             <span className="block text-[11px] font-bold uppercase tracking-wide text-muted">Trang quản lý</span>
           </Link>
-          <ThemeToggle />
+          <ThemeToggle label="Chuyển giao diện sáng hoặc tối" />
         </div>
         <Nav newCount={newCount} />
         <div className="mt-auto hidden space-y-3 text-sm md:block">

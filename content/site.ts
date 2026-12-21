@@ -246,10 +246,10 @@ export const tiers = [
   },
 ];
 
-// Để trống thì hiện "Cập nhật sau".
+// Để trống thì hiện "Cập nhật sau". Dòng Email và Điện thoại tự thành link bấm được (gửi mail, gọi, chat Zalo).
 export const contact = [
-  { icon: "map", label: "Địa chỉ", value: "" },
+  { icon: "map", label: "Địa chỉ", value: "TP. Hồ Chí Minh" },
   { icon: "user", label: "Hợp tác", value: "Sẵn sàng trao đổi" },
-  { icon: "mail", label: "Email", value: "" },
-  { icon: "phone", label: "Điện thoại / Zalo", value: "" },
+  { icon: "mail", label: "Email", value: "tuyenvann.97@gmail.com" },
+  { icon: "phone", label: "Điện thoại / Zalo", value: "0797 324 777" },
 ];

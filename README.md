@@ -26,6 +26,8 @@ Khi có người gửi form, `/api/signup` lưu vào bảng `signups` trên Supa
 4. Trên Vercel: **Settings > Environment Variables**, thêm các biến trong `.env.example`. Chạy local thì copy thành `.env.local`.
 5. Có tên miền riêng thì xác thực tên miền trong Resend và đổi `RESEND_FROM` thành `Tuyển <hello@tenmien.vn>`.
 
+Form có một ô "Email / SĐT" (khách nhập email hoặc số điện thoại). Khách để email thì trong mail báo bấm **Trả lời** là gửi thẳng cho khách. Cần chạy lại `supabase/schema.sql` (thêm cột `email`, cho phép bỏ trống số điện thoại); chưa chạy thì khách chỉ để email sẽ không lưu được.
+
 Danh sách đăng ký xem ở trang `/admin/dang-ky`.
 
 ## Trang quản lý `/admin`
@@ -42,6 +44,10 @@ Cài đặt đăng nhập:
 ## Khoảnh khắc (Supabase Storage)
 
 Chạy lại `supabase/schema.sql` trong SQL Editor (an toàn khi chạy nhiều lần): tạo bảng `moments` và bucket `moments` (public, tối đa 5 MB, chỉ nhận ảnh; chỉ admin tải lên/xoá). Ảnh được nén sang WebP ngay trên trình duyệt trước khi tải lên, thường còn 200–500 KB.
+
+## Song ngữ VI/EN
+
+Nút `VI | EN` ở đầu trang. Bản tiếng Anh ở `/en`, `/en/tuyen`, `/en/tuyen/khoanh-khac`. Trong Admin, mỗi phần nội dung có tab **English** để dịch chữ (ô trống thì dùng câu tiếng Việt); ảnh Khoảnh khắc có mục "English" trong hộp sửa ảnh. Chú thích tiếng Anh cho ảnh cần chạy lại `supabase/schema.sql` (thêm cột `caption_en`, `story_en`).
 
 ## Giữ Supabase không bị tạm dừng
 
