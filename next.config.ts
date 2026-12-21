@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     // Bản xuất tĩnh không có server tối ưu ảnh.
     unoptimized: Boolean(process.env.STATIC_EXPORT),
   },
+  // Ảnh Khoảnh khắc được nén ở trình duyệt (~300 KB) rồi gửi qua server action; chặn cứng 4 MB ở service.
+  // globalNotFound: app có hai root layout (tiếng Việt và /en) nên trang 404 chung nằm ở app/global-not-found.tsx.
+  experimental: { serverActions: { bodySizeLimit: "5mb" }, globalNotFound: true },
   ...(process.env.STATIC_EXPORT ? { output: "export" as const } : {}),
 };
 

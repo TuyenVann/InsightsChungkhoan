@@ -35,14 +35,19 @@ create table if not exists public.signups (
   status     text not null default 'new'  -- new | contacted | done | spam
 );
 alter table public.signups add column if not exists admin_note text;
+-- Form có một ô "Email / SĐT": khách để email hoặc số điện thoại, ít nhất một cái.
+alter table public.signups add column if not exists email text;
+alter table public.signups alter column phone drop not null;
 
 -- Ai cũng gửi form được, nên database tự chặn dữ liệu bất thường.
 alter table public.signups drop constraint if exists signups_valid;
 alter table public.signups add constraint signups_valid check (
   char_length(name) between 2 and 100
-  and phone ~ '^[0-9+().[:space:]-]{8,20}$'
+  and (phone is null or phone ~ '^[0-9+().[:space:]-]{8,20}$')
+  and (phone is not null or email is not null)
   and interest in ('Thành viên', 'Khách hàng', 'Khách hàng VIP', 'Hợp tác lập trình')
   and char_length(coalesce(note, '')) <= 1000
+  and (email is null or (char_length(email) <= 200 and email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'))
   and status in ('new', 'contacted', 'done', 'spam')
   and char_length(coalesce(admin_note, '')) <= 2000
 );
@@ -73,12 +78,67 @@ drop policy if exists "site_content: admin ghi" on public.site_content;
 create policy "site_content: admin ghi" on public.site_content
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- ---------- Khoảnh khắc (trang /tuyen/khoanh-khac) ----------
+create table if not exists public.moments (
+  id         bigint generated always as identity primary key,
+  taken_on   date not null,
+  category   text not null,
+  caption    text not null default '',  -- có thể để trống
+  story      text,
+  image_path text not null unique,  -- đường dẫn trong bucket "moments", ví dụ 2026/uuid.webp
+  width      int not null,
+  height     int not null,
+  created_at timestamptz not null default now()
+);
+-- Bản tiếng Anh cho trang /en (không bắt buộc). "if not exists" để chạy lại file này trên DB cũ vẫn được.
+alter table public.moments add column if not exists caption_en text;
+alter table public.moments add column if not exists story_en text;
+alter table public.moments drop constraint if exists moments_valid;
+alter table public.moments add constraint moments_valid check (
+  category in ('chung-khoan', 'the-thao', 'cuoc-song')
+  and char_length(caption) <= 200
+  and char_length(coalesce(story, '')) <= 3000
+  and char_length(coalesce(caption_en, '')) <= 200
+  and char_length(coalesce(story_en, '')) <= 3000
+  and width between 1 and 10000 and height between 1 and 10000
+);
+-- Trang đọc theo thứ tự này, index giúp sắp xếp không phải quét cả bảng.
+create index if not exists moments_newest_idx on public.moments (taken_on desc, id desc);
+
+alter table public.moments enable row level security;
+drop policy if exists "moments: ai cũng xem" on public.moments;
+create policy "moments: ai cũng xem" on public.moments
+  for select to anon, authenticated using (true);
+drop policy if exists "moments: admin ghi" on public.moments;
+create policy "moments: admin ghi" on public.moments
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Bucket ảnh public (ai cũng xem qua URL), tối đa 5 MB, chỉ nhận ảnh. Chỉ admin được tải lên/xoá.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('moments', 'moments', true, 5242880, array['image/webp', 'image/jpeg', 'image/png'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "moments files: admin xem" on storage.objects;
+create policy "moments files: admin xem" on storage.objects
+  for select to authenticated using (bucket_id = 'moments' and public.is_admin());
+drop policy if exists "moments files: admin tải lên" on storage.objects;
+create policy "moments files: admin tải lên" on storage.objects
+  for insert to authenticated with check (bucket_id = 'moments' and public.is_admin());
+drop policy if exists "moments files: admin sửa" on storage.objects;
+create policy "moments files: admin sửa" on storage.objects
+  for update to authenticated using (bucket_id = 'moments' and public.is_admin()) with check (bucket_id = 'moments' and public.is_admin());
+drop policy if exists "moments files: admin xoá" on storage.objects;
+create policy "moments files: admin xoá" on storage.objects
+  for delete to authenticated using (bucket_id = 'moments' and public.is_admin());
+
 -- Quyền ở mức bảng (RLS lọc tiếp từng dòng). Supabase mặc định cấp hết quyền nên thu lại trước.
-revoke all on public.admins, public.signups, public.site_content from anon, authenticated;
+revoke all on public.admins, public.signups, public.site_content, public.moments from anon, authenticated;
 grant insert on public.signups to anon;
 grant select, insert, update on public.signups to authenticated;
 grant select on public.site_content to anon;
 grant select, insert, update, delete on public.site_content to authenticated;
+grant select on public.moments to anon;
+grant select, insert, update, delete on public.moments to authenticated;
 
 -- ---------- Thêm bạn làm admin (sửa email nếu cần) ----------
-insert into public.admins (email) values ('tuyenvann.97@gmail.com') on conflict do nothing;
+insert into public.admins (email) values ('tuyenbv.dev@gmail.com') on conflict do nothing;

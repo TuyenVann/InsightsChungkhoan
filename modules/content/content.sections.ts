@@ -7,8 +7,17 @@ import type { Field } from "./content.fields";
 
 export type { Field } from "./content.fields";
 
+/** Trang mà phần nội dung xuất hiện, để Admin nhóm lại cho dễ tìm. */
+export type SectionPage = "home" | "portfolio" | "shared";
+export const SECTION_PAGES: { page: SectionPage; title: string; desc: string; href?: string }[] = [
+  { page: "home", title: "Trang chủ · Tư vấn", desc: "Trang / : dịch vụ, gói cộng đồng, cảm nhận, liên hệ.", href: "/" },
+  { page: "portfolio", title: "Portfolio", desc: "Trang /tuyen : về mình, kỹ năng, dự án & ALC, hành trình.", href: "/tuyen" },
+  { page: "shared", title: "Dùng chung", desc: "Đầu trang và link đăng ký dùng trên nhiều trang.", href: "/" },
+];
+
 export type Section = {
   key: SectionKey;
+  page: SectionPage;
   title: string;
   desc: string;
   /** Phần là một danh sách (mảng) thay vì một nhóm trường. */
@@ -18,6 +27,8 @@ export type Section = {
 
 const t = (key: string, label: string, help?: string): Field => ({ type: "text", key, label, help });
 const ta = (key: string, label: string, help?: string): Field => ({ type: "textarea", key, label, help });
+/** Chữ dùng chung cho mọi ngôn ngữ (tên riêng, đường dẫn ảnh, link nội bộ): tab EN của Admin ẩn đi. */
+const sh = (key: string, label: string, help?: string): Field => ({ type: "text", key, label, help, shared: true });
 const url = (key: string, label: string, help?: string): Field => ({ type: "url", key, label, help, optional: true });
 
 const entryFields: Field[] = [
@@ -30,21 +41,23 @@ const entryFields: Field[] = [
 export const sections: Section[] = [
   {
     key: "profile",
+    page: "shared",
     title: "Đầu trang",
-    desc: "Tên, vai trò chạy chữ, lời giới thiệu ngắn, huy hiệu và hai ô số liệu cạnh ảnh.",
+    desc: "Tên, vai trò chạy chữ, lời giới thiệu, huy hiệu và ô số liệu cạnh ảnh (trang chủ và đầu trang Portfolio).",
     defaults: site.profile,
     root: {
       type: "group",
       key: "profile",
       label: "Đầu trang",
       fields: [
-        t("firstName", "Họ và tên đệm"),
-        t("lastName", "Tên (chữ viền)"),
-        t("brand", "Tên logo góc trái"),
+        sh("firstName", "Họ và tên đệm"),
+        sh("lastName", "Tên (chữ viền)"),
+        sh("brand", "Tên logo góc trái"),
         { type: "strings", key: "roles", label: "Vai trò chạy chữ", help: "Mỗi dòng một vai trò" },
         ta("intro", "Giới thiệu ngắn"),
         t("badge", "Huy hiệu phía trên lời chào"),
-        t("portrait", "Ảnh chân dung", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
+        sh("portrait", "Ảnh chân dung (trang chủ)", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
+        sh("portfolioPhoto", "Ảnh toàn thân (Portfolio)", "Ảnh tách nền, dáng đứng dọc. Ví dụ images/portfolio.webp"),
         t("backdrop", "Chữ mờ phía sau"),
         {
           type: "list",
@@ -53,7 +66,7 @@ export const sections: Section[] = [
           itemLabel: "ô số liệu",
           titleKey: "bottom",
           fields: [
-            t("value", "Con số"),
+            sh("value", "Con số"),
             { type: "bool", key: "plus", label: "Có dấu +" },
             t("top", "Dòng trên"),
             t("bottom", "Dòng dưới"),
@@ -64,6 +77,7 @@ export const sections: Section[] = [
   },
   {
     key: "links",
+    page: "shared",
     title: "Link đăng ký",
     desc: "Link nhóm Zalo và link mở tài khoản SSI dùng ở các nút trên trang.",
     defaults: site.links,
@@ -76,8 +90,9 @@ export const sections: Section[] = [
   },
   {
     key: "socials",
-    title: "Mạng xã hội",
-    desc: "Để trống thì icon vẫn hiện nhưng không bấm được.",
+    page: "home",
+    title: "Mạng xã hội · Trang chủ",
+    desc: "Icon ở trang chủ (GitHub không hiện ở trang này). Để trống thì icon vẫn hiện nhưng không bấm được.",
     defaults: site.socials,
     root: {
       type: "group",
@@ -87,7 +102,21 @@ export const sections: Section[] = [
     },
   },
   {
+    key: "portfolioSocials",
+    page: "portfolio",
+    title: "Mạng xã hội · Portfolio",
+    desc: "Icon ở trang Portfolio và Khoảnh khắc. Để trống thì icon vẫn hiện nhưng không bấm được.",
+    defaults: site.portfolioSocials,
+    root: {
+      type: "group",
+      key: "portfolioSocials",
+      label: "Mạng xã hội",
+      fields: [url("tiktok", "TikTok"), url("facebook", "Facebook"), url("zalo", "Zalo cá nhân"), url("github", "GitHub")],
+    },
+  },
+  {
     key: "about",
+    page: "portfolio",
     title: "Về mình",
     desc: "Câu chuyện của bạn và các dòng thông tin nhanh.",
     defaults: site.about,
@@ -110,6 +139,7 @@ export const sections: Section[] = [
   },
   {
     key: "services",
+    page: "home",
     title: "Dịch vụ",
     desc: "Các thẻ dịch vụ.",
     defaults: site.services,
@@ -119,11 +149,12 @@ export const sections: Section[] = [
       label: "Dịch vụ",
       itemLabel: "dịch vụ",
       titleKey: "title",
-      fields: [t("kicker", "Nhóm"), t("title", "Tên"), ta("text", "Mô tả"), t("link", "Link", "Link ngoài hoặc #muc-trong-trang"), t("linkLabel", "Chữ trên link")],
+      fields: [t("kicker", "Nhóm"), t("title", "Tên"), ta("text", "Mô tả"), sh("link", "Link", "Link ngoài hoặc #muc-trong-trang"), t("linkLabel", "Chữ trên link")],
     },
   },
   {
     key: "skills",
+    page: "portfolio",
     title: "Kỹ năng",
     desc: "Các nhóm kỹ năng hiện dạng thẻ.",
     defaults: site.skills,
@@ -138,6 +169,7 @@ export const sections: Section[] = [
   },
   {
     key: "works",
+    page: "portfolio",
     title: "Dự án & ALC",
     desc: "Thẻ dự án phần mềm và các trụ cột ALC.",
     defaults: site.works,
@@ -166,6 +198,7 @@ export const sections: Section[] = [
   },
   {
     key: "alc",
+    page: "portfolio",
     title: "Câu nói ALC",
     desc: "Dải trích dẫn dưới phần dự án.",
     defaults: site.alc,
@@ -173,6 +206,7 @@ export const sections: Section[] = [
   },
   {
     key: "experience",
+    page: "portfolio",
     title: "Kinh nghiệm",
     desc: "Cột Kinh nghiệm trong phần Hành trình. Mục trên cùng mở sẵn.",
     defaults: site.experience,
@@ -180,6 +214,7 @@ export const sections: Section[] = [
   },
   {
     key: "education",
+    page: "portfolio",
     title: "Học vấn",
     desc: "Cột Học vấn trong phần Hành trình.",
     defaults: site.education,
@@ -187,6 +222,7 @@ export const sections: Section[] = [
   },
   {
     key: "tiers",
+    page: "home",
     title: "Gói cộng đồng",
     desc: "Ba gói Thành viên, Khách hàng, VIP: quyền lợi, điều kiện và nút bấm.",
     defaults: site.tiers,
@@ -210,13 +246,14 @@ export const sections: Section[] = [
           fields: [t("label", "Quyền lợi"), { type: "bool", key: "on", label: "Có trong gói" }],
         },
         t("cta", "Chữ trên nút"),
-        t("href", "Link nút", "Link ngoài hoặc #lien-he"),
+        sh("href", "Link nút", "Link ngoài hoặc #lien-he"),
         { type: "bool", key: "popular", label: "Gắn nhãn Phổ biến" },
       ],
     },
   },
   {
     key: "testimonials",
+    page: "home",
     title: "Cảm nhận khách hàng",
     desc: "Chỉ thêm cảm nhận thật. Danh sách trống thì phần này tự ẩn.",
     defaults: site.testimonials,
@@ -231,6 +268,7 @@ export const sections: Section[] = [
   },
   {
     key: "contact",
+    page: "home",
     title: "Thông tin liên hệ",
     desc: "Để trống thì hiện “Cập nhật sau”.",
     defaults: site.contact,

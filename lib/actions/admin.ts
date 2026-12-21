@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminContext, requireAdmin } from "@/lib/container";
+import { LOCALES, type Locale } from "@/lib/i18n/locale";
 
 // Server action chỉ làm 3 việc: kiểm tra quyền, gọi service, làm mới cache trang. Nghiệp vụ nằm trong modules/.
 
@@ -19,22 +20,25 @@ export async function signOut() {
   redirect("/");
 }
 
+/** Nội dung dùng chung nhiều trang (/, /tuyen, /tuyen/khoanh-khac, Admin) nên làm mới cả cây. */
 function refreshPages() {
-  revalidatePath("/");
-  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
 }
 
-export async function saveSection(key: string, data: unknown): Promise<ActionResult> {
+// Server action nhận dữ liệu từ trình duyệt: ngôn ngữ lạ thì coi như tiếng Việt.
+const asLocale = (v: unknown): Locale => (LOCALES.includes(v as Locale) ? (v as Locale) : "vi");
+
+export async function saveSection(key: string, data: unknown, locale?: Locale): Promise<ActionResult> {
   const { content } = await requireAdmin();
-  const r = await content.save(key, data);
+  const r = await content.save(key, data, asLocale(locale));
   if (!r.ok) return { ok: false, message: r.error };
   refreshPages();
-  return { ok: true, message: "Đã lưu. Trang chủ đã cập nhật.", data: r.value };
+  return { ok: true, message: "Đã lưu. Trang đã cập nhật.", data: r.value };
 }
 
-export async function resetSection(key: string): Promise<ActionResult> {
+export async function resetSection(key: string, locale?: Locale): Promise<ActionResult> {
   const { content } = await requireAdmin();
-  const r = await content.reset(key);
+  const r = await content.reset(key, asLocale(locale));
   if (!r.ok) return { ok: false, message: r.error };
   refreshPages();
   return { ok: true, message: "Đã khôi phục nội dung mặc định." };
@@ -48,4 +52,40 @@ export async function editSignup(form: FormData) {
     admin_note: form.get("admin_note") ?? undefined,
   });
   if (r.ok) revalidatePath("/admin", "layout");
+}
+
+// ---- Khoảnh khắc ----
+const momentFields = (form: FormData) => ({
+  taken_on: form.get("taken_on"),
+  category: form.get("category"),
+  caption: form.get("caption"),
+  story: form.get("story"),
+  caption_en: form.get("caption_en"),
+  story_en: form.get("story_en"),
+  width: form.get("width"),
+  height: form.get("height"),
+});
+
+export async function addMoment(form: FormData): Promise<ActionResult> {
+  const { moments } = await requireAdmin();
+  const r = await moments.create(form.get("file"), momentFields(form));
+  if (!r.ok) return { ok: false, message: r.error };
+  refreshPages();
+  return { ok: true, message: "Đã thêm ảnh.", data: r.value };
+}
+
+export async function editMoment(id: number, form: FormData): Promise<ActionResult> {
+  const { moments } = await requireAdmin();
+  const r = await moments.update(id, momentFields(form));
+  if (!r.ok) return { ok: false, message: r.error };
+  refreshPages();
+  return { ok: true, message: "Đã lưu." };
+}
+
+export async function deleteMoment(id: number): Promise<ActionResult> {
+  const { moments } = await requireAdmin();
+  const r = await moments.remove(id);
+  if (!r.ok) return { ok: false, message: r.error };
+  refreshPages();
+  return { ok: true, message: "Đã xoá ảnh." };
 }

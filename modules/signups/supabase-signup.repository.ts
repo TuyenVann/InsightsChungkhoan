@@ -11,7 +11,8 @@ import {
 } from "./signup.types";
 
 const TABLE = "signups";
-const COLUMNS = "id, created_at, name, phone, interest, note, status, admin_note";
+// "*": DB chưa thêm cột email (chưa chạy lại schema.sql) thì danh sách vẫn đọc được.
+const COLUMNS = "*";
 
 // Bỏ các ký tự có nghĩa trong cú pháp lọc của PostgREST để từ khoá không phá được câu lọc.
 const sanitizeSearch = (q: string) => q.replace(/[,()*%\\]/g, " ").trim().slice(0, 50);
@@ -20,8 +21,10 @@ const sanitizeSearch = (q: string) => q.replace(/[,()*%\\]/g, " ").trim().slice(
 export class SupabaseSignupRepository implements SignupRepository {
   constructor(private readonly db: SupabaseClient) {}
 
-  async create(input: NewSignup): Promise<void> {
-    const { error } = await this.db.from(TABLE).insert(input);
+  async create({ email, ...rest }: NewSignup): Promise<void> {
+    // Khách để số điện thoại thì không gửi cột email: DB chưa chạy lại schema.sql vẫn lưu được như trước.
+    const row: NewSignup = email ? { ...rest, email } : rest;
+    const { error } = await this.db.from(TABLE).insert(row);
     if (error) throw new Error(error.message);
   }
 
@@ -29,7 +32,7 @@ export class SupabaseSignupRepository implements SignupRepository {
     let query = this.db.from(TABLE).select(COLUMNS).order("created_at", { ascending: false }).limit(limit);
     if (filter.status) query = query.eq("status", filter.status);
     const q = filter.q ? sanitizeSearch(filter.q) : "";
-    if (q) query = query.or(`name.ilike.*${q}*,phone.ilike.*${q}*`);
+    if (q) query = query.or(`name.ilike.*${q}*,phone.ilike.*${q}*,email.ilike.*${q}*`);
     const { data, error } = await query;
     if (error) throw new Error(error.message);
     return data as Signup[];

@@ -1,4 +1,4 @@
-// Toàn bộ nội dung của trang. Ở bước 3 phần này chuyển sang trang quản lý để Tuyển tự sửa.
+// Nội dung mặc định của các trang. Phần nào đã lưu trong Admin thì bản lưu được dùng thay.
 
 export const profile = {
   firstName: "Bùi Văn",
@@ -8,6 +8,8 @@ export const profile = {
   intro:
     "Tư vấn chứng khoán tại SSI, 7 năm đầu tư, 5 năm lập trình và là người mê thể thao. Mình viết nhận định ở Tuyển Insights và kể chuyện tập luyện ở ALC.",
   portrait: "images/portrait.webp",
+  /** Ảnh toàn thân tách nền ở đầu trang Portfolio. */
+  portfolioPhoto: "images/portfolio.webp",
   badge: "Tư vấn chứng khoán · SSI",
   stats: [
     { value: "7", plus: true, top: "Năm", bottom: "đầu tư" },
@@ -21,6 +23,7 @@ export const links = {
   openAccount: "https://iboard.ssi.com.vn/open-account?mgm=8D0924",
 };
 
+// Mạng xã hội ở trang chủ (tư vấn).
 export const socials = {
   tiktok: "",
   facebook: "",
@@ -28,16 +31,20 @@ export const socials = {
   github: "https://github.com/TuyenVann",
 };
 
+// Mạng xã hội ở trang Portfolio và Khoảnh khắc (kênh cá nhân, ALC).
+export const portfolioSocials: typeof socials = {
+  tiktok: "https://www.tiktok.com/@anhlinhchii",
+  facebook: "https://www.facebook.com/TuyenVann.dev",
+  zalo: "",
+  github: "https://github.com/TuyenVann",
+};
+
+// Menu ☰ của các trang phụ. Trang chủ (tư vấn) không có menu.
 export const menu = [
-  { href: "#home", label: "Trang chủ" },
-  { href: "#ve-minh", label: "Về mình" },
-  { href: "#dich-vu", label: "Dịch vụ" },
-  { href: "#ky-nang", label: "Kỹ năng" },
-  { href: "#du-an", label: "Dự án & ALC" },
-  { href: "#hanh-trinh", label: "Hành trình" },
-  { href: "#cong-dong", label: "Cộng đồng" },
-  { href: "#bai-viet", label: "Bài viết" },
-  { href: "#lien-he", label: "Liên hệ" },
+  { href: "/", label: "Trang chủ" },
+  { href: "/tuyen", label: "Portfolio" },
+  { href: "/tuyen/khoanh-khac", label: "Khoảnh khắc" },
+  { href: "/#lien-he", label: "Liên hệ" },
 ];
 
 export const about = {
@@ -60,8 +67,8 @@ export const services = [
     kicker: "Chứng khoán",
     title: "Nhận định thị trường",
     text: "Bản tin mỗi phiên: xu hướng chỉ số, dòng tiền, nhóm ngành đáng chú ý và các mốc cần theo dõi.",
-    link: "#bai-viet",
-    linkLabel: "Đọc nhận định",
+    link: "https://zalo.me/g/0emrlpv3hf8ngfgc6e8s",
+    linkLabel: "Vào nhóm Zalo",
   },
   {
     kicker: "Chứng khoán",
@@ -239,16 +246,10 @@ export const tiers = [
   },
 ];
 
-export const posts = [
-  { date: "18/12/2026", title: "Thị trường tuần tới: các mốc cần theo dõi", excerpt: "Tóm tắt diễn biến tuần qua và kịch bản cho tuần mới.", art: "Nhận định" },
-  { date: "15/12/2026", title: "Quản trị rủi ro: cắt lỗ thế nào cho đúng", excerpt: "Ba nguyên tắc giúp bảo toàn vốn trong giai đoạn biến động.", art: "Kiến thức" },
-  { date: "10/12/2026", title: "Nhóm ngân hàng: điều gì dẫn dắt dòng tiền", excerpt: "Góc nhìn về định giá và lợi nhuận của nhóm ngân hàng.", art: "Ngành" },
-];
-
-// Để trống thì hiện "Cập nhật sau".
+// Để trống thì hiện "Cập nhật sau". Dòng Email và Điện thoại tự thành link bấm được (gửi mail, gọi điện).
 export const contact = [
-  { icon: "map", label: "Địa chỉ", value: "" },
+  { icon: "map", label: "Địa chỉ", value: "TP. Hồ Chí Minh" },
   { icon: "user", label: "Hợp tác", value: "Sẵn sàng trao đổi" },
-  { icon: "mail", label: "Email", value: "" },
-  { icon: "phone", label: "Điện thoại / Zalo", value: "" },
+  { icon: "mail", label: "Email", value: "tuyenvann.97@gmail.com" },
+  { icon: "phone", label: "Điện thoại / Zalo", value: "0797 324 777" },
 ];
