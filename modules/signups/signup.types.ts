@@ -9,13 +9,15 @@ export type Signup = {
   created_at: string;
   name: string;
   phone: string;
+  /** Không bắt buộc. Có thể thiếu nếu DB chưa chạy lại schema.sql. */
+  email?: string | null;
   interest: string;
   note: string | null;
   status: SignupStatus;
   admin_note: string | null;
 };
 
-export type NewSignup = Pick<Signup, "name" | "phone" | "interest" | "note">;
+export type NewSignup = Pick<Signup, "name" | "phone" | "email" | "interest" | "note">;
 export type SignupPatch = Partial<Pick<Signup, "status" | "admin_note">>;
 export type SignupFilter = { status?: SignupStatus; q?: string };
 

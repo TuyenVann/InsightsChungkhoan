@@ -26,7 +26,7 @@ export class LocalSignupRepository implements SignupRepository {
   async list(filter: SignupFilter, limit = 500): Promise<Signup[]> {
     const q = filter.q?.trim().toLowerCase();
     return (await this.store.read())
-      .filter((s) => (!filter.status || s.status === filter.status) && (!q || s.name.toLowerCase().includes(q) || s.phone.includes(q)))
+      .filter((s) => (!filter.status || s.status === filter.status) && (!q || s.name.toLowerCase().includes(q) || s.phone.includes(q) || !!s.email?.toLowerCase().includes(q)))
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .slice(0, limit);
   }

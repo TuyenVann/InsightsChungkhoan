@@ -165,7 +165,7 @@ export const tiers: Text<typeof import("./site").tiers> = [
 ];
 
 export const contact: Text<typeof import("./site").contact> = [
-  { label: "Address" },
+  { label: "Address", value: "Ho Chi Minh City" },
   { label: "Collaboration", value: "Happy to talk" },
   { label: "Email" },
   { label: "Phone / Zalo" },

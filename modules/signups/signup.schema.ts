@@ -8,6 +8,11 @@ export const SignupInputSchema = z.object({
     .string()
     .trim()
     .regex(/^[0-9+().\s-]{8,20}$/, "Số điện thoại chưa đúng"),
+  // Email không bắt buộc: bỏ trống thì lưu null.
+  email: z
+    .union([z.literal(""), z.email("Email chưa đúng").max(200)])
+    .nullish()
+    .transform((v) => v || null),
   interest: z.enum(INTERESTS),
   note: z.string().trim().max(1000).optional().default(""),
   website: z.string().optional(), // bẫy spam: người thật không điền ô này

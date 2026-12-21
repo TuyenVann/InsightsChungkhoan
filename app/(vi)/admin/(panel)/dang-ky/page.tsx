@@ -67,6 +67,11 @@ export default async function Signups({ searchParams }: { searchParams: Promise<
                       <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="text-accent">{s.phone}</a>
                       <a href={zaloLink(s.phone)} target="_blank" rel="noreferrer" className="text-muted hover:text-accent">Zalo ↗</a>
                     </p>
+                    {s.email && (
+                      <a href={`mailto:${s.email}`} className="mt-0.5 block text-sm text-muted hover:text-accent">
+                        {s.email}
+                      </a>
+                    )}
                     <p className="mt-0.5 text-xs text-muted">{fmtTime(s.created_at)}</p>
                   </td>
                   <td className="whitespace-nowrap">{s.interest}</td>

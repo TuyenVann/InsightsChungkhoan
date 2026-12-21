@@ -224,7 +224,7 @@ export function Contact({ contact, t }: Pick<C, "contact"> & T) {
                   <span className="h-[2px] w-6 bg-ink" aria-hidden="true" />
                   <span>
                     <span className="hand block text-[24px] font-bold text-ink">{c.label}</span>
-                    <span className="text-[14px] text-muted">{c.value || t.updateLater}</span>
+                    <ContactValue icon={c.icon} value={c.value} t={t} />
                   </span>
                 </li>
               ))}
@@ -237,6 +237,42 @@ export function Contact({ contact, t }: Pick<C, "contact"> & T) {
       </div>
     </section>
   );
+}
+
+/** Email và số điện thoại thành link bấm được; số điện thoại có thêm nút gọi và chat Zalo. */
+function ContactValue({ icon, value, t }: { icon: string; value: string } & T) {
+  if (!value) return <span className="text-[14px] text-muted">{t.updateLater}</span>;
+  if (icon === "mail" && value.includes("@")) {
+    return (
+      <a href={`mailto:${value}`} className="break-all text-[14px] text-muted hover:text-accent" title={t.contactActions.mail}>
+        {value}
+      </a>
+    );
+  }
+  const digits = value.replace(/[^\d+]/g, "");
+  if (icon === "phone" && digits.replace("+", "").length >= 8) {
+    return (
+      <span className="block">
+        <a href={`tel:${digits}`} className="text-[14px] text-muted hover:text-accent">
+          {value}
+        </a>
+        <span className="mt-2 flex flex-wrap gap-2">
+          <a href={`tel:${digits}`} className="rounded-full border-2 border-ink px-3 py-1 text-[12px] font-bold uppercase text-ink hover:border-accent hover:text-accent">
+            {t.contactActions.call}
+          </a>
+          <a
+            href={`https://zalo.me/${digits.replace(/^\+?84/, "0")}`}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full border-2 border-line bg-accent px-3 py-1 text-[12px] font-bold uppercase text-white"
+          >
+            {t.contactActions.zalo}
+          </a>
+        </span>
+      </span>
+    );
+  }
+  return <span className="text-[14px] text-muted">{value}</span>;
 }
 
 export function Footer({
