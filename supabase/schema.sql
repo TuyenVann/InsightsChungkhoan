@@ -141,4 +141,4 @@ grant select on public.moments to anon;
 grant select, insert, update, delete on public.moments to authenticated;
 
 -- ---------- Thêm bạn làm admin (sửa email nếu cần) ----------
-insert into public.admins (email) values ('tuyenvann.97@gmail.com') on conflict do nothing;
+insert into public.admins (email) values ('tuyenbv.dev@gmail.com') on conflict do nothing;

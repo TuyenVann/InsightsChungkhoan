@@ -246,7 +246,7 @@ export const tiers = [
   },
 ];
 
-// Để trống thì hiện "Cập nhật sau". Dòng Email và Điện thoại tự thành link bấm được (gửi mail, gọi, chat Zalo).
+// Để trống thì hiện "Cập nhật sau". Dòng Email và Điện thoại tự thành link bấm được (gửi mail, gọi điện).
 export const contact = [
   { icon: "map", label: "Địa chỉ", value: "TP. Hồ Chí Minh" },
   { icon: "user", label: "Hợp tác", value: "Sẵn sàng trao đổi" },
