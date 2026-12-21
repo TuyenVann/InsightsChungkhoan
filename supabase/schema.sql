@@ -85,11 +85,16 @@ create table if not exists public.moments (
   height     int not null,
   created_at timestamptz not null default now()
 );
+-- Bản tiếng Anh cho trang /en (không bắt buộc). "if not exists" để chạy lại file này trên DB cũ vẫn được.
+alter table public.moments add column if not exists caption_en text;
+alter table public.moments add column if not exists story_en text;
 alter table public.moments drop constraint if exists moments_valid;
 alter table public.moments add constraint moments_valid check (
   category in ('chung-khoan', 'the-thao', 'cuoc-song')
   and char_length(caption) <= 200
   and char_length(coalesce(story, '')) <= 3000
+  and char_length(coalesce(caption_en, '')) <= 200
+  and char_length(coalesce(story_en, '')) <= 3000
   and width between 1 and 10000 and height between 1 and 10000
 );
 -- Trang đọc theo thứ tự này, index giúp sắp xếp không phải quét cả bảng.

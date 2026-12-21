@@ -43,6 +43,10 @@ Cài đặt đăng nhập:
 
 Chạy lại `supabase/schema.sql` trong SQL Editor (an toàn khi chạy nhiều lần): tạo bảng `moments` và bucket `moments` (public, tối đa 5 MB, chỉ nhận ảnh; chỉ admin tải lên/xoá). Ảnh được nén sang WebP ngay trên trình duyệt trước khi tải lên, thường còn 200–500 KB.
 
+## Song ngữ VI/EN
+
+Nút `VI | EN` ở đầu trang. Bản tiếng Anh ở `/en`, `/en/tuyen`, `/en/tuyen/khoanh-khac`. Trong Admin, mỗi phần nội dung có tab **English** để dịch chữ (ô trống thì dùng câu tiếng Việt); ảnh Khoảnh khắc có mục "English" trong hộp sửa ảnh. Chú thích tiếng Anh cho ảnh cần chạy lại `supabase/schema.sql` (thêm cột `caption_en`, `story_en`).
+
 ## Giữ Supabase không bị tạm dừng
 
 Gói Free của Supabase tạm dừng project sau 1 tuần không có truy cập. `vercel.json` khai báo Vercel Cron gọi `/api/keepalive` mỗi ngày lúc 08:00 giờ VN (chỉ chạy trên production). Nên thêm biến `CRON_SECRET` (chuỗi ngẫu nhiên bất kỳ) trên Vercel để chỉ Vercel Cron gọi được route này.

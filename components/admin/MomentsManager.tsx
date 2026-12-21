@@ -260,6 +260,14 @@ function EditDialog({ m, onClose, onDone }: { m: Moment; onClose: () => void; on
             <label className="a-label" htmlFor={`story-${m.id}`}>Câu chuyện</label>
             <textarea id={`story-${m.id}`} name="story" className="a-input min-h-28 py-2" defaultValue={m.story ?? ""} placeholder="Không bắt buộc" maxLength={3000} />
           </div>
+          {/* Bản tiếng Anh cho trang /en. Để trống thì trang tiếng Anh dùng chữ tiếng Việt. */}
+          <details className="rounded-xl border border-ink/10 px-3 py-2" open={Boolean(m.caption_en || m.story_en)}>
+            <summary className="cursor-pointer text-sm font-semibold text-ink">English (trang /en)</summary>
+            <div className="mt-3 grid gap-3 pb-1">
+              <input name="caption_en" className="a-input" defaultValue={m.caption_en ?? ""} maxLength={200} placeholder={m.caption || "Caption (không bắt buộc)"} aria-label="Caption tiếng Anh" />
+              <textarea name="story_en" className="a-input min-h-20 py-2" defaultValue={m.story_en ?? ""} maxLength={3000} placeholder={m.story || "Story (không bắt buộc)"} aria-label="Story tiếng Anh" />
+            </div>
+          </details>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="mt-1 flex items-center gap-2">
             <button className="a-btn a-btn-primary" disabled={pending}>{pending ? "Đang lưu…" : "Lưu"}</button>

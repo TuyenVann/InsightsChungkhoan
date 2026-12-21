@@ -51,12 +51,12 @@ export class MomentAdminService extends MomentService {
       return fail(`Tải ảnh lên không được: ${(e as Error).message}`);
     }
     try {
-      const row = await this.repo.create({ ...input, image_path: path });
+      const row = await this.repo.create({ ...dropEmptyTranslations(input), image_path: path });
       return ok(this.withUrl(row));
     } catch (e) {
       // Ghi DB lỗi thì dọn file vừa tải để kho ảnh không có file mồ côi.
       await this.media.remove([path]).catch(() => undefined);
-      return fail(`Lưu không được: ${(e as Error).message}`);
+      return fail(saveError(e));
     }
   }
 
@@ -65,10 +65,15 @@ export class MomentAdminService extends MomentService {
     const parsed = MomentPatchSchema.safeParse(fields);
     if (!parsed.success) return fail(firstIssue(parsed.error));
     try {
-      await this.repo.update(id, parsed.data);
+      await this.repo.update(id, parsed.data).catch((e: Error) => {
+        // DB cũ chưa có cột tiếng Anh mà ảnh cũng không có bản dịch: lưu phần tiếng Việt như trước.
+        const hasEn = parsed.data.caption_en || parsed.data.story_en;
+        if (hasEn || !/caption_en|story_en/.test(e.message)) throw e;
+        return this.repo.update(id, dropEmptyTranslations(parsed.data));
+      });
       return ok(undefined);
     } catch (e) {
-      return fail(`Lưu không được: ${(e as Error).message}`);
+      return fail(saveError(e));
     }
   }
 
@@ -82,4 +87,18 @@ export class MomentAdminService extends MomentService {
       return fail(`Xoá không được: ${(e as Error).message}`);
     }
   }
+}
+
+/** Ảnh mới thường chưa có bản tiếng Anh: không gửi cột trống, để vẫn lưu được khi DB chưa có cột caption_en/story_en. */
+function dropEmptyTranslations<T extends { caption_en?: string | null; story_en?: string | null }>(input: T): T {
+  const out = { ...input };
+  if (!out.caption_en) delete out.caption_en;
+  if (!out.story_en) delete out.story_en;
+  return out;
+}
+
+function saveError(e: unknown): string {
+  const msg = (e as Error).message;
+  if (/caption_en|story_en/.test(msg)) return "DB chưa có cột tiếng Anh cho ảnh. Chạy lại supabase/schema.sql trên Supabase rồi thử lại.";
+  return `Lưu không được: ${msg}`;
 }

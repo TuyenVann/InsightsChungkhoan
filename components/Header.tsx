@@ -2,15 +2,33 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import LangToggle from "./LangToggle";
 import Dots from "./Dots";
 import SocialLinks from "./SocialLinks";
 import type { socials as Socials } from "@/content/site";
 import type { ComponentProps } from "react";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { localizeHref, type Locale } from "@/lib/i18n/locale";
 
 type Item = { href: string; label: string };
 
-// Logo bên trái, nút sáng/tối bên phải. Có `menu` thì thêm nút ☰ mở panel bên phải (trang chủ tư vấn không truyền menu).
-export default function Header({ brand, menu, socials, exclude }: { brand: string; menu?: Item[]; socials: typeof Socials; exclude?: ComponentProps<typeof SocialLinks>["exclude"] }) {
+// Logo bên trái; bên phải là nút VI | EN và nút sáng/tối. Có `menu` thì thêm nút ☰ mở panel bên phải (trang chủ tư vấn không truyền menu).
+// `menu` đã đổi đường dẫn theo ngôn ngữ ở phía server.
+export default function Header({
+  brand,
+  menu,
+  socials,
+  exclude,
+  locale,
+  t,
+}: {
+  brand: string;
+  menu?: Item[];
+  socials: typeof Socials;
+  exclude?: ComponentProps<typeof SocialLinks>["exclude"];
+  locale: Locale;
+  t: Dictionary["header"];
+}) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -30,17 +48,18 @@ export default function Header({ brand, menu, socials, exclude }: { brand: strin
     <>
       <header className={`fixed inset-x-0 top-0 z-40 transition-colors ${scrolled ? "bg-bg/85 backdrop-blur" : ""}`}>
         <div className="flex h-[88px] items-center justify-between px-6 sm:px-8">
-          <Link href="/" className="flex items-center gap-2 text-[26px] font-bold uppercase tracking-wide text-ink">
+          <Link href={localizeHref("/", locale)} className="flex items-center gap-2 text-[26px] font-bold uppercase tracking-wide text-ink">
             {brand}
             <span className="mt-1 h-2 w-2 rounded-full border-2 border-accent" />
           </Link>
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LangToggle locale={locale} label={t.lang} />
+            <ThemeToggle label={t.theme} />
             {menu && (
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                aria-label="Mở menu"
+                aria-label={t.openMenu}
                 aria-expanded={open}
                 className="grid h-11 w-11 place-items-center text-ink"
               >
@@ -60,13 +79,13 @@ export default function Header({ brand, menu, socials, exclude }: { brand: strin
             onClick={() => setOpen(false)}
           />
           <nav
-            aria-label="Menu chính"
+            aria-label={t.mainMenu}
             className={`fixed inset-y-0 right-0 z-50 w-full max-w-[520px] overflow-y-auto bg-bg2 transition-transform duration-500 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}
           >
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Đóng menu"
+              aria-label={t.closeMenu}
               className="absolute right-6 top-4 grid h-16 w-16 place-items-center rounded-full border border-ink/30 text-ink"
             >
               <svg className="h-6 w-6" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -89,7 +108,7 @@ export default function Header({ brand, menu, socials, exclude }: { brand: strin
                   </li>
                 ))}
               </ul>
-              <SocialLinks socials={socials} exclude={exclude} className="mt-10" />
+              <SocialLinks socials={socials} exclude={exclude} later={t.later} className="mt-10" />
               <span className="absolute -bottom-[14px] -left-[15px] h-7 w-7 rounded-full border-2 border-ink bg-bg2 shadow-[3px_3px_0_var(--shadow)]" />
             </div>
           </nav>

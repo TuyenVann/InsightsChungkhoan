@@ -41,12 +41,24 @@ lib/
 content/site.ts  nội dung mặc định (menu ☰ của trang phụ cũng ở đây)
 components/site/ Hero, Sections (các phần dùng lại giữa trang), MomentsGallery (client: lọc, masonry, lightbox)
 lib/client/      compress-image.ts (nén WebP trên trình duyệt trước khi upload)
-app/             / (tư vấn, KHÔNG menu) · /tuyen (portfolio) · /tuyen/khoanh-khac · app/admin/* · app/api/signup · app/api/keepalive (Vercel Cron)
+components/pages/ HomePage, PortfolioPage, MomentsPage: thân trang dùng chung cho hai ngôn ngữ (nhận `locale`)
+lib/i18n/        locale.ts (localizeHref, switchLocalePath) · dictionary.ts (chữ giao diện VI/EN) · metadata.ts (title + hreflang)
+app/(vi)/        root layout lang="vi": / (tư vấn, KHÔNG menu) · /tuyen (portfolio) · /tuyen/khoanh-khac · admin/*
+app/(en)/en/     root layout lang="en": /en · /en/tuyen · /en/tuyen/khoanh-khac (cùng view, locale="en")
+app/api/         signup · keepalive (Vercel Cron) · app/global-not-found.tsx (404 chung cho hai root layout)
 ```
+
+### Song ngữ VI/EN
+
+- Nút `VI | EN` cạnh nút sáng/tối (components/LangToggle.tsx) mở cùng trang ở ngôn ngữ kia. Tiếng Việt ở đường dẫn gốc, tiếng Anh thêm `/en`.
+- Chữ cố định của giao diện (tiêu đề phần, nút, form) nằm trong `lib/i18n/dictionary.ts`; thêm chữ mới thì thêm cả `vi` và `en`. Client component chỉ nhận phần chữ cần qua props.
+- Nội dung sửa trong Admin: bản tiếng Việt lưu key `services`, bản dịch lưu `en:services` (cùng bảng `site_content`). Bản EN chỉ thay chữ (trường text/textarea/strings không `shared`); link, ảnh, bật/tắt, thứ tự danh sách luôn theo tiếng Việt (`modules/content/content.i18n.ts`). Trường không dịch (tên riêng, đường dẫn ảnh, link nội bộ) đánh dấu `shared` trong content.sections.ts.
+- Bản dịch mặc định ở `content/site.en.ts`, chỉ áp vào câu tiếng Việt còn đúng như mặc định; câu đã sửa mà chưa dịch thì trang /en hiện tiếng Việt.
+- Link nội bộ trong nội dung ("/#lien-he", "/tuyen") đi qua `localizeHref`. Khoảnh khắc có cột tuỳ chọn `caption_en`, `story_en`.
 
 - Thêm nguồn dữ liệu/kênh thông báo: viết class mới implements interface, đăng ký trong `lib/container.ts`. Không thêm `if` vào service.
 - Thêm phần nội dung sửa được: khai báo trong `content/site.ts` + `modules/content/content.sections.ts` (+ `SectionKey`, và `page` để Admin nhóm theo trang).
-- Trang chủ `/` là trang tư vấn, tập trung một mục tiêu nên không có menu ☰ (Header không truyền `menu`). Trang phụ truyền `menu`. Khi có forum, trang tư vấn chuyển sang `/tu-van` (redirect).
+- Trang chủ `/` (và `/en`) là trang tư vấn, tập trung một mục tiêu nên không có menu ☰ (Header không truyền `menu`). Trang phụ truyền `menu`. Khi có forum, trang tư vấn chuyển sang `/tu-van` (redirect).
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
 - Không phải admin thì `/admin/*` chuyển về trang chủ; chỉ `/admin/dang-nhap` mở. Mỗi trang/route admin tự gọi `requireAdmin()` (layout và page chạy song song).
 - Hiệu năng: mọi trang công khai dựng tĩnh, lưu trong Admin thì `revalidatePath("/", "layout")`; đếm/lọc/tìm đăng ký chạy trong DB; font qua `next/font`; ảnh qua `next/image`; client component không import zod hay dữ liệu mặc định.

@@ -3,6 +3,7 @@ import TypedRole from "@/components/TypedRole";
 import Dots from "@/components/Dots";
 import SocialLinks from "@/components/SocialLinks";
 import type { SiteContent } from "@/modules/content/content.types";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import { Ghost, assetUrl } from "./Heading";
 
 // Mặt nạ: nửa dưới tròn theo vòng xanh, nửa trên để đầu ảnh "vượt" ra khỏi vòng.
@@ -22,7 +23,8 @@ export default function Hero({
   profile,
   socials,
   actions,
-}: Pick<SiteContent, "profile" | "socials"> & { actions: React.ReactNode }) {
+  t,
+}: Pick<SiteContent, "profile" | "socials"> & { actions: React.ReactNode; t: Dictionary }) {
   // Trang chủ là trang tư vấn: không hiện GitHub.
   return (
     <section id="home" className="sec sec-grad-top flex min-h-screen items-center !pb-24 !pt-32">
@@ -39,17 +41,17 @@ export default function Hero({
             {profile.badge}
           </p>
           <p className="reveal text-[14px] font-bold uppercase tracking-wide text-ink">
-            Xin chào, <span className="text-accent">mình là</span>
+            {t.hero.hello} <span className="text-accent">{t.hero.iAm}</span>
           </p>
           <h1 className="reveal name mt-4">
             <span className="fill">{profile.firstName}</span> <span className="out">{profile.lastName}</span>
           </h1>
           <p className="reveal mt-5 flex flex-wrap items-baseline gap-3">
-            <span className="text-[14px] font-bold uppercase text-ink">Mình là</span>
+            <span className="text-[14px] font-bold uppercase text-ink">{t.hero.roleLead}</span>
             <TypedRole roles={profile.roles} />
           </p>
           <p className="reveal mt-7 max-w-[520px] text-muted">{profile.intro}</p>
-          <SocialLinks socials={socials} exclude={["github"]} className="reveal mt-7" />
+          <SocialLinks socials={socials} exclude={["github"]} later={t.socials.later} className="reveal mt-7" />
           <div className="reveal mt-10 flex flex-wrap items-center gap-3">{actions}</div>
         </div>
 
@@ -62,7 +64,7 @@ export default function Hero({
               {/* Ảnh LCP: next/image tự chọn kích thước theo màn hình, ưu tiên tải trước. */}
               <Image
                 src={assetUrl(profile.portrait)}
-                alt={`Ảnh chân dung ${profile.firstName} ${profile.lastName}`}
+                alt={`${t.hero.portraitAlt} ${profile.firstName} ${profile.lastName}`}
                 width={1000}
                 height={1275}
                 sizes="(max-width: 1024px) 90vw, 500px"

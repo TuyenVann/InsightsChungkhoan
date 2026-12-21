@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminContext, requireAdmin } from "@/lib/container";
+import { LOCALES, type Locale } from "@/lib/i18n/locale";
 
 // Server action chỉ làm 3 việc: kiểm tra quyền, gọi service, làm mới cache trang. Nghiệp vụ nằm trong modules/.
 
@@ -24,17 +25,20 @@ function refreshPages() {
   revalidatePath("/", "layout");
 }
 
-export async function saveSection(key: string, data: unknown): Promise<ActionResult> {
+// Server action nhận dữ liệu từ trình duyệt: ngôn ngữ lạ thì coi như tiếng Việt.
+const asLocale = (v: unknown): Locale => (LOCALES.includes(v as Locale) ? (v as Locale) : "vi");
+
+export async function saveSection(key: string, data: unknown, locale?: Locale): Promise<ActionResult> {
   const { content } = await requireAdmin();
-  const r = await content.save(key, data);
+  const r = await content.save(key, data, asLocale(locale));
   if (!r.ok) return { ok: false, message: r.error };
   refreshPages();
   return { ok: true, message: "Đã lưu. Trang đã cập nhật.", data: r.value };
 }
 
-export async function resetSection(key: string): Promise<ActionResult> {
+export async function resetSection(key: string, locale?: Locale): Promise<ActionResult> {
   const { content } = await requireAdmin();
-  const r = await content.reset(key);
+  const r = await content.reset(key, asLocale(locale));
   if (!r.ok) return { ok: false, message: r.error };
   refreshPages();
   return { ok: true, message: "Đã khôi phục nội dung mặc định." };
@@ -56,6 +60,8 @@ const momentFields = (form: FormData) => ({
   category: form.get("category"),
   caption: form.get("caption"),
   story: form.get("story"),
+  caption_en: form.get("caption_en"),
+  story_en: form.get("story_en"),
   width: form.get("width"),
   height: form.get("height"),
 });

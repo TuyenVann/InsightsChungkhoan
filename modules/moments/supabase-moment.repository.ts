@@ -3,7 +3,8 @@ import type { MomentRepository } from "./moment.repository";
 import type { MomentPatch, MomentRecord, NewMoment } from "./moment.types";
 
 const TABLE = "moments";
-const COLUMNS = "id, taken_on, category, caption, story, image_path, width, height, created_at";
+// "*" thay vì liệt kê cột: DB chưa thêm cột bản dịch (caption_en, story_en) thì trang ảnh vẫn chạy.
+const COLUMNS = "*";
 
 /** Bảng `moments` trên Supabase. Sắp xếp chạy trong DB nhờ index (taken_on desc, id desc). */
 export class SupabaseMomentRepository implements MomentRepository {

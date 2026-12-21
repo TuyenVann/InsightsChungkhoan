@@ -27,6 +27,8 @@ export type Section = {
 
 const t = (key: string, label: string, help?: string): Field => ({ type: "text", key, label, help });
 const ta = (key: string, label: string, help?: string): Field => ({ type: "textarea", key, label, help });
+/** Chữ dùng chung cho mọi ngôn ngữ (tên riêng, đường dẫn ảnh, link nội bộ): tab EN của Admin ẩn đi. */
+const sh = (key: string, label: string, help?: string): Field => ({ type: "text", key, label, help, shared: true });
 const url = (key: string, label: string, help?: string): Field => ({ type: "url", key, label, help, optional: true });
 
 const entryFields: Field[] = [
@@ -48,14 +50,14 @@ export const sections: Section[] = [
       key: "profile",
       label: "Đầu trang",
       fields: [
-        t("firstName", "Họ và tên đệm"),
-        t("lastName", "Tên (chữ viền)"),
-        t("brand", "Tên logo góc trái"),
+        sh("firstName", "Họ và tên đệm"),
+        sh("lastName", "Tên (chữ viền)"),
+        sh("brand", "Tên logo góc trái"),
         { type: "strings", key: "roles", label: "Vai trò chạy chữ", help: "Mỗi dòng một vai trò" },
         ta("intro", "Giới thiệu ngắn"),
         t("badge", "Huy hiệu phía trên lời chào"),
-        t("portrait", "Ảnh chân dung (trang chủ)", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
-        t("portfolioPhoto", "Ảnh toàn thân (Portfolio)", "Ảnh tách nền, dáng đứng dọc. Ví dụ images/portfolio.webp"),
+        sh("portrait", "Ảnh chân dung (trang chủ)", "Đường dẫn ảnh, ví dụ images/portrait.webp"),
+        sh("portfolioPhoto", "Ảnh toàn thân (Portfolio)", "Ảnh tách nền, dáng đứng dọc. Ví dụ images/portfolio.webp"),
         t("backdrop", "Chữ mờ phía sau"),
         {
           type: "list",
@@ -64,7 +66,7 @@ export const sections: Section[] = [
           itemLabel: "ô số liệu",
           titleKey: "bottom",
           fields: [
-            t("value", "Con số"),
+            sh("value", "Con số"),
             { type: "bool", key: "plus", label: "Có dấu +" },
             t("top", "Dòng trên"),
             t("bottom", "Dòng dưới"),
@@ -147,7 +149,7 @@ export const sections: Section[] = [
       label: "Dịch vụ",
       itemLabel: "dịch vụ",
       titleKey: "title",
-      fields: [t("kicker", "Nhóm"), t("title", "Tên"), ta("text", "Mô tả"), t("link", "Link", "Link ngoài hoặc #muc-trong-trang"), t("linkLabel", "Chữ trên link")],
+      fields: [t("kicker", "Nhóm"), t("title", "Tên"), ta("text", "Mô tả"), sh("link", "Link", "Link ngoài hoặc #muc-trong-trang"), t("linkLabel", "Chữ trên link")],
     },
   },
   {
@@ -244,7 +246,7 @@ export const sections: Section[] = [
           fields: [t("label", "Quyền lợi"), { type: "bool", key: "on", label: "Có trong gói" }],
         },
         t("cta", "Chữ trên nút"),
-        t("href", "Link nút", "Link ngoài hoặc #lien-he"),
+        sh("href", "Link nút", "Link ngoài hoặc #lien-he"),
         { type: "bool", key: "popular", label: "Gắn nhãn Phổ biến" },
       ],
     },

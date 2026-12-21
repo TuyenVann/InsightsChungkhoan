@@ -16,6 +16,9 @@ export type MomentRecord = {
   category: MomentCategory;
   caption: string;
   story: string | null;
+  /** Bản tiếng Anh (tuỳ chọn); trống thì trang /en dùng tiếng Việt. Cột có thể chưa có nếu chưa chạy lại schema.sql. */
+  caption_en?: string | null;
+  story_en?: string | null;
   image_path: string;
   width: number;
   height: number;
@@ -30,4 +33,10 @@ export const momentAlt = (m: Pick<MomentRecord, "caption" | "category" | "taken_
   m.caption || `${CATEGORY_LABEL[m.category]} · ${m.taken_on.slice(8, 10)}/${m.taken_on.slice(5, 7)}/${m.taken_on.slice(0, 4)}`;
 
 export type NewMoment = Omit<MomentRecord, "id" | "created_at">;
-export type MomentPatch = Partial<Pick<MomentRecord, "taken_on" | "category" | "caption" | "story">>;
+export type MomentPatch = Partial<Pick<MomentRecord, "taken_on" | "category" | "caption" | "story" | "caption_en" | "story_en">>;
+
+/** Ảnh cho trang theo ngôn ngữ: caption/story là chữ của ngôn ngữ đó, bỏ các cột bản dịch để gửi xuống trình duyệt ít hơn. */
+export function localizeMoment({ caption_en, story_en, ...m }: Moment, locale: "vi" | "en"): Moment {
+  if (locale === "vi") return m;
+  return { ...m, caption: caption_en?.trim() || m.caption, story: story_en?.trim() || m.story };
+}

@@ -2,11 +2,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { CATEGORY_LABEL, MOMENT_CATEGORIES, momentAlt, type Moment, type MomentCategory } from "@/modules/moments/moment.types";
+import { MOMENT_CATEGORIES, type Moment, type MomentCategory } from "@/modules/moments/moment.types";
+import type { GalleryText } from "@/lib/i18n/dictionary";
 
 type Filter = "all" | MomentCategory;
 
 const fmtDate = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+
+/** Chữ thay thế cho ảnh: chú thích, không có thì nhóm + ngày (theo ngôn ngữ trang). */
+const altOf = (m: Moment, t: GalleryText) => m.caption || `${t.categories[m.category]} · ${fmtDate(m.taken_on)}`;
 
 /** Gom theo năm trong một lượt (danh sách đã sắp mới nhất trước). */
 function byYear(list: Moment[]) {
@@ -47,7 +51,7 @@ const LAYOUTS = [
 ] as const;
 
 // Lưới ảnh kiểu Pinterest, lọc theo nhóm, bấm ảnh mở lightbox.
-export default function MomentsGallery({ moments }: { moments: Moment[] }) {
+export default function MomentsGallery({ moments, t }: { moments: Moment[]; t: GalleryText }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<number | null>(null);
 
@@ -63,20 +67,20 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
   // Vị trí trong `shown` để lightbox đi tới/lui đúng thứ tự đang xem.
   const indexOf = useMemo(() => new Map(shown.map((m, i) => [m.id, i])), [shown]);
 
-  const tabs: { value: Filter; label: string }[] = [{ value: "all", label: "Tất cả" }, ...MOMENT_CATEGORIES];
+  const tabs: { value: Filter; label: string }[] = [{ value: "all", label: t.all }, ...MOMENT_CATEGORIES.map((c) => ({ value: c.value, label: t.categories[c.value] }))];
 
   if (moments.length === 0) {
     return (
       <div className="reveal card mx-auto max-w-xl text-center">
-        <p className="hand text-[30px] font-bold text-ink">Sắp có ảnh</p>
-        <p className="mt-2">Những khoảnh khắc đầu tiên đang được chọn lọc. Quay lại sau nhé.</p>
+        <p className="hand text-[30px] font-bold text-ink">{t.emptyTitle}</p>
+        <p className="mt-2">{t.emptyText}</p>
       </div>
     );
   }
 
   return (
     <>
-      <div className="mb-12 flex flex-wrap justify-center gap-3" role="tablist" aria-label="Lọc theo nhóm">
+      <div className="mb-12 flex flex-wrap justify-center gap-3" role="tablist" aria-label={t.filterLabel}>
         {tabs.map((t) => (
           <button
             key={t.value}
@@ -95,24 +99,24 @@ export default function MomentsGallery({ moments }: { moments: Moment[] }) {
       </div>
 
       {years.map(({ year, items, layouts }) => (
-        <section key={year} className="mb-14" aria-label={`Năm ${year}`}>
+        <section key={year} className="mb-14" aria-label={`${t.year} ${year}`}>
           <h2 className="mb-6 flex items-center gap-4 text-[26px] font-bold text-ink">
             {year}
             <span className="h-[2px] w-24 bg-ink" aria-hidden="true" />
-            <span className="text-[13px] font-normal text-muted">{items.length} ảnh</span>
+            <span className="text-[13px] font-normal text-muted">{items.length} {t.photos}</span>
           </h2>
           {LAYOUTS.map((l, i) => (
-            <Masonry key={l.cols} cols={layouts[i]} className={l.className} sizes={l.sizes} onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
+            <Masonry key={l.cols} cols={layouts[i]} className={l.className} sizes={l.sizes} t={t} onOpen={(m) => setOpen(indexOf.get(m.id)!)} />
           ))}
         </section>
       ))}
 
-      {open !== null && shown[open] && <Lightbox list={shown} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
+      {open !== null && shown[open] && <Lightbox list={shown} index={open} t={t} onIndex={setOpen} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
-function Masonry({ cols, className, sizes, onOpen }: { cols: Moment[][]; className: string; sizes: string; onOpen: (m: Moment) => void }) {
+function Masonry({ cols, className, sizes, t, onOpen }: { cols: Moment[][]; className: string; sizes: string; t: GalleryText; onOpen: (m: Moment) => void }) {
   return (
     <div className={className}>
       {cols.map((col, i) => (
@@ -124,12 +128,12 @@ function Masonry({ cols, className, sizes, onOpen }: { cols: Moment[][]; classNa
               onClick={() => onOpen(m)}
               className="group relative block w-full overflow-hidden rounded-2xl bg-ink/5 text-left"
             >
-              <Image src={m.url} alt={momentAlt(m)} width={m.width} height={m.height} sizes={sizes} className="h-auto w-full" />
+              <Image src={m.url} alt={altOf(m, t)} width={m.width} height={m.height} sizes={sizes} className="h-auto w-full" />
               {/* Rê chuột: ảnh tối nhẹ như Pinterest, hiện chú thích và ngày. */}
               <span className="absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/25" aria-hidden="true" />
               <span className="absolute inset-x-0 bottom-0 p-3 text-[13px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [text-shadow:0_1px_3px_rgba(0,0,0,.6)]">
                 {m.caption && <b className="block">{m.caption}</b>}
-                {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
+                {fmtDate(m.taken_on)} · {t.categories[m.category]}
               </span>
             </button>
           ))}
@@ -139,7 +143,7 @@ function Masonry({ cols, className, sizes, onOpen }: { cols: Moment[][]; classNa
   );
 }
 
-function Lightbox({ list, index, onIndex, onClose }: { list: Moment[]; index: number; onIndex: (i: number) => void; onClose: () => void }) {
+function Lightbox({ list, index, t, onIndex, onClose }: { list: Moment[]; index: number; t: GalleryText; onIndex: (i: number) => void; onClose: () => void }) {
   const m = list[index];
   const go = useCallback((d: number) => onIndex((index + d + list.length) % list.length), [index, list.length, onIndex]);
 
@@ -160,30 +164,30 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Moment[]; index: nu
 
   // Portal ra <body>: tránh bị kẹt trong stacking context của section (header nằm đè lên).
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={momentAlt(m)} className="fixed inset-0 z-[60] flex flex-col bg-black/95 text-white backdrop-blur-sm" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={altOf(m, t)} className="fixed inset-0 z-[60] flex flex-col bg-black/95 text-white backdrop-blur-sm" onClick={onClose}>
       <div className="flex items-center justify-between p-4 text-[13px]">
         <span className="opacity-70">
           {index + 1} / {list.length}
         </span>
-        <button type="button" onClick={onClose} aria-label="Đóng" className="grid h-11 w-11 place-items-center rounded-full border border-white/30">
+        <button type="button" onClick={onClose} aria-label={t.close} className="grid h-11 w-11 place-items-center rounded-full border border-white/30">
           <svg className="h-5 w-5" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
         </button>
       </div>
       <div className="relative min-h-0 flex-1" onClick={(e) => e.stopPropagation()}>
-        <Image key={m.id} src={m.url} alt={momentAlt(m)} fill sizes="100vw" className="object-contain" />
+        <Image key={m.id} src={m.url} alt={altOf(m, t)} fill sizes="100vw" className="object-contain" />
         {list.length > 1 && (
           <>
-            <NavBtn side="left" onClick={() => go(-1)} />
-            <NavBtn side="right" onClick={() => go(1)} />
+            <NavBtn side="left" label={t.prev} onClick={() => go(-1)} />
+            <NavBtn side="right" label={t.next} onClick={() => go(1)} />
           </>
         )}
       </div>
       <div className="mx-auto w-full max-w-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>
         {m.caption && <p className="text-[17px] font-bold">{m.caption}</p>}
         <p className="mt-1 text-[13px] opacity-70">
-          {fmtDate(m.taken_on)} · {CATEGORY_LABEL[m.category]}
+          {fmtDate(m.taken_on)} · {t.categories[m.category]}
         </p>
         {m.story && <p className="mx-auto mt-3 max-h-32 max-w-2xl overflow-y-auto whitespace-pre-line text-[15px] opacity-90">{m.story}</p>}
       </div>
@@ -192,12 +196,12 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Moment[]; index: nu
   );
 }
 
-function NavBtn({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
+function NavBtn({ side, label, onClick }: { side: "left" | "right"; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={side === "left" ? "Ảnh trước" : "Ảnh sau"}
+      aria-label={label}
       className={`absolute top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-black/40 hover:bg-black/60 ${side === "left" ? "left-3" : "right-3"}`}
     >
       <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
