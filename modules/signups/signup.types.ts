@@ -8,8 +8,8 @@ export type Signup = {
   id: number;
   created_at: string;
   name: string;
-  phone: string;
-  /** Không bắt buộc. Có thể thiếu nếu DB chưa chạy lại schema.sql. */
+  /** Khách nhập một ô "Email / SĐT": có ít nhất một trong hai. */
+  phone: string | null;
   email?: string | null;
   interest: string;
   note: string | null;

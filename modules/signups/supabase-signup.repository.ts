@@ -22,17 +22,10 @@ export class SupabaseSignupRepository implements SignupRepository {
   constructor(private readonly db: SupabaseClient) {}
 
   async create({ email, ...rest }: NewSignup): Promise<void> {
+    // Khách để số điện thoại thì không gửi cột email: DB chưa chạy lại schema.sql vẫn lưu được như trước.
     const row: NewSignup = email ? { ...rest, email } : rest;
     const { error } = await this.db.from(TABLE).insert(row);
-    if (!error) return;
-    // DB cũ chưa có cột email: vẫn lưu khách, ghi email vào lời nhắn để không mất liên lạc.
-    if (email && /email/.test(error.message)) {
-      const note = [rest.note, `Email: ${email}`].filter(Boolean).join("\n");
-      const retry = await this.db.from(TABLE).insert({ ...rest, note });
-      if (!retry.error) return;
-      throw new Error(retry.error.message);
-    }
-    throw new Error(error.message);
+    if (error) throw new Error(error.message);
   }
 
   async list(filter: SignupFilter, limit = 500): Promise<Signup[]> {

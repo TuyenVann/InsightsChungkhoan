@@ -35,13 +35,16 @@ create table if not exists public.signups (
   status     text not null default 'new'  -- new | contacted | done | spam
 );
 alter table public.signups add column if not exists admin_note text;
-alter table public.signups add column if not exists email text;  -- không bắt buộc
+-- Form có một ô "Email / SĐT": khách để email hoặc số điện thoại, ít nhất một cái.
+alter table public.signups add column if not exists email text;
+alter table public.signups alter column phone drop not null;
 
 -- Ai cũng gửi form được, nên database tự chặn dữ liệu bất thường.
 alter table public.signups drop constraint if exists signups_valid;
 alter table public.signups add constraint signups_valid check (
   char_length(name) between 2 and 100
-  and phone ~ '^[0-9+().[:space:]-]{8,20}$'
+  and (phone is null or phone ~ '^[0-9+().[:space:]-]{8,20}$')
+  and (phone is not null or email is not null)
   and interest in ('Thành viên', 'Khách hàng', 'Khách hàng VIP', 'Hợp tác lập trình')
   and char_length(coalesce(note, '')) <= 1000
   and (email is null or (char_length(email) <= 200 and email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'))

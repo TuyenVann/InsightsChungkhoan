@@ -45,16 +45,11 @@ export default function ContactForm({ t }: { t: FormText }) {
             <input id="name" name="name" required minLength={2} maxLength={100} autoComplete="name" className="field" />
           </div>
           <div>
-            <label htmlFor="phone" className="label">{t.phone} <b>*</b></label>
-            <input id="phone" name="phone" required inputMode="tel" autoComplete="tel" pattern="[0-9+().\s\-]{8,20}" className="field" />
+            <label htmlFor="contact" className="label">{t.contact} <b>*</b></label>
+            {/* Một ô cho cả email lẫn số điện thoại; máy chủ tự nhận biết. */}
+            <input id="contact" name="contact" required maxLength={200} autoComplete="email" className="field" />
           </div>
-          <div>
-            <label htmlFor="email" className="label">
-              {t.email} <span className="font-normal normal-case text-muted">({t.emailHint})</span>
-            </label>
-            <input id="email" name="email" type="email" maxLength={200} autoComplete="email" className="field" />
-          </div>
-          <div>
+          <div className="sm:col-span-2">
             <label htmlFor="interest" className="label">{t.interest} <b>*</b></label>
             <select id="interest" name="interest" className="field" defaultValue="Thành viên">
               {/* Giá trị gửi đi giữ tiếng Việt (khớp ràng buộc DB), chữ hiển thị theo ngôn ngữ trang. */}

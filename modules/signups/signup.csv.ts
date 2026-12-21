@@ -11,7 +11,7 @@ export function signupsToCsv(rows: Signup[]): string {
   const lines = [HEADER.map(cell).join(",")];
   for (const s of rows) {
     lines.push(
-      [fmtTime(s.created_at), s.name, s.phone, s.email ?? "", s.interest, s.note ?? "", STATUS_LABEL[s.status], s.admin_note ?? ""]
+      [fmtTime(s.created_at), s.name, s.phone ?? "", s.email ?? "", s.interest, s.note ?? "", STATUS_LABEL[s.status], s.admin_note ?? ""]
         .map(cell)
         .join(","),
     );

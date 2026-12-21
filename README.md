@@ -26,7 +26,7 @@ Khi có người gửi form, `/api/signup` lưu vào bảng `signups` trên Supa
 4. Trên Vercel: **Settings > Environment Variables**, thêm các biến trong `.env.example`. Chạy local thì copy thành `.env.local`.
 5. Có tên miền riêng thì xác thực tên miền trong Resend và đổi `RESEND_FROM` thành `Tuyển <hello@tenmien.vn>`.
 
-Form có ô Email (không bắt buộc). Khách để email thì trong mail báo bấm **Trả lời** là gửi thẳng cho khách. Cột `email` cần chạy lại `supabase/schema.sql`; chưa chạy thì email được ghi vào Lời nhắn để không mất.
+Form có một ô "Email / SĐT" (khách nhập email hoặc số điện thoại). Khách để email thì trong mail báo bấm **Trả lời** là gửi thẳng cho khách. Cần chạy lại `supabase/schema.sql` (thêm cột `email`, cho phép bỏ trống số điện thoại); chưa chạy thì khách chỉ để email sẽ không lưu được.
 
 Danh sách đăng ký xem ở trang `/admin/dang-ky`.
 

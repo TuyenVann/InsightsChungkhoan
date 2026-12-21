@@ -44,9 +44,7 @@ const vi = {
   socials: { later: "cập nhật sau" },
   form: {
     name: "Họ và tên",
-    phone: "Điện thoại / Zalo",
-    email: "Email",
-    emailHint: "Không bắt buộc",
+    contact: "Email / SĐT",
     interest: "Bạn quan tâm",
     // Giá trị gửi đi luôn là tiếng Việt (khớp ràng buộc trong DB), chỉ chữ hiển thị đổi theo ngôn ngữ.
     interests: { "Thành viên": "Thành viên", "Khách hàng": "Khách hàng", "Khách hàng VIP": "Khách hàng VIP", "Hợp tác lập trình": "Hợp tác lập trình" },
@@ -120,9 +118,7 @@ const en: Dictionary = {
   socials: { later: "coming soon" },
   form: {
     name: "Full name",
-    phone: "Phone / Zalo",
-    email: "Email",
-    emailHint: "Optional",
+    contact: "Email / Phone",
     interest: "I'm interested in",
     interests: { "Thành viên": "Member", "Khách hàng": "Client", "Khách hàng VIP": "VIP client", "Hợp tác lập trình": "Software collaboration" },
     note: "Message",
