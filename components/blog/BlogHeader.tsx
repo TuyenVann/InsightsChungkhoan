@@ -14,7 +14,7 @@ type Props = {
   locale: Locale;
   t: BlogDictionary["header"] & { toggle: string };
   zaloHref: string;
-  /** Có cột menu trái: hiện nút ☰; đóng menu thì logo thu lại thành cây nến. */
+  /** Có cột menu trái: hiện nút ☰ để mở/đóng menu (logo luôn giữ nguyên). */
   nav?: ReactNode;
   search?: string;
 };
@@ -50,9 +50,8 @@ export default function BlogHeader({ locale, t, zaloHref, nav, search = "" }: Pr
             <Icon name="menu" size={24} />
           </button>
         )}
-        <Link href={localizeHref("/", locale)} className={`b-logo ${nav ? "collapsible" : ""}`} aria-label="Insights Chứng Khoán">
+        <Link href={localizeHref("/", locale)} className="b-logo" aria-label="Insights Chứng Khoán">
           <Logo variant="full" className="full" />
-          <Logo variant="icon" className="icon" />
         </Link>
         <form action={localizeHref("/tim", locale)} className="b-search" role="search">
           <Icon name="search" size={18} />

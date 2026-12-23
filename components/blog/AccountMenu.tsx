@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/lib/actions/admin";
 import { AVATAR_SRC } from "./avatar";
+import { markSignedOut } from "./useIsAdmin";
 
 /** Ảnh đại diện góc phải khi đã đăng nhập: Bài của tôi, Trang quản lý, Đăng xuất. Chưa đăng nhập: link "Đăng nhập" nhỏ. */
 export default function AccountMenu({ admin }: { admin: boolean }) {
@@ -33,7 +34,7 @@ export default function AccountMenu({ admin }: { admin: boolean }) {
           <Link href="/bai-cua-toi" role="menuitem">Bài của tôi</Link>
           <Link href="/viet-bai" role="menuitem">Viết bài</Link>
           <Link href="/admin" role="menuitem">Trang quản lý</Link>
-          <form action={signOut}>
+          <form action={signOut} onSubmit={markSignedOut}>
             <button role="menuitem">Đăng xuất</button>
           </form>
         </div>

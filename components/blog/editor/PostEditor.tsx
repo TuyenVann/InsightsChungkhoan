@@ -6,7 +6,7 @@ import { BubbleMenu, FloatingMenu } from "@tiptap/react/menus";
 import { Placeholder } from "@tiptap/extensions";
 import Logo from "@/components/brand/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
-import Icon from "../Icon";
+import Icon, { type IconName } from "../Icon";
 import PublishDialog from "./PublishDialog";
 import { savePost, type SavedPost } from "@/lib/actions/posts";
 import { uploadImage, type EditorMeta } from "./editor-shared";
@@ -44,6 +44,7 @@ export default function PostEditor({ post }: { post: Post | null }) {
   const [saved, setSaved] = useState<SavedPost | null>(post);
   const [status, setStatus] = useState<Status>({ kind: post ? "saved" : "idle" });
   const [insertOpen, setInsertOpen] = useState(false);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -186,6 +187,23 @@ export default function PostEditor({ post }: { post: Post | null }) {
     </button>
   );
 
+  // Các khối chèn ở dòng trống (nút ⊕ bên trái), thứ tự giống thói quen soạn bài dài.
+  const done = (fn: () => void) => () => {
+    fn();
+    setInsertOpen(false);
+  };
+  const insertItems: { label: string; icon: IconName; run: () => void }[] = editor
+    ? [
+        { label: "Ảnh / biểu đồ", icon: "image", run: () => fileRef.current?.click() },
+        { label: "Video YouTube", icon: "video", run: () => setVideoUrl("") },
+        { label: "Bảng số liệu", icon: "table", run: done(() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()) },
+        { label: "Tiêu đề mục", icon: "heading", run: done(() => editor.chain().focus().setHeading({ level: 2 }).run()) },
+        { label: "Trích dẫn", icon: "quote", run: done(() => editor.chain().focus().setBlockquote().run()) },
+        { label: "Khối code", icon: "code", run: done(() => editor.chain().focus().setCodeBlock().run()) },
+        { label: "Đường kẻ chia phần", icon: "minus", run: done(() => editor.chain().focus().setHorizontalRule().run()) },
+      ]
+    : [];
+
   return (
     <>
       <div className="ed-bar">
@@ -222,7 +240,7 @@ export default function PostEditor({ post }: { post: Post | null }) {
         </Link>
       </div>
 
-      <div className="ed-doc">
+      <div className="ed-doc" data-ins={insertOpen ? "open" : undefined}>
         <textarea
           ref={titleRef}
           className="ed-title"
@@ -305,48 +323,44 @@ export default function PostEditor({ post }: { post: Post | null }) {
               }}
             >
               <div className="ed-ins">
-                <button type="button" className={`tg ${insertOpen ? "open" : ""}`} onClick={() => setInsertOpen((o) => !o)} aria-label="Chèn">
-                  <Icon name="x" size={18} className="rotate-45" />
+                <button
+                  type="button"
+                  className={`tg ${insertOpen ? "open" : ""}`}
+                  onClick={() => {
+                    setInsertOpen((o) => !o);
+                    setVideoUrl(null);
+                  }}
+                  aria-label={insertOpen ? "Đóng" : "Chèn khối"}
+                  aria-expanded={insertOpen}
+                >
+                  <Icon name="x" size={20} className="rotate-45" />
                 </button>
-                {insertOpen && (
-                  <div className="ops">
-                    <button type="button" title="Ảnh / biểu đồ" aria-label="Chèn ảnh" onClick={() => fileRef.current?.click()}>
-                      <Icon name="image" size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      title="Bảng"
-                      aria-label="Chèn bảng"
-                      onClick={() => {
-                        editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
-                        setInsertOpen(false);
-                      }}
-                    >
-                      <Icon name="table" size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      title="Khối code"
-                      aria-label="Chèn khối code"
-                      onClick={() => {
-                        editor.chain().focus().toggleCodeBlock().run();
-                        setInsertOpen(false);
-                      }}
-                    >
-                      <Icon name="code" size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      title="Đường kẻ"
-                      aria-label="Chèn đường kẻ"
-                      onClick={() => {
-                        editor.chain().focus().setHorizontalRule().run();
-                        setInsertOpen(false);
-                      }}
-                    >
-                      <Icon name="minus" size={18} />
-                    </button>
+                {insertOpen && videoUrl === null && (
+                  <div className="ops" onKeyDown={(e) => e.key === "Escape" && setInsertOpen(false)}>
+                    {insertItems.map((it) => (
+                      <button key={it.label} type="button" title={it.label} aria-label={it.label} onClick={it.run}>
+                        <Icon name={it.icon} size={20} />
+                      </button>
+                    ))}
                   </div>
+                )}
+                {insertOpen && videoUrl !== null && (
+                  <input
+                    className="embed"
+                    autoFocus
+                    value={videoUrl}
+                    placeholder="Dán link YouTube rồi bấm Enter"
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setVideoUrl(null);
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      const ok = editor.chain().focus().setYoutubeVideo({ src: videoUrl.trim() }).run();
+                      if (!ok) return setStatus({ kind: "error", text: "Link chưa đúng dạng YouTube" });
+                      setVideoUrl(null);
+                      setInsertOpen(false);
+                    }}
+                  />
                 )}
               </div>
             </FloatingMenu>

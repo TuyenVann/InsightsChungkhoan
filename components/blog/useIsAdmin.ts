@@ -1,26 +1,42 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
-// Trang blog dựng tĩnh cho mọi người; nút chỉ admin thấy (Viết bài, Sửa bài) hỏi /api/me sau khi trang hiện.
-// Một promise dùng chung cho cả trang nên chỉ gọi một lần.
-let pending: Promise<boolean> | null = null;
+// Trang blog dựng tĩnh cho mọi người; nút chỉ admin thấy (Viết bài, Sửa bài, menu tài khoản) hỏi /api/me sau khi trang hiện.
+// Trạng thái dùng chung cho cả trang: các component cùng nghe một nguồn, mỗi đường dẫn chỉ hỏi một lần.
+// Hỏi lại khi đổi trang (đăng nhập xong được chuyển về trang cũ) và đặt ngay về khách khi bấm Đăng xuất, nên không cần tải lại trang.
+let admin = false;
+let askedFor: string | null = null;
+const listeners = new Set<(v: boolean) => void>();
 
-function fetchIsAdmin() {
-  pending ??= fetch("/api/me", { cache: "no-store" })
+function set(v: boolean) {
+  admin = v;
+  listeners.forEach((l) => l(v));
+}
+
+function ask(path: string) {
+  if (askedFor === path) return;
+  askedFor = path;
+  fetch("/api/me", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : { admin: false }))
-    .then((d: { admin?: boolean }) => !!d.admin)
-    .catch(() => false);
-  return pending;
+    .then((d: { admin?: boolean }) => askedFor === path && set(!!d.admin))
+    .catch(() => {});
+}
+
+/** Gọi khi bấm Đăng xuất: giao diện về trạng thái khách ngay, lần đổi trang sau hỏi lại server. */
+export function markSignedOut() {
+  askedFor = null;
+  set(false);
 }
 
 export function useIsAdmin() {
-  const [admin, setAdmin] = useState(false);
+  const [v, setV] = useState(admin);
+  const pathname = usePathname();
   useEffect(() => {
-    let live = true;
-    fetchIsAdmin().then((v) => live && setAdmin(v));
-    return () => {
-      live = false;
-    };
+    listeners.add(setV);
+    setV(admin);
+    return () => void listeners.delete(setV);
   }, []);
-  return admin;
+  useEffect(() => ask(pathname), [pathname]);
+  return v;
 }

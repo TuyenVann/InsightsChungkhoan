@@ -69,7 +69,7 @@ app/             sitemap.ts · robots.ts · rss.xml · icon.svg · global-not-fo
 - Thêm phần nội dung sửa được: khai báo trong `content/site.ts` + `modules/content/content.sections.ts` (+ `SectionKey`, và `page` để Admin nhóm theo trang).
 - Trang chủ `/` là blog (kiểu đọc báo dài, cấu trúc 3 cột: menu trái · bài · cột phải). Không sao chép tên, logo, font GT Super/Söhne, icon, chữ giao diện hay code của Medium; dùng logo, font, màu riêng.
 - Trang tư vấn ở `/tu-van` (và `/en/tu-van`) giữ thiết kế cũ, tập trung một mục tiêu nên không có menu ☰ (Header không truyền `menu`). Trang phụ truyền `menu`. Link liên hệ là `/tu-van#lien-he`.
-- Blog: menu trái không có mục "Về Tuyển"; bấm tên/ảnh tác giả sang `/tuyen`. Đóng menu trái thì logo thu thành cây nến (trạng thái lưu ở `html[data-nav]`).
+- Blog: menu trái không có mục "Về Tuyển"; bấm tên/ảnh tác giả sang `/tuyen`. Đóng/mở menu trái lưu ở `html[data-nav]`; logo luôn giữ bản đầy đủ. Trang đọc bài cũng có menu trái, mục lục nằm cột phải.
 - Bài viết: nội dung là JSON Tiptap, dựng ở server bằng `@tiptap/static-renderer` (không lưu/chèn HTML thô). Thêm khối mới thì thêm vào `post.extensions.ts` để trình soạn và trang đọc cùng schema. Gắn mã = link `/ma/<MÃ>` (CSS biến thành chip).
 - Nút chỉ admin thấy trên trang tĩnh (Viết bài, Sửa bài) hỏi `/api/me` từ trình duyệt (`useIsAdmin`), không đọc cookie khi dựng trang.
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.

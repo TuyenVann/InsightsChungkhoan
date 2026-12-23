@@ -70,6 +70,14 @@ const PATHS = {
     </>
   ),
   minus: <path d="M5 12h14" />,
+  video: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <path d="M10.5 9.5v5l4-2.5z" />
+    </>
+  ),
+  quote: <path d="M5 17c0-4 1-7 4.5-9M5 17h4v-4H5M13 17c0-4 1-7 4.5-9M13 17h4v-4h-4" />,
+  heading: <path d="M6 5v14M14 5v14M6 12h8M18 10l2-1v10" />,
   code: <path d="M9 8l-4 4 4 4M15 8l4 4-4 4" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
   pin: (

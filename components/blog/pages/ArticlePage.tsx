@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import BlogHeader from "../BlogHeader";
+import LeftNav from "../LeftNav";
 import { BlogFooter, BlogShell, zaloLink } from "../BlogFrame";
 import PostBody from "../PostBody";
 import Icon from "../Icon";
@@ -14,7 +15,7 @@ import { absoluteUrl } from "@/lib/site-url";
 import { tableOfContents } from "@/modules/posts/post.text";
 import { categoryLabel, summaryRows, type Post } from "@/modules/posts/post.types";
 
-/** Trang đọc bài: một cột 680px, mục lục trái, cuối bài có hộp tác giả và dòng mời vào nhóm Zalo. Không có nút mở tài khoản. */
+/** Trang đọc bài: menu trái như trang chủ, cột bài 680px, mục lục ở cột phải, cuối bài có hộp tác giả và dòng mời vào nhóm Zalo. Không có nút mở tài khoản. */
 export default async function ArticlePage({ locale, post }: { locale: Locale; post: Post }) {
   const t = getBlogDictionary(locale);
   const href = (p: string) => localizeHref(p, locale);
@@ -22,6 +23,7 @@ export default async function ArticlePage({ locale, post }: { locale: Locale; po
   const toc = tableOfContents(post.content);
   const rows = summaryRows(post.summary);
   const url = absoluteUrl(`/bai-viet/${post.slug}`);
+  const nav = <LeftNav locale={locale} t={t.nav} />;
 
   // Dữ liệu có cấu trúc cho Google (bài viết + tác giả).
   const jsonLd = {
@@ -39,10 +41,12 @@ export default async function ArticlePage({ locale, post }: { locale: Locale; po
 
   return (
     <BlogShell>
-      <BlogHeader locale={locale} t={{ ...t.header, toggle: t.nav.toggle }} zaloHref={zalo} />
+      <BlogHeader locale={locale} t={{ ...t.header, toggle: t.nav.toggle }} zaloHref={zalo} nav={nav} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ViewBeacon slug={post.slug} />
-      <Toc items={toc} title={t.post.toc} />
+      <div className="b-shell art">
+      <div className="b-left">{nav}</div>
+      <main className="b-main">
       <article className="b-article">
         <div className="flex items-center justify-between gap-4">
           <Link href={href(`/chuyen-muc/${post.category}`)} className="b-cat">
@@ -181,6 +185,11 @@ export default async function ArticlePage({ locale, post }: { locale: Locale; po
           </div>
         </section>
       )}
+      </main>
+      <aside className="b-tocol">
+        <Toc items={toc} title={t.post.toc} />
+      </aside>
+      </div>
       <BlogFooter locale={locale} t={t} />
     </BlogShell>
   );
