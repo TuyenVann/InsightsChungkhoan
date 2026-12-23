@@ -7,10 +7,16 @@ export const DEFAULT_LOCALE: Locale = "vi";
 
 const EN_PREFIX = "/en";
 
-/** Đường dẫn trong trang theo ngôn ngữ: "/tuyen" → "/en/tuyen", "/#lien-he" → "/en#lien-he". Link ngoài, "#..." giữ nguyên. */
+/** Trang chỉ có tiếng Việt: blog (bài viết chỉ viết tiếng Việt, trình duyệt tự dịch được). Link tới đây không thêm /en. */
+const VI_ONLY = ["/dang-nhap", "/bai-cua-toi", "/bai-viet", "/ma", "/chu-de", "/chuyen-muc", "/noi-bat", "/tim", "/viet-bai"];
+export const isViOnly = (href: string) => {
+  const path = href.split(/[?#]/)[0];
+  return path === "/" || VI_ONLY.some((p) => path === p || path.startsWith(`${p}/`));
+};
+
+/** Đường dẫn trong trang theo ngôn ngữ: "/tuyen" → "/en/tuyen", "/tu-van#lien-he" → "/en/tu-van#lien-he". Link ngoài, "#..." giữ nguyên. */
 export function localizeHref(href: string, locale: Locale): string {
-  if (locale === DEFAULT_LOCALE || !href.startsWith("/") || href.startsWith("//")) return href;
-  if (href === "/") return EN_PREFIX;
+  if (locale === DEFAULT_LOCALE || !href.startsWith("/") || href.startsWith("//") || isViOnly(href)) return href;
   if (href.startsWith("/#") || href.startsWith("/?")) return EN_PREFIX + href.slice(1);
   return EN_PREFIX + href;
 }
