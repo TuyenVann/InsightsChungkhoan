@@ -1,8 +1,6 @@
-import HomePage from "@/components/pages/HomePage";
-import { pageMetadata } from "@/lib/i18n/metadata";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata = pageMetadata("en", "home", "/");
-
-export default function Home() {
-  return <HomePage locale="en" />;
+// Blog chỉ có tiếng Việt (trình duyệt tự dịch được). Bản tiếng Anh bắt đầu từ trang tư vấn.
+export default function EnHome() {
+  permanentRedirect("/en/tu-van");
 }

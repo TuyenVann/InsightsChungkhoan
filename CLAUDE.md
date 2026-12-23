@@ -34,23 +34,32 @@ modules/
   moments/    moment.types/schema.ts · moment.repository.ts · supabase-/local-/null-moment.repository.ts
               moment.service.ts (MomentService đọc cho khách, MomentAdminService thêm/sửa/xoá + upload)
   media/      media.storage.ts (MediaStorage) · supabase-/local-/null-media.storage.ts
+  posts/      post.types.ts (client dùng được) · post.schema.ts (zod) · post.extensions.ts (bộ Tiptap DUY NHẤT cho trình soạn + trang đọc)
+              post.text.ts (chữ thuần, phút đọc, mục lục) · post.repository.ts · supabase-/local-/null-post.repository.ts
+              post.service.ts (PostService cho khách, PostAdminService lưu nháp/đăng/hẹn giờ/gỡ/xoá/tải ảnh)
 lib/
   container.ts   composition root: mode supabase | demo | off; service cho khách (không cookie, trang tĩnh)
                  và cho admin (React cache theo request); requireAdmin()/getAdmin()
   supabase/clients.ts · env.ts · actions/admin.ts (server action mỏng)
 content/site.ts  nội dung mặc định (menu ☰ của trang phụ cũng ở đây)
 components/site/ Hero, Sections (các phần dùng lại giữa trang), MomentsGallery (client: lọc, masonry, lightbox)
+components/brand/ Logo.tsx (bản D: full | word | icon) + logo-paths.ts (path sinh từ font Be Vietnam Pro, đừng sửa tay)
+components/blog/ giao diện blog riêng (blog.css trong .blog, font Inter Tight + Source Serif 4): BlogFrame (3 cột), BlogHeader, LeftNav,
+                 PostCard, Sidebar, PostBody (dựng JSON Tiptap ở server), ArticleClient (mục lục, chia sẻ, đếm view), pages/*, editor/*
 lib/client/      compress-image.ts (nén WebP trên trình duyệt trước khi upload)
 components/pages/ HomePage, PortfolioPage, MomentsPage: thân trang dùng chung cho hai ngôn ngữ (nhận `locale`)
 lib/i18n/        locale.ts (localizeHref, switchLocalePath) · dictionary.ts (chữ giao diện VI/EN) · metadata.ts (title + hreflang)
-app/(vi)/        root layout lang="vi": / (tư vấn, KHÔNG menu) · /tuyen (portfolio) · /tuyen/khoanh-khac · admin/*
-app/(en)/en/     root layout lang="en": /en · /en/tuyen · /en/tuyen/khoanh-khac (cùng view, locale="en")
-app/api/         signup · keepalive (Vercel Cron) · app/global-not-found.tsx (404 chung cho hai root layout)
+app/(vi)/        root layout lang="vi": / (blog) · /noi-bat · /chuyen-muc/[cat] · /bai-viet/[slug] · /ma, /ma/[MÃ] · /chu-de, /chu-de/[tag]
+                 · /tim · /tu-van (tư vấn, KHÔNG menu) · /tuyen (portfolio) · /tuyen/khoanh-khac · /viet-bai[/id] (trình soạn) · /bai-cua-toi (quản lý bài kiểu trang tác giả) · /dang-nhap (một cửa đăng nhập, ?next= quay lại trang cũ) · admin/*
+app/(en)/en/     root layout lang="en": /en/tu-van · /en/tuyen · /en/tuyen/khoanh-khac (/en chuyển về /en/tu-van). Blog CHỈ tiếng Việt
+app/api/         signup · keepalive (Vercel Cron) · me (nút admin trên trang tĩnh) · views (đếm lượt xem)
+app/             sitemap.ts · robots.ts · rss.xml · icon.svg · global-not-found.tsx (404 chung cho hai root layout)
 ```
 
 ### Song ngữ VI/EN
 
 - Nút `VI | EN` cạnh nút sáng/tối (components/LangToggle.tsx) mở cùng trang ở ngôn ngữ kia. Tiếng Việt ở đường dẫn gốc, tiếng Anh thêm `/en`.
+- Blog chỉ tiếng Việt (Tuyển chọn: trình duyệt tự dịch, tránh trang trùng nội dung). Blog không có nút VI | EN; `localizeHref` giữ nguyên link blog (`isViOnly` trong locale.ts).
 - Chữ cố định của giao diện (tiêu đề phần, nút, form) nằm trong `lib/i18n/dictionary.ts`; thêm chữ mới thì thêm cả `vi` và `en`. Client component chỉ nhận phần chữ cần qua props.
 - Nội dung sửa trong Admin: bản tiếng Việt lưu key `services`, bản dịch lưu `en:services` (cùng bảng `site_content`). Bản EN chỉ thay chữ (trường text/textarea/strings không `shared`); link, ảnh, bật/tắt, thứ tự danh sách luôn theo tiếng Việt (`modules/content/content.i18n.ts`). Trường không dịch (tên riêng, đường dẫn ảnh, link nội bộ) đánh dấu `shared` trong content.sections.ts.
 - Bản dịch mặc định ở `content/site.en.ts`, chỉ áp vào câu tiếng Việt còn đúng như mặc định; câu đã sửa mà chưa dịch thì trang /en hiện tiếng Việt.
@@ -58,9 +67,13 @@ app/api/         signup · keepalive (Vercel Cron) · app/global-not-found.tsx (
 
 - Thêm nguồn dữ liệu/kênh thông báo: viết class mới implements interface, đăng ký trong `lib/container.ts`. Không thêm `if` vào service.
 - Thêm phần nội dung sửa được: khai báo trong `content/site.ts` + `modules/content/content.sections.ts` (+ `SectionKey`, và `page` để Admin nhóm theo trang).
-- Trang chủ `/` (và `/en`) là trang tư vấn, tập trung một mục tiêu nên không có menu ☰ (Header không truyền `menu`). Trang phụ truyền `menu`. Khi có forum, trang tư vấn chuyển sang `/tu-van` (redirect).
+- Trang chủ `/` là blog (kiểu đọc báo dài, cấu trúc 3 cột: menu trái · bài · cột phải). Không sao chép tên, logo, font GT Super/Söhne, icon, chữ giao diện hay code của Medium; dùng logo, font, màu riêng.
+- Trang tư vấn ở `/tu-van` (và `/en/tu-van`) giữ thiết kế cũ, tập trung một mục tiêu nên không có menu ☰ (Header không truyền `menu`). Trang phụ truyền `menu`. Link liên hệ là `/tu-van#lien-he`.
+- Blog: menu trái không có mục "Về Tuyển"; bấm tên/ảnh tác giả sang `/tuyen`. Đóng menu trái thì logo thu thành cây nến (trạng thái lưu ở `html[data-nav]`).
+- Bài viết: nội dung là JSON Tiptap, dựng ở server bằng `@tiptap/static-renderer` (không lưu/chèn HTML thô). Thêm khối mới thì thêm vào `post.extensions.ts` để trình soạn và trang đọc cùng schema. Gắn mã = link `/ma/<MÃ>` (CSS biến thành chip).
+- Nút chỉ admin thấy trên trang tĩnh (Viết bài, Sửa bài) hỏi `/api/me` từ trình duyệt (`useIsAdmin`), không đọc cookie khi dựng trang.
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
-- Không phải admin thì `/admin/*` chuyển về trang chủ; chỉ `/admin/dang-nhap` mở. Mỗi trang/route admin tự gọi `requireAdmin()` (layout và page chạy song song).
+- Đăng nhập ở `/dang-nhap` (giao diện blog; `/admin/dang-nhap` chuyển về đây). Không phải admin thì `/admin/*` chuyển về trang chủ. Mỗi trang/route admin tự gọi `requireAdmin()` (layout và page chạy song song).
 - Hiệu năng: mọi trang công khai dựng tĩnh, lưu trong Admin thì `revalidatePath("/", "layout")`; đếm/lọc/tìm đăng ký chạy trong DB; font qua `next/font`; ảnh qua `next/image`; client component không import zod hay dữ liệu mặc định.
 
 ## Lệnh
@@ -73,7 +86,7 @@ app/api/         signup · keepalive (Vercel Cron) · app/global-not-found.tsx (
 
 ## Hướng đi
 
-- Phase 1 (đang làm): portfolio + Admin (xong), sau đó blog phân tích mã + kiến thức (danh mục, tag, mã cổ phiếu, trang `/ma/HPG`), soạn bài trong Admin.
+- Phase 1: portfolio + Admin (xong); blog phân tích mã + kiến thức (3 danh mục cố định trong code, tag, mã cổ phiếu, `/ma/HPG`), soạn bài ở `/viet-bai` (nhánh feat/blog).
 - Trong bài viết: hộp tác giả cuối bài "Bùi Văn Tuyển · Tư vấn chứng khoán tại SSI" + link nhỏ "Trao đổi với Tuyển", một dòng nhẹ mời vào nhóm Zalo. Nút mở tài khoản SSI chỉ ở trang chủ (Cộng đồng) và Về mình, không đặt trong bài.
 - Sau này nếu trang có giá trị: tài khoản người dùng (đăng nhập email và số điện thoại), cộng đồng kiểu Medium. Giữ một app Next.js chia module, tách NestJS khi cần.
-- Chưa có: tên miền, SEO (sitemap, ảnh chia sẻ).
+- Chưa có: tên miền (đặt `NEXT_PUBLIC_SITE_URL` khi có), tài khoản người đọc, bình luận.

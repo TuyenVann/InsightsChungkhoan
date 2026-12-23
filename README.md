@@ -1,9 +1,10 @@
 # Insights Chứng Khoán · Bùi Văn Tuyển
 
-- `/` trang tư vấn chứng khoán (không có menu): dịch vụ, gói cộng đồng, liên hệ + form đăng ký.
+- `/` blog Insights Chứng Khoán: bài mới nhất, nổi bật, theo danh mục; `/bai-viet/<slug>` trang đọc; `/ma/HPG` bài theo mã; `/chu-de/thep` theo chủ đề; `/tim?q=` tìm kiếm.
+- `/tu-van` trang tư vấn chứng khoán (không có menu): dịch vụ, gói cộng đồng, liên hệ + form đăng ký.
 - `/tuyen` portfolio: về mình, kỹ năng, dự án & ALC, hành trình.
 - `/tuyen/khoanh-khac` ảnh kiểu Pinterest theo năm, lọc theo nhóm, bấm ảnh xem lớn.
-- `/admin` trang quản lý: nội dung theo từng trang, Khoảnh khắc (tải ảnh), khách đăng ký.
+- `/viet-bai` trình soạn bài (chỉ admin), `/admin` trang quản lý: bài viết, nội dung theo từng trang, Khoảnh khắc (tải ảnh), khách đăng ký.
 
 Next.js 16 (App Router), Tailwind CSS 4, TypeScript, Supabase. Nội dung mặc định ở `content/site.ts`, bản sửa trong Admin lưu ở Supabase.
 
@@ -41,13 +42,22 @@ Cài đặt đăng nhập:
 2. **Authentication > Users > Add user**: tạo tài khoản bằng email và mật khẩu của bạn (tick Auto Confirm).
 3. Email đó phải có trong bảng `admins` (file `schema.sql` đã thêm sẵn). Thêm admin khác: `insert into public.admins (email) values ('...');`
 
+## Blog
+
+Chạy lại `supabase/schema.sql` (an toàn khi chạy nhiều lần): tạo bảng `posts`, hàm `increment_post_views` (đếm lượt xem) và bucket ảnh `posts`. Khách chỉ đọc được bài đã đăng và đã tới giờ đăng (RLS); chỉ admin tạo/sửa/xoá.
+
+- Viết bài: đăng nhập Admin rồi bấm **Viết bài** trên blog (hoặc vào `/viet-bai`). Quản lý bài (nháp, hẹn giờ, đã đăng, lượt xem, gỡ, xoá) ở **Bài của tôi** `/bai-cua-toi`. Bài tự lưu nháp; bấm **Đăng bài** để chọn ảnh bìa, danh mục, mã cổ phiếu, tag, tóm tắt nhanh, đăng ngay hoặc hẹn giờ, ghim vào Tuyển chọn.
+- Bôi chữ để định dạng; **$ Mã** biến chữ thành chip dẫn tới `/ma/<MÃ>`. Dòng trống có nút ⊕ để chèn ảnh, bảng, khối code, đường kẻ.
+- Trang blog dựng tĩnh, tự làm mới mỗi 5 phút (bài hẹn giờ tự hiện) và ngay khi đăng/sửa bài.
+- SEO: `/sitemap.xml`, `/robots.txt`, `/rss.xml`, ảnh chia sẻ tự tạo từ tiêu đề khi bài không có ảnh bìa. Khi có tên miền, đặt biến `NEXT_PUBLIC_SITE_URL` (ví dụ `https://insightschungkhoan.vn`) trên Vercel.
+
 ## Khoảnh khắc (Supabase Storage)
 
 Chạy lại `supabase/schema.sql` trong SQL Editor (an toàn khi chạy nhiều lần): tạo bảng `moments` và bucket `moments` (public, tối đa 5 MB, chỉ nhận ảnh; chỉ admin tải lên/xoá). Ảnh được nén sang WebP ngay trên trình duyệt trước khi tải lên, thường còn 200–500 KB.
 
 ## Song ngữ VI/EN
 
-Nút `VI | EN` ở đầu trang. Bản tiếng Anh ở `/en`, `/en/tuyen`, `/en/tuyen/khoanh-khac`. Trong Admin, mỗi phần nội dung có tab **English** để dịch chữ (ô trống thì dùng câu tiếng Việt); ảnh Khoảnh khắc có mục "English" trong hộp sửa ảnh. Chú thích tiếng Anh cho ảnh cần chạy lại `supabase/schema.sql` (thêm cột `caption_en`, `story_en`).
+Nút `VI | EN` ở đầu trang tư vấn và portfolio. Bản tiếng Anh ở `/en/tu-van`, `/en/tuyen`, `/en/tuyen/khoanh-khac` (`/en` chuyển về `/en/tu-van`). Blog chỉ có tiếng Việt. Trong Admin, mỗi phần nội dung có tab **English** để dịch chữ (ô trống thì dùng câu tiếng Việt); ảnh Khoảnh khắc có mục "English" trong hộp sửa ảnh. Chú thích tiếng Anh cho ảnh cần chạy lại `supabase/schema.sql` (thêm cột `caption_en`, `story_en`).
 
 ## Giữ Supabase không bị tạm dừng
 

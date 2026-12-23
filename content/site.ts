@@ -39,12 +39,13 @@ export const portfolioSocials: typeof socials = {
   github: "https://github.com/TuyenVann",
 };
 
-// Menu ☰ của các trang phụ. Trang chủ (tư vấn) không có menu.
+// Menu ☰ của các trang phụ. Trang tư vấn (/tu-van) không có menu.
 export const menu = [
-  { href: "/", label: "Trang chủ" },
+  { href: "/", label: "Blog" },
+  { href: "/tu-van", label: "Tư vấn" },
   { href: "/tuyen", label: "Portfolio" },
   { href: "/tuyen/khoanh-khac", label: "Khoảnh khắc" },
-  { href: "/#lien-he", label: "Liên hệ" },
+  { href: "/tu-van#lien-he", label: "Liên hệ" },
 ];
 
 export const about = {

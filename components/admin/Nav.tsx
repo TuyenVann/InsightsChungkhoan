@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 
 const items = [
   { href: "/admin", label: "Tổng quan" },
+  { href: "/bai-cua-toi", label: "Bài viết ↗" },
   { href: "/admin/noi-dung", label: "Nội dung trang" },
   { href: "/admin/khoanh-khac", label: "Khoảnh khắc" },
   { href: "/admin/dang-ky", label: "Khách đăng ký" },

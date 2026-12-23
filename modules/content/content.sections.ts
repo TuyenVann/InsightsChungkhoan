@@ -10,7 +10,7 @@ export type { Field } from "./content.fields";
 /** Trang mà phần nội dung xuất hiện, để Admin nhóm lại cho dễ tìm. */
 export type SectionPage = "home" | "portfolio" | "shared";
 export const SECTION_PAGES: { page: SectionPage; title: string; desc: string; href?: string }[] = [
-  { page: "home", title: "Trang chủ · Tư vấn", desc: "Trang / : dịch vụ, gói cộng đồng, cảm nhận, liên hệ.", href: "/" },
+  { page: "home", title: "Trang tư vấn", desc: "Trang /tu-van : dịch vụ, gói cộng đồng, cảm nhận, liên hệ.", href: "/tu-van" },
   { page: "portfolio", title: "Portfolio", desc: "Trang /tuyen : về mình, kỹ năng, dự án & ALC, hành trình.", href: "/tuyen" },
   { page: "shared", title: "Dùng chung", desc: "Đầu trang và link đăng ký dùng trên nhiều trang.", href: "/" },
 ];
