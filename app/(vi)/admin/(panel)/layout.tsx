@@ -21,7 +21,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </div>
         <Nav newCount={newCount} />
         <div className="mt-auto hidden space-y-3 text-sm md:block">
-          <a href="/" target="_blank" className="a-nav">Xem trang chủ ↗</a>
+          <a href="/" target="_blank" className="a-nav">Xem blog ↗</a>
+          <a href="/tu-van" target="_blank" className="a-nav">Xem trang tư vấn ↗</a>
           <a href="/tuyen" target="_blank" className="a-nav">Xem Portfolio ↗</a>
           <p className="px-3.5 text-xs text-muted break-all">{user.email}</p>
           {!user.demo && (
