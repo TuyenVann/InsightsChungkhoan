@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BlogFrame from "../BlogFrame";
+import LinkPending from "../LinkPending";
 import { PostList } from "../PostCard";
 import { getPublicPostService } from "@/lib/container";
 import { getBlogDictionary } from "@/lib/i18n/blog-dictionary";
@@ -26,6 +27,7 @@ export default async function FeedPage({ locale, tab }: { locale: Locale; tab: F
         {tabs.map((x) => (
           <Link key={x.key} href={localizeHref(x.href, locale)} aria-current={x.key === tab ? "page" : undefined}>
             {x.label}
+            <LinkPending feed />
           </Link>
         ))}
       </nav>
