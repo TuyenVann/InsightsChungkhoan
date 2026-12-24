@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   // Ảnh Khoảnh khắc được nén ở trình duyệt (~300 KB) rồi gửi qua server action; chặn cứng 4 MB ở service.
   // globalNotFound: app có hai root layout (tiếng Việt và /en) nên trang 404 chung nằm ở app/global-not-found.tsx.
   experimental: { serverActions: { bodySizeLimit: "5mb" }, globalNotFound: true },
+  // Trang "Bài của tôi" cũ; ?tab= được giữ nguyên.
+  redirects: async () => [{ source: "/bai-cua-toi", destination: "/quan-ly-blog", permanent: false }],
   ...(process.env.STATIC_EXPORT ? { output: "export" as const } : {}),
 };
 

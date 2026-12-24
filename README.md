@@ -46,7 +46,7 @@ Cài đặt đăng nhập:
 
 Chạy lại `supabase/schema.sql` (an toàn khi chạy nhiều lần): tạo bảng `posts`, hàm `increment_post_views` (đếm lượt xem) và bucket ảnh `posts`. Khách chỉ đọc được bài đã đăng và đã tới giờ đăng (RLS); chỉ admin tạo/sửa/xoá.
 
-- Viết bài: đăng nhập Admin rồi bấm **Viết bài** trên blog (hoặc vào `/viet-bai`). Quản lý bài (nháp, hẹn giờ, đã đăng, lượt xem, gỡ, xoá) ở **Bài của tôi** `/bai-cua-toi`. Bài tự lưu nháp; bấm **Đăng bài** để chọn ảnh bìa, danh mục, mã cổ phiếu, tag, tóm tắt nhanh, đăng ngay hoặc hẹn giờ, ghim vào Tuyển chọn.
+- Viết bài: đăng nhập Admin rồi bấm **Viết bài** trên blog (hoặc vào `/viet-bai`). Quản lý bài (nháp, hẹn giờ, đã đăng, lượt xem, ghim, nhân bản, gỡ, xoá) và xem thống kê ở hai mục **Bài viết** `/quan-ly-blog` và **Thống kê** trong menu trái; **Trang cá nhân** `/tac-gia/tuyen` có nút ⋯ → **Sửa hồ sơ** để đổi ảnh bìa, giới thiệu và liên kết. Bài tự lưu nháp; bấm **Đăng bài** để chọn ảnh bìa, danh mục, mã cổ phiếu, tag, tóm tắt nhanh, đăng ngay hoặc hẹn giờ, ghim vào Tuyển chọn.
 - Bôi chữ để định dạng; **$ Mã** biến chữ thành chip dẫn tới `/ma/<MÃ>`. Dòng trống có nút ⊕ để chèn ảnh, bảng, khối code, đường kẻ.
 - Trang blog dựng tĩnh, tự làm mới mỗi 5 phút (bài hẹn giờ tự hiện) và ngay khi đăng/sửa bài.
 - SEO: `/sitemap.xml`, `/robots.txt`, `/rss.xml`, ảnh chia sẻ tự tạo từ tiêu đề khi bài không có ảnh bìa. Khi có tên miền, đặt biến `NEXT_PUBLIC_SITE_URL` (ví dụ `https://insightschungkhoan.vn`) trên Vercel.

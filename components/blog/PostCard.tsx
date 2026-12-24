@@ -6,16 +6,16 @@ import { categoryLabel, type PostSummary } from "@/modules/posts/post.types";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { BlogDictionary } from "@/lib/i18n/blog-dictionary";
 
-import { AVATAR_SRC } from "./avatar";
+import { AUTHOR_HREF, AVATAR_SRC } from "./avatar";
 export const AVATAR = AVATAR_SRC;
 
 type CardProps = { post: PostSummary; locale: Locale; t: BlogDictionary; priority?: boolean };
 
-/** Dòng tác giả nhỏ phía trên tiêu đề; bấm tên hoặc ảnh sang trang /tuyen. */
+/** Dòng tác giả nhỏ phía trên tiêu đề; bấm tên hoặc ảnh sang trang tác giả. */
 export function AuthorMeta({ post, locale, t }: Omit<CardProps, "priority">) {
   return (
     <div className="b-meta">
-      <Link href={localizeHref("/tuyen", locale)} className="flex items-center gap-2">
+      <Link href={localizeHref(AUTHOR_HREF, locale)} className="flex items-center gap-2">
         <Image src={AVATAR} alt="" width={20} height={20} className="b-avatar" />
         <b>{t.author.name}</b>
       </Link>

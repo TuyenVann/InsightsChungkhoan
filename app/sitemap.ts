@@ -21,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/tu-van"),
     entry("/tuyen"),
     entry("/tuyen/khoanh-khac"),
+    entry("/tac-gia/tuyen"),
+    entry("/tac-gia/tuyen/gioi-thieu"),
     entry("/ma"),
     entry("/chu-de"),
     ...POST_CATEGORIES.map((c) => entry(`/chuyen-muc/${c.value}`)),

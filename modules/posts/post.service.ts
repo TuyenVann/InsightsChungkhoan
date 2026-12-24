@@ -157,6 +157,45 @@ export class PostAdminService extends PostService {
     }
   }
 
+  /** Ghim hoặc bỏ ghim ở ô Tuyển chọn. */
+  async setFeatured(id: number, featured: boolean): Promise<Result> {
+    if (!validId(id)) return fail("Không tìm thấy bài.");
+    try {
+      await this.repo.update(id, { featured });
+      return ok(undefined);
+    } catch (e) {
+      return fail(`${featured ? "Ghim" : "Bỏ ghim"} không được: ${(e as Error).message}`);
+    }
+  }
+
+  /** Chép một bài thành bản nháp mới. Không chép ảnh bìa: hai bài chung một file thì xoá bài này sẽ mất ảnh của bài kia. */
+  async duplicate(id: number): Promise<Result<Post>> {
+    try {
+      const src = validId(id) ? await this.repo.getById(id) : null;
+      if (!src) return fail("Không tìm thấy bài.");
+      const title = src.title ? `${src.title} (bản sao)`.slice(0, 200) : "";
+      const row = await this.repo.create({
+        title,
+        slug: await this.uniqueSlug(slugify(title)),
+        subtitle: src.subtitle,
+        summary: src.summary,
+        content: src.content,
+        category: src.category,
+        symbols: src.symbols,
+        tags: src.tags,
+        tag_slugs: src.tag_slugs,
+        reading_minutes: src.reading_minutes,
+        cover_path: null,
+        featured: false,
+        status: "draft",
+        published_at: null,
+      });
+      return ok(this.withCover(row));
+    } catch (e) {
+      return fail(`Nhân bản không được: ${(e as Error).message}`);
+    }
+  }
+
   async remove(id: number): Promise<Result> {
     if (!validId(id)) return fail("Không tìm thấy bài.");
     try {

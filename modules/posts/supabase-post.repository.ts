@@ -1,8 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SUMMARY_COLUMNS, type PostRepository } from "./post.repository";
+import type { ViewDay } from "./post.stats";
 import type { NewPost, PostPatch, PostQuery, PostRecord, PostSummaryRecord } from "./post.types";
 
 const TABLE = "posts";
+const VIEWS = "post_views_daily";
+/** PostgREST trả tối đa 1000 dòng mỗi lần. */
+const PAGE = 1000;
 
 /** Bỏ ký tự đặc biệt của cú pháp lọc PostgREST (dấu phẩy, ngoặc...) khỏi từ khoá tìm kiếm. */
 const cleanTerm = (q: string) => q.replace(/[,()*%{}"\\:]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -93,5 +97,27 @@ export class SupabasePostRepository implements PostRepository {
     const { data, error } = await this.db.from(TABLE).delete().eq("id", id).select("*").maybeSingle();
     if (error) throw new Error(error.message);
     return (data as PostRecord | null) ?? null;
+  }
+
+  async viewsSince(from: string): Promise<ViewDay[]> {
+    const out: ViewDay[] = [];
+    for (;;) {
+      const { data, error } = await this.db
+        .from(VIEWS)
+        .select("post_id,day,views")
+        .gte("day", from)
+        .order("day")
+        .order("post_id")
+        .range(out.length, out.length + PAGE - 1);
+      if (error) throw new Error(error.message);
+      out.push(...(data as ViewDay[]));
+      if (data.length < PAGE) return out;
+    }
+  }
+
+  async firstViewDay(): Promise<string | null> {
+    const { data, error } = await this.db.from(VIEWS).select("day").order("day").limit(1).maybeSingle();
+    if (error) throw new Error(error.message);
+    return (data as { day: string } | null)?.day ?? null;
   }
 }

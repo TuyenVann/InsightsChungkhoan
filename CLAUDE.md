@@ -37,6 +37,8 @@ modules/
   posts/      post.types.ts (client dùng được) · post.schema.ts (zod) · post.extensions.ts (bộ Tiptap DUY NHẤT cho trình soạn + trang đọc)
               post.text.ts (chữ thuần, phút đọc, mục lục) · post.repository.ts · supabase-/local-/null-post.repository.ts
               post.service.ts (PostService cho khách, PostAdminService lưu nháp/đăng/hẹn giờ/gỡ/xoá/tải ảnh)
+              post.stats.ts (phép tính thống kê, thuần) · post-stats.service.ts (PostStatsService, đọc post_views_daily)
+  authors/    author.types.ts · author.service.ts (hồ sơ tác giả, lưu ở phần `author` của site_content; ảnh bìa ở kho "posts")
 lib/
   container.ts   composition root: mode supabase | demo | off; service cho khách (không cookie, trang tĩnh)
                  và cho admin (React cache theo request); requireAdmin()/getAdmin()
@@ -50,7 +52,7 @@ lib/client/      compress-image.ts (nén WebP trên trình duyệt trước khi 
 components/pages/ HomePage, PortfolioPage, MomentsPage: thân trang dùng chung cho hai ngôn ngữ (nhận `locale`)
 lib/i18n/        locale.ts (localizeHref, switchLocalePath) · dictionary.ts (chữ giao diện VI/EN) · metadata.ts (title + hreflang)
 app/(vi)/        root layout lang="vi": / (blog) · /noi-bat · /chuyen-muc/[cat] · /bai-viet/[slug] · /ma, /ma/[MÃ] · /chu-de, /chu-de/[tag]
-                 · /tim · /tu-van (tư vấn, KHÔNG menu) · /tuyen (portfolio) · /tuyen/khoanh-khac · /viet-bai[/id] (trình soạn) · /bai-cua-toi (quản lý bài kiểu trang tác giả) · /dang-nhap (một cửa đăng nhập, ?next= quay lại trang cũ) · admin/*
+                 · /tim · /tu-van (tư vấn, KHÔNG menu) · /tuyen (portfolio) · /tuyen/khoanh-khac · /tac-gia/[slug] và /gioi-thieu (trang tác giả) · /viet-bai[/id] (trình soạn) · /quan-ly-blog (trang Bài viết; /thong-ke; /ho-so sửa trang tác giả; /bai-cua-toi chuyển hướng về đây) · /dang-nhap (một cửa đăng nhập, ?next= quay lại trang cũ) · admin/*
 app/(en)/en/     root layout lang="en": /en/tu-van · /en/tuyen · /en/tuyen/khoanh-khac (/en chuyển về /en/tu-van). Blog CHỈ tiếng Việt
 app/api/         signup · keepalive (Vercel Cron) · me (nút admin trên trang tĩnh) · views (đếm lượt xem)
 app/             sitemap.ts · robots.ts · rss.xml · icon.svg · global-not-found.tsx (404 chung cho hai root layout)
@@ -69,7 +71,9 @@ app/             sitemap.ts · robots.ts · rss.xml · icon.svg · global-not-fo
 - Thêm phần nội dung sửa được: khai báo trong `content/site.ts` + `modules/content/content.sections.ts` (+ `SectionKey`, và `page` để Admin nhóm theo trang).
 - Trang chủ `/` là blog (kiểu đọc báo dài, cấu trúc 3 cột: menu trái · bài · cột phải). Không sao chép tên, logo, font GT Super/Söhne, icon, chữ giao diện hay code của Medium; dùng logo, font, màu riêng.
 - Trang tư vấn ở `/tu-van` (và `/en/tu-van`) giữ thiết kế cũ, tập trung một mục tiêu nên không có menu ☰ (Header không truyền `menu`). Trang phụ truyền `menu`. Link liên hệ là `/tu-van#lien-he`.
-- Blog: menu trái không có mục "Về Tuyển"; bấm tên/ảnh tác giả sang `/tuyen`. Đóng/mở menu trái lưu ở `html[data-nav]`; logo luôn giữ bản đầy đủ. Trang đọc bài cũng có menu trái, mục lục nằm cột phải.
+- Blog: menu trái không có mục "Về Tuyển"; bấm tên/ảnh tác giả sang trang tác giả `/tac-gia/tuyen` (từ đó có link sang `/tuyen`). Đóng/mở menu trái lưu ở `html[data-nav]`; logo luôn giữ bản đầy đủ. Trang đọc bài cũng có menu trái, mục lục nằm cột phải.
+- Menu trái của chủ blog có ba mục riêng: Trang cá nhân (`/tac-gia/tuyen`), Bài viết (`/quan-ly-blog`), Thống kê; Sửa hồ sơ nằm trong nút ⋯ ở trang cá nhân (Tuyển chọn 2026-12-24).
+- Quản lý blog tách khỏi trang admin: giao diện blog không có link tới `/admin` (Tuyển chọn 2026-12-24). `/admin` chỉ còn nội dung trang, khoảnh khắc, khách đăng ký, vào bằng đường dẫn.
 - Bài viết: nội dung là JSON Tiptap, dựng ở server bằng `@tiptap/static-renderer` (không lưu/chèn HTML thô). Thêm khối mới thì thêm vào `post.extensions.ts` để trình soạn và trang đọc cùng schema. Gắn mã = link `/ma/<MÃ>` (CSS biến thành chip).
 - Nút chỉ admin thấy trên trang tĩnh (Viết bài, Sửa bài) hỏi `/api/me` từ trình duyệt (`useIsAdmin`), không đọc cookie khi dựng trang.
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.

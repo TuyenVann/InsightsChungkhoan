@@ -28,6 +28,13 @@ const PATHS = {
     </>
   ),
   grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3.8" />
+      <path d="M4.5 20c.6-4 3.6-6 7.5-6s6.9 2 7.5 6" />
+    </>
+  ),
+  bars: <path d="M5 20v-6h3.5v6M10.25 20V9h3.5v11M15.5 20V4H19v16M3.5 20h17" />,
   chat: <path d="M5 18l-1 3 4-1.5A8 8 0 1 0 5 18z" />,
   eye: (
     <>

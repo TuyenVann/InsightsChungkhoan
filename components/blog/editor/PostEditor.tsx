@@ -235,7 +235,7 @@ export default function PostEditor({ post }: { post: Post | null }) {
         <span style={{ color: "var(--b-mute)" }}>
           <ThemeToggle label="Chuyển giao diện sáng hoặc tối" />
         </span>
-        <Link href="/bai-cua-toi" className="b-iconbtn" title="Bài của tôi" aria-label="Bài của tôi">
+        <Link href="/quan-ly-blog" className="b-iconbtn" title="Bài viết của tôi" aria-label="Bài viết của tôi">
           <Icon name="file" />
         </Link>
       </div>

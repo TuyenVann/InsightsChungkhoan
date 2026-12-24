@@ -34,4 +34,10 @@ export class NullPostRepository implements PostRepository {
   async remove() {
     return this.fail();
   }
+  async viewsSince() {
+    return this.fail();
+  }
+  async firstViewDay() {
+    return this.fail();
+  }
 }

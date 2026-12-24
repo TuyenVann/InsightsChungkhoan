@@ -8,7 +8,7 @@ export const DEFAULT_LOCALE: Locale = "vi";
 const EN_PREFIX = "/en";
 
 /** Trang chỉ có tiếng Việt: blog (bài viết chỉ viết tiếng Việt, trình duyệt tự dịch được). Link tới đây không thêm /en. */
-const VI_ONLY = ["/dang-nhap", "/bai-cua-toi", "/bai-viet", "/ma", "/chu-de", "/chuyen-muc", "/noi-bat", "/tim", "/viet-bai"];
+const VI_ONLY = ["/dang-nhap", "/quan-ly-blog", "/bai-viet", "/tac-gia", "/ma", "/chu-de", "/chuyen-muc", "/noi-bat", "/tim", "/viet-bai"];
 export const isViOnly = (href: string) => {
   const path = href.split(/[?#]/)[0];
   return path === "/" || VI_ONLY.some((p) => path === p || path.startsWith(`${p}/`));
