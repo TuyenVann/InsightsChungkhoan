@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon, { type IconName } from "./Icon";
 import { AUTHOR_HREF } from "./avatar";
+import LinkPending from "./LinkPending";
 import { useIsAdmin } from "./useIsAdmin";
 import { localizeHref, stripLocale, type Locale } from "@/lib/i18n/locale";
 import type { BlogDictionary } from "@/lib/i18n/blog-dictionary";
@@ -29,6 +30,7 @@ export default function LeftNav({ locale, t }: { locale: Locale; t: BlogDictiona
     <Link key={i.href} href={localizeHref(i.href, locale)} aria-current={i.match(path) ? "page" : undefined}>
       <Icon name={i.icon} />
       {i.label}
+      <LinkPending feed={i.href === "/"} />
     </Link>
   );
   return (

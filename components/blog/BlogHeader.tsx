@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Logo from "@/components/brand/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import Icon from "./Icon";
+import LinkPending from "./LinkPending";
 import { useIsAdmin } from "./useIsAdmin";
 import AccountMenu from "./AccountMenu";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
@@ -52,6 +53,7 @@ export default function BlogHeader({ locale, t, zaloHref, nav, search = "" }: Pr
         )}
         <Link href={localizeHref("/", locale)} className="b-logo" aria-label="Insights Chứng Khoán">
           <Logo variant="full" className="full" />
+          <LinkPending feed />
         </Link>
         <form action={localizeHref("/tim", locale)} className="b-search" role="search">
           <Icon name="search" size={18} />

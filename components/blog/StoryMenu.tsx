@@ -17,13 +17,17 @@ export default function StoryMenu({ id, slug, live, published, featured }: { id:
     setOpen(false);
     if (ask && !window.confirm(ask)) return;
     start(async () => {
-      const r = await fn();
+      const r = await fn().catch((): ActionResult => ({ ok: false, message: "Mất kết nối, bạn thử lại nhé." }));
       if (!r.ok) window.alert(r.message);
-      router.refresh();
+      // Giữ trạng thái chờ tới khi danh sách mới hiện ra, để bài không sáng lại rồi mới biến mất.
+      start(() => router.refresh());
     });
   };
   return (
-    <div className="st-menu" ref={box}>
+    <div className="st-menu" ref={box} aria-busy={pending}>
+      <span role="status" className="sr-only">
+        {pending && "Đang xử lý…"}
+      </span>
       <button type="button" className="b-iconbtn" aria-label="Tuỳ chọn" aria-expanded={open} disabled={pending} onClick={() => setOpen((o) => !o)}>
         <Icon name="more" />
       </button>
