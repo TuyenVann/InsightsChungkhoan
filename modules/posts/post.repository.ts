@@ -1,3 +1,4 @@
+import type { ViewDay } from "./post.stats";
 import type { NewPost, PostPatch, PostQuery, PostRecord, PostSummaryRecord } from "./post.types";
 
 /** Phía khách: chỉ thấy bài đã đăng và đã tới giờ đăng (RLS cũng chặn ở DB). */
@@ -20,7 +21,14 @@ export interface PostWriter {
   remove(id: number): Promise<PostRecord | null>;
 }
 
-export type PostRepository = PostReader & PostWriter;
+/** Lượt xem theo ngày, chỉ admin đọc được. */
+export interface PostStatsReader {
+  /** Mọi dòng từ ngày `from` (YYYY-MM-DD, giờ Việt Nam) tới nay. */
+  viewsSince(from: string): Promise<ViewDay[]>;
+  firstViewDay(): Promise<string | null>;
+}
+
+export type PostRepository = PostReader & PostWriter & PostStatsReader;
 
 /** Cột của thẻ bài (không có nội dung). */
 export const SUMMARY_COLUMNS =

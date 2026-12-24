@@ -31,20 +31,21 @@ export function BlogFooter({ locale, t }: { locale: Locale; t: BlogDictionary })
   );
 }
 
-type FrameProps = { locale: Locale; children: React.ReactNode; search?: string; sidebar?: boolean };
+type FrameProps = { locale: Locale; children: React.ReactNode; search?: string; sidebar?: boolean; banner?: React.ReactNode; aside?: React.ReactNode };
 
-/** Trang danh sách kiểu ba cột: menu trái · nội dung · cột phải. */
-export default async function BlogFrame({ locale, children, search, sidebar = true }: FrameProps) {
+/** Trang danh sách kiểu ba cột: menu trái · nội dung · cột phải. `aside` thay cột phải mặc định, `banner` nằm trên cùng phần nội dung. */
+export default async function BlogFrame({ locale, children, search, sidebar = true, banner, aside }: FrameProps) {
   const t = getBlogDictionary(locale);
   const zalo = await zaloLink(locale);
   const nav = <LeftNav locale={locale} t={t.nav} />;
   return (
     <BlogShell>
       <BlogHeader locale={locale} t={{ ...t.header, toggle: t.nav.toggle }} zaloHref={zalo} nav={nav} search={search} />
-      <div className={`b-shell ${sidebar ? "" : "no-right"}`}>
+      <div className={`b-shell ${sidebar ? "" : "no-right"} ${banner ? "has-banner" : ""}`}>
         <div className="b-left">{nav}</div>
+        {banner}
         <main className="b-main">{children}</main>
-        {sidebar && <Sidebar locale={locale} t={t} zaloHref={zalo} />}
+        {aside ?? (sidebar && <Sidebar locale={locale} t={t} zaloHref={zalo} />)}
       </div>
       <BlogFooter locale={locale} t={t} />
     </BlogShell>

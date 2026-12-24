@@ -1,6 +1,7 @@
 import "server-only";
 import { JsonFileStore } from "../shared/json-file-store";
 import type { PostRepository } from "./post.repository";
+import { vnDay, type ViewDay } from "./post.stats";
 import { isLive, slugify, type NewPost, type PostPatch, type PostQuery, type PostRecord, type PostSummaryRecord } from "./post.types";
 
 const summary = ({ content: _c, summary: _s, ...rest }: PostRecord): PostSummaryRecord => rest;
@@ -9,6 +10,7 @@ const fold = (s: string) => slugify(s).replace(/-/g, " ");
 /** Chế độ demo: .data/posts.json. Lọc trong bộ nhớ, giống kết quả của bản Supabase. */
 export class LocalPostRepository implements PostRepository {
   private readonly store = new JsonFileStore<PostRecord>("posts");
+  private readonly views = new JsonFileStore<ViewDay>("post-views");
 
   private async live() {
     const now = Date.now();
@@ -41,8 +43,28 @@ export class LocalPostRepository implements PostRepository {
     return (await this.live()).map(({ symbols, tags, tag_slugs }) => ({ symbols, tags, tag_slugs }));
   }
 
-  incrementViews(slug: string) {
-    return this.store.update((rows) => ({ rows: rows.map((r) => (r.slug === slug && isLive(r) ? { ...r, views: r.views + 1 } : r)), result: undefined }));
+  async incrementViews(slug: string) {
+    const id = await this.store.update((rows) => {
+      const hit = rows.find((r) => r.slug === slug && isLive(r));
+      return { rows: hit ? rows.map((r) => (r === hit ? { ...r, views: r.views + 1 } : r)) : rows, result: hit?.id };
+    });
+    if (id === undefined) return;
+    const day = vnDay(Date.now());
+    await this.views.update((rows) => {
+      const seen = rows.some((r) => r.post_id === id && r.day === day);
+      return {
+        rows: seen ? rows.map((r) => (r.post_id === id && r.day === day ? { ...r, views: r.views + 1 } : r)) : [...rows, { post_id: id, day, views: 1 }],
+        result: undefined,
+      };
+    });
+  }
+
+  async viewsSince(from: string) {
+    return (await this.views.read()).filter((r) => r.day >= from);
+  }
+
+  async firstViewDay() {
+    return (await this.views.read()).reduce<string | null>((min, r) => (min === null || r.day < min ? r.day : min), null);
   }
 
   async listAll() {
@@ -74,7 +96,8 @@ export class LocalPostRepository implements PostRepository {
     });
   }
 
-  remove(id: number) {
+  async remove(id: number) {
+    await this.views.update((rows) => ({ rows: rows.filter((r) => r.post_id !== id), result: undefined }));
     return this.store.update((rows) => ({ rows: rows.filter((r) => r.id !== id), result: rows.find((r) => r.id === id) ?? null }));
   }
 }

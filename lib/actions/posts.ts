@@ -45,6 +45,21 @@ export async function unpublishPost(id: number): Promise<ActionResult> {
   return { ok: true, message: "Đã gỡ bài về bản nháp." };
 }
 
+export async function pinPost(id: number, featured: boolean): Promise<ActionResult> {
+  const { posts } = await requireAdmin();
+  const r = await posts.setFeatured(id, featured === true);
+  if (!r.ok) return { ok: false, message: r.error };
+  refresh();
+  return { ok: true, message: featured ? "Đã ghim bài." : "Đã bỏ ghim." };
+}
+
+export async function duplicatePost(id: number): Promise<ActionResult> {
+  const { posts } = await requireAdmin();
+  const r = await posts.duplicate(id);
+  if (!r.ok) return { ok: false, message: r.error };
+  return { ok: true, message: "Đã tạo bản nháp mới.", data: pick(r.value) };
+}
+
 export async function deletePost(id: number): Promise<ActionResult> {
   const { posts } = await requireAdmin();
   const r = await posts.remove(id);

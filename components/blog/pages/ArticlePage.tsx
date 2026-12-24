@@ -6,6 +6,7 @@ import { BlogFooter, BlogShell, zaloLink } from "../BlogFrame";
 import PostBody from "../PostBody";
 import Icon from "../Icon";
 import { AVATAR } from "../PostCard";
+import { AUTHOR_HREF } from "../avatar";
 import { EditLink, ShareBar, Toc, ViewBeacon } from "../ArticleClient";
 import { compact, postDate } from "../format";
 import { getPublicPostService } from "@/lib/container";
@@ -34,7 +35,7 @@ export default async function ArticlePage({ locale, post }: { locale: Locale; po
     datePublished: post.published_at,
     dateModified: post.updated_at,
     image: post.cover_url ?? undefined,
-    author: { "@type": "Person", name: t.author.name, url: absoluteUrl("/tuyen") },
+    author: { "@type": "Person", name: t.author.name, url: absoluteUrl(AUTHOR_HREF) },
     mainEntityOfPage: url,
     inLanguage: "vi",
   };
@@ -63,11 +64,11 @@ export default async function ArticlePage({ locale, post }: { locale: Locale; po
           </p>
         )}
         <div className="b-au" style={{ marginTop: post.subtitle ? 0 : 24 }}>
-          <Link href={href("/tuyen")} aria-label={t.author.name}>
+          <Link href={href(AUTHOR_HREF)} aria-label={t.author.name}>
             <Image src={AVATAR} alt="" width={44} height={44} className="b-avatar" />
           </Link>
           <div>
-            <Link href={href("/tuyen")}>
+            <Link href={href(AUTHOR_HREF)}>
               <b>{t.author.name}</b>
             </Link>
             <div className="r">
@@ -142,11 +143,11 @@ export default async function ArticlePage({ locale, post }: { locale: Locale; po
           </div>
         )}
         <div className="b-box">
-          <Link href={href("/tuyen")} aria-label={t.author.name}>
+          <Link href={href(AUTHOR_HREF)} aria-label={t.author.name}>
             <Image src={AVATAR} alt="" width={64} height={64} className="b-avatar" />
           </Link>
           <div>
-            <Link href={href("/tuyen")}>
+            <Link href={href(AUTHOR_HREF)}>
               <h5>{t.author.name}</h5>
             </Link>
             <p>{t.author.role}</p>

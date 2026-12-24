@@ -39,6 +39,22 @@ export const portfolioSocials: typeof socials = {
   github: "https://github.com/TuyenVann",
 };
 
+// Trang tác giả của blog (/tac-gia/tuyen). Sửa ở Quản lý blog → Hồ sơ.
+export const author = {
+  /** Đường dẫn ảnh bìa trong kho "posts"; trống thì dùng nền mặc định. */
+  cover: "",
+  intro: "Mình viết về phân tích cổ phiếu, nhận định thị trường và kiến thức đầu tư cho người mới.",
+  about: [
+    "Mình là Bùi Văn Tuyển, tư vấn chứng khoán tại SSI. Ở đây mình viết về phân tích cổ phiếu, nhận định thị trường và kiến thức đầu tư cho người mới.",
+    "Nếu có câu hỏi về bài viết hoặc danh mục của bạn, cứ nhắn cho mình.",
+  ],
+  links: [
+    { label: "Facebook", url: portfolioSocials.facebook },
+    { label: "TikTok", url: portfolioSocials.tiktok },
+    { label: "GitHub", url: portfolioSocials.github },
+  ],
+};
+
 // Menu ☰ của các trang phụ. Trang tư vấn (/tu-van) không có menu.
 export const menu = [
   { href: "/", label: "Blog" },

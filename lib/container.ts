@@ -28,6 +28,8 @@ import { SupabasePostRepository } from "@/modules/posts/supabase-post.repository
 import { LocalPostRepository } from "@/modules/posts/local-post.repository";
 import { NullPostRepository } from "@/modules/posts/null-post.repository";
 import { PostAdminService, PostService } from "@/modules/posts/post.service";
+import { PostStatsService } from "@/modules/posts/post-stats.service";
+import { AuthorAdminService, AuthorService } from "@/modules/authors/author.service";
 import type { MediaStorage } from "@/modules/media/media.storage";
 import { SupabaseMediaStorage } from "@/modules/media/supabase-media.storage";
 import { LocalMediaStorage } from "@/modules/media/local-media.storage";
@@ -107,18 +109,24 @@ let publicPosts: PostService | undefined;
 /** Blog phía khách: client không cookie, RLS chỉ cho thấy bài đã đăng. */
 export const getPublicPostService = () => (publicPosts ??= new PostService(postRepo(getPublicClient), postMedia(getPublicClient)));
 
+let publicAuthors: AuthorService | undefined;
+export const getPublicAuthorService = () => (publicAuthors ??= new AuthorService(getPublicContentService(), postMedia(getPublicClient)));
+
 // ---- Phía admin: theo từng request (cookie đăng nhập) ----
 /** React cache: trong một request, layout và page dùng chung một client và một lần kiểm tra quyền. */
 export const getAdminContext = cache(async () => {
   const db = mode === "supabase" ? await createAuthClient() : null;
   const auth: AuthGateway = db ? new SupabaseAuthGateway(db) : mode === "demo" ? new DemoAuthGateway() : new DisabledAuthGateway();
-  const content = contentRepo(() => db!);
+  const contentRows = contentRepo(() => db!);
+  const content = new ContentService(contentRows, contentRows);
   return {
     auth,
-    content: new ContentService(content, content),
+    content,
+    authors: new AuthorAdminService(content, postMedia(() => db!)),
     signups: new SignupAdminService(signupRepo(() => db!)),
     moments: new MomentAdminService(momentRepo(() => db!), momentMedia(() => db!)),
     posts: new PostAdminService(postRepo(() => db!), postMedia(() => db!)),
+    postStats: new PostStatsService(postRepo(() => db!)),
   };
 });
 
