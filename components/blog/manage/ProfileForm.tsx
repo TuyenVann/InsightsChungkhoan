@@ -6,14 +6,14 @@ import { AUTHOR_HREF } from "../avatar";
 import { uploadImage } from "../editor/editor-shared";
 import { saveAuthor } from "@/lib/actions/authors";
 import type { ActionResult } from "@/lib/actions/admin";
-import type { Author } from "@/modules/authors/author.types";
+import { AUTHOR_NAME_MAX, type Author } from "@/modules/authors/author.types";
 
 /** Đoạn văn cách nhau một dòng trống. */
 const toText = (about: string[]) => about.join("\n\n");
 const toParagraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-const fieldsOf = (a: Author) => ({ cover: a.cover, cover_url: a.cover_url, intro: a.intro, about: toText(a.about), links: a.links });
+const fieldsOf = (a: Author) => ({ name: a.name, cover: a.cover, cover_url: a.cover_url, intro: a.intro, about: toText(a.about), links: a.links });
 
-/** Trang Sửa hồ sơ: ảnh bìa, giới thiệu, liên kết của trang tác giả. */
+/** Trang Sửa hồ sơ: tên hiển thị, ảnh bìa, giới thiệu, liên kết của trang tác giả. */
 export default function ProfileForm({ initial }: { initial: Author }) {
   const [form, setForm] = useState(() => fieldsOf(initial));
   const [saved, setSaved] = useState(() => JSON.stringify(fieldsOf(initial)));
@@ -43,7 +43,7 @@ export default function ProfileForm({ initial }: { initial: Author }) {
   const save = () =>
     start(async () => {
       try {
-        const r = await saveAuthor({ cover: form.cover, intro: form.intro, about: toParagraphs(form.about), links: form.links });
+        const r = await saveAuthor({ name: form.name, cover: form.cover, intro: form.intro, about: toParagraphs(form.about), links: form.links });
         setResult(r);
         if (r.ok) {
           const next = fieldsOf(r.data as Author);
@@ -63,6 +63,11 @@ export default function ProfileForm({ initial }: { initial: Author }) {
         save();
       }}
     >
+      <label>
+        <span className="lb">Tên hiển thị</span>
+        <input required maxLength={AUTHOR_NAME_MAX} autoComplete="name" value={form.name} onChange={(e) => patch({ name: e.target.value })} />
+        <span className="hint">Hiện trên mọi bài viết, trang cá nhân và ảnh chia sẻ.</span>
+      </label>
       <div>
         <span className="lb">Ảnh bìa</span>
         <button type="button" className="cover" onClick={() => file.current?.click()} disabled={uploading} aria-label="Chọn ảnh bìa">

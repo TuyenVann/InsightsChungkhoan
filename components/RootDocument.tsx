@@ -12,7 +12,8 @@ const themeScript = `(function(){try{var d=document.documentElement,t=localStora
 
 export default function RootDocument({ lang, children }: { lang: Locale; children: React.ReactNode }) {
   return (
-    <html lang={lang} suppressHydrationWarning className={`${sans.variable} ${hand.variable}`}>
+    // data-scroll-behavior: đổi trang thì về đầu trang ngay, không chạy hiệu ứng cuộn mượt của globals.css (Next 16).
+    <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning className={`${sans.variable} ${hand.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

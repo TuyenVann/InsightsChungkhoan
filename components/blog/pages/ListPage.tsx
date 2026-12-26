@@ -1,20 +1,24 @@
 import Link from "next/link";
 import BlogFrame from "../BlogFrame";
-import { PostList } from "../PostCard";
+import PostFeed from "../PostFeed";
 import { getPublicPostService } from "@/lib/container";
 import { fill, getBlogDictionary } from "@/lib/i18n/blog-dictionary";
+import { getBlogText } from "@/lib/i18n/blog-text";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import type { PostQuery } from "@/modules/posts/post.types";
+import type { FeedQuery } from "@/modules/posts/post.query";
 
 /** Danh sách bài theo một mã (/ma/HPG) hoặc một chủ đề (/chu-de/thep). */
-export default async function ListPage({ locale, title, query }: { locale: Locale; title: string; query: PostQuery }) {
-  const t = getBlogDictionary(locale);
-  const posts = await getPublicPostService().list({ ...query, limit: 50 });
+export default async function ListPage({ locale, title, query }: { locale: Locale; title: string; query: Pick<FeedQuery, "symbol" | "tag"> }) {
+  const t = await getBlogText(locale);
+  const service = getPublicPostService();
+  const [page, facets] = await Promise.all([service.firstPage(query), service.facets()]);
+  // Tổng số bài lấy từ bảng đếm mã/chủ đề, vì trang đầu chỉ có một phần.
+  const facet = query.symbol ? facets.symbols.find((f) => f.slug === query.symbol) : facets.tags.find((f) => f.slug === query.tag);
   return (
     <BlogFrame locale={locale}>
       <h1 className="b-h1">{title}</h1>
-      <p className="b-mute mt-2 mb-4 text-sm">{fill(t.list.posts, posts.length)}</p>
-      <PostList posts={posts} locale={locale} t={t} />
+      <p className="b-mute mt-2 mb-4 text-sm">{fill(t.list.posts, facet?.count ?? page.posts.length)}</p>
+      <PostFeed page={page} query={query} locale={locale} t={t} />
     </BlogFrame>
   );
 }

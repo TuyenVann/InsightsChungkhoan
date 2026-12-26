@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { LOGO } from "@/components/brand/logo-paths";
 import { getPublicPostService } from "@/lib/container";
+import { getBlogText } from "@/lib/i18n/blog-text";
 import { categoryLabel } from "@/modules/posts/post.types";
 
 // Ảnh chia sẻ (Zalo, Facebook) cho bài không có ảnh bìa: tiêu đề lớn trên nền trắng, logo, tác giả.
@@ -16,7 +17,7 @@ const c = LOGO.candle;
 
 export async function postOgImage(slug: string) {
   const [bold, semi] = await fonts;
-  const post = await getPublicPostService().get(slug);
+  const [post, { author }] = await Promise.all([getPublicPostService().get(slug), getBlogText("vi")]);
   const title = post?.title ?? "Insights Chứng Khoán";
   return new ImageResponse(
     (
@@ -44,7 +45,7 @@ export async function postOgImage(slug: string) {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28, color: "#6b6b6b", fontWeight: 600 }}>
           <div style={{ width: 14, height: 14, borderRadius: 7, background: "#29a587" }} />
-          Bùi Văn Tuyển · Tư vấn chứng khoán tại SSI
+          {`${author.name} · ${author.role}`}
         </div>
       </div>
     ),

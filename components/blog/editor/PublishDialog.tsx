@@ -7,6 +7,7 @@ import { POST_CATEGORIES, normalizeSymbol, type PostCategory } from "@/modules/p
 
 type Props = {
   id: number;
+  author: string;
   meta: EditorMeta;
   saved: SavedPost | null;
   onChange: (patch: Partial<EditorMeta>) => void;
@@ -58,7 +59,7 @@ function ChipInput({ values, onChange, max, placeholder, tick, normalize }: { va
 }
 
 /** Hộp đăng bài (toàn màn hình): ảnh bìa, tiêu đề/mô tả hiển thị, danh mục, mã, tag, tóm tắt nhanh, đăng ngay hoặc hẹn giờ, ghim. */
-export default function PublishDialog({ id, meta, saved, onChange, save, onClose, onPublished }: Props) {
+export default function PublishDialog({ id, author, meta, saved, onChange, save, onClose, onPublished }: Props) {
   const published = saved?.status === "published";
   const scheduledAt = saved?.published_at && Date.parse(saved.published_at) > Date.now() ? new Date(saved.published_at) : null;
   const [when, setWhen] = useState<"now" | "later">(scheduledAt ? "later" : "now");
@@ -155,7 +156,7 @@ export default function PublishDialog({ id, meta, saved, onChange, save, onClose
           </div>
           <div>
             <div style={{ fontSize: 15, marginBottom: 4 }}>
-              Đăng bởi <b>Bùi Văn Tuyển</b>
+              Đăng bởi <b>{author}</b>
             </div>
             <label className="lb" htmlFor="pub-cat">
               Danh mục

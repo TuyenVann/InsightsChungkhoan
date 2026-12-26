@@ -9,7 +9,9 @@ import type { BlogDictionary } from "@/lib/i18n/blog-dictionary";
 import { AUTHOR_HREF, AVATAR_SRC } from "./avatar";
 export const AVATAR = AVATAR_SRC;
 
-type CardProps = { post: PostSummary; locale: Locale; t: BlogDictionary; priority?: boolean };
+/** Phần chữ thẻ bài cần; thẻ tải thêm chạy ở trình duyệt nên không gửi cả từ điển. */
+export type CardText = Pick<BlogDictionary, "author" | "card">;
+type CardProps = { post: PostSummary; locale: Locale; t: CardText; priority?: boolean };
 
 /** Dòng tác giả nhỏ phía trên tiêu đề; bấm tên hoặc ảnh sang trang tác giả. */
 export function AuthorMeta({ post, locale, t }: Omit<CardProps, "priority">) {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ArticlePage from "@/components/blog/pages/ArticlePage";
 import { getPublicPostService } from "@/lib/container";
 import { blogMetadata } from "@/lib/i18n/blog-metadata";
+import { getAuthorName } from "@/lib/i18n/blog-text";
 
 // Bài mới nhất dựng sẵn lúc build, bài khác dựng lần đầu có người mở rồi lưu cache (ISR).
 export const revalidate = 300;
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: post.title,
       description: description ?? undefined,
       publishedTime: post.published_at ?? undefined,
-      authors: ["Bùi Văn Tuyển"],
+      authors: [await getAuthorName()],
       tags: [...post.symbols, ...post.tags],
       ...(post.cover_url ? { images: [{ url: post.cover_url }] } : {}),
     },

@@ -41,6 +41,8 @@ export const portfolioSocials: typeof socials = {
 
 // Trang tác giả của blog (/tac-gia/tuyen). Sửa ở Quản lý blog → Hồ sơ.
 export const author = {
+  /** Tên hiển thị trên blog. */
+  name: "Bùi Văn Tuyển",
   /** Đường dẫn ảnh bìa trong kho "posts"; trống thì dùng nền mặc định. */
   cover: "",
   intro: "Mình viết về phân tích cổ phiếu, nhận định thị trường và kiến thức đầu tư cho người mới.",

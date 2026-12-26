@@ -10,7 +10,8 @@ import { AUTHOR_HREF } from "../avatar";
 import { EditLink, ShareBar, Toc, ViewBeacon } from "../ArticleClient";
 import { compact, postDate } from "../format";
 import { getPublicPostService } from "@/lib/container";
-import { fill, getBlogDictionary } from "@/lib/i18n/blog-dictionary";
+import { fill } from "@/lib/i18n/blog-dictionary";
+import { getBlogText } from "@/lib/i18n/blog-text";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { absoluteUrl } from "@/lib/site-url";
 import { tableOfContents } from "@/modules/posts/post.text";
@@ -18,7 +19,7 @@ import { categoryLabel, summaryRows, type Post } from "@/modules/posts/post.type
 
 /** Trang đọc bài: menu trái như trang chủ, cột bài 680px, mục lục ở cột phải, cuối bài có hộp tác giả và dòng mời vào nhóm Zalo. Không có nút mở tài khoản. */
 export default async function ArticlePage({ locale, post }: { locale: Locale; post: Post }) {
-  const t = getBlogDictionary(locale);
+  const t = await getBlogText(locale);
   const href = (p: string) => localizeHref(p, locale);
   const [zalo, related] = await Promise.all([zaloLink(locale), getPublicPostService().related(post)]);
   const toc = tableOfContents(post.content);

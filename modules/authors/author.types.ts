@@ -7,3 +7,5 @@ export type Author = AuthorProfile & { slug: string; cover_url: string | null };
 
 /** Blog đang có một tác giả. Khi mở cho nhiều người viết thì đọc từ bảng tác giả, phần gọi AuthorService giữ nguyên. */
 export const AUTHOR_SLUGS = ["tuyen"];
+
+export const AUTHOR_NAME_MAX = 60;
