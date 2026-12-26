@@ -3,7 +3,7 @@ import { fail, ok, type Result } from "../shared/result";
 import type { PostReader, PostRepository } from "./post.repository";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, PostDraftSchema, PublishSchema } from "./post.schema";
 import { readingMinutes } from "./post.text";
-import { slugify, type Post, type PostQuery, type PostRecord, type PostSummary, type PostSummaryRecord } from "./post.types";
+import { FEED_PAGE_SIZE, slugify, type Post, type PostPage, type PostQuery, type PostRecord, type PostSummary, type PostSummaryRecord } from "./post.types";
 
 const validId = (id: unknown): id is number => Number.isSafeInteger(id) && (id as number) > 0;
 const firstIssue = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? "Dữ liệu chưa hợp lệ.";
@@ -29,6 +29,22 @@ export class PostService {
     } catch (e) {
       console.error("posts: không đọc được danh sách,", (e as Error).message);
       return [];
+    }
+  }
+
+  /** Một trang danh sách. Lấy dư một bài để biết còn nữa không, khỏi phải đếm. Lỗi đọc thì ném ra cho nơi gọi tự xử lý. */
+  async page(query: PostQuery = {}, offset = 0): Promise<PostPage> {
+    const rows = await this.reader.listPublished({ ...query, offset, limit: FEED_PAGE_SIZE + 1 });
+    return { posts: rows.slice(0, FEED_PAGE_SIZE).map(this.withCover), more: rows.length > FEED_PAGE_SIZE };
+  }
+
+  /** Trang đầu, dựng ở server: lỗi đọc thì trả rỗng để trang vẫn hiện. */
+  async firstPage(query: PostQuery = {}): Promise<PostPage> {
+    try {
+      return await this.page(query);
+    } catch (e) {
+      console.error("posts: không đọc được danh sách,", (e as Error).message);
+      return { posts: [], more: false };
     }
   }
 

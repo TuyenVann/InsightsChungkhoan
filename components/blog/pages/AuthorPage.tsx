@@ -5,8 +5,10 @@ import Icon from "../Icon";
 import { AuthorMenu, GuestOnly } from "../AuthorClient";
 import { AUTHOR_HREF, AVATAR_SRC } from "../avatar";
 import { PostList } from "../PostCard";
+import PostFeed from "../PostFeed";
 import { getPublicPostService } from "@/lib/container";
 import { getBlogDictionary } from "@/lib/i18n/blog-dictionary";
+import { getBlogText } from "@/lib/i18n/blog-text";
 import { absoluteUrl } from "@/lib/site-url";
 import type { Author } from "@/modules/authors/author.types";
 import "./author.css";
@@ -23,7 +25,7 @@ function Cover({ url }: { url: string }) {
 
 /** Trang tác giả công khai: ảnh bìa (nếu có), tên, tab Trang chủ (bài ghim trước) và Giới thiệu. */
 export default async function AuthorPage({ author, tab }: { author: Author; tab: AuthorTab }) {
-  const t = getBlogDictionary("vi");
+  const t = await getBlogText("vi");
   const a = t.authorPage;
   const zalo = await zaloLink("vi");
   const tabs = [
@@ -63,12 +65,11 @@ export default async function AuthorPage({ author, tab }: { author: Author; tab:
 }
 
 async function Posts() {
-  const t = getBlogDictionary("vi");
+  const t = await getBlogText("vi");
   const service = getPublicPostService();
-  const [pinned, latest] = await Promise.all([service.list({ featured: true, limit: 3 }), service.list({ limit: 30 })]);
-  const top = new Set(pinned.map((p) => p.id));
-  const rest = latest.filter((p) => !top.has(p.id));
-  if (pinned.length === 0) return <PostList posts={latest} locale="vi" t={t} />;
+  const [pinned, latest] = await Promise.all([service.list({ featured: true, limit: 3 }), service.firstPage()]);
+  const top = pinned.map((p) => p.id);
+  if (top.length === 0) return <PostFeed page={latest} query={{}} locale="vi" t={t} />;
   return (
     <>
       <h2 className="au-group">
@@ -76,10 +77,10 @@ async function Posts() {
         {t.authorPage.pinned}
       </h2>
       <PostList posts={pinned.map((p) => ({ ...p, featured: false }))} locale="vi" t={t} />
-      {rest.length > 0 && (
+      {(latest.more || latest.posts.some((p) => !top.includes(p.id))) && (
         <>
           <h2 className="au-group">{t.authorPage.latest}</h2>
-          <PostList posts={rest} locale="vi" t={t} />
+          <PostFeed page={latest} query={{}} exclude={top} locale="vi" t={t} />
         </>
       )}
     </>

@@ -75,6 +75,7 @@ app/             sitemap.ts · robots.ts · rss.xml · icon.svg · global-not-fo
 - Menu trái của chủ blog có ba mục riêng: Trang cá nhân (`/tac-gia/tuyen`), Bài viết (`/quan-ly-blog`), Thống kê; Sửa hồ sơ nằm trong nút ⋯ ở trang cá nhân (Tuyển chọn 2026-12-24).
 - Quản lý blog tách khỏi trang admin: giao diện blog không có link tới `/admin` (Tuyển chọn 2026-12-24). `/admin` chỉ còn nội dung trang, khoảnh khắc, khách đăng ký, vào bằng đường dẫn.
 - Bài viết: nội dung là JSON Tiptap, dựng ở server bằng `@tiptap/static-renderer` (không lưu/chèn HTML thô). Thêm khối mới thì thêm vào `post.extensions.ts` để trình soạn và trang đọc cùng schema. Gắn mã = link `/ma/<MÃ>` (CSS biến thành chip).
+- Danh sách bài cuộn tới đâu tải tới đó: `PostFeed` (server, 10 bài đầu, trang vẫn tĩnh) + `MorePosts` (client) gọi `/api/posts?...&offset=`; điều kiện lọc ở `modules/posts/post.query.ts`. Danh sách mới thì dùng lại `PostFeed`.
 - Nút chỉ admin thấy trên trang tĩnh (Viết bài, Sửa bài) hỏi `/api/me` từ trình duyệt (`useIsAdmin`), không đọc cookie khi dựng trang.
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
 - Đăng nhập ở `/dang-nhap` (giao diện blog; `/admin/dang-nhap` chuyển về đây). Không phải admin thì `/admin/*` chuyển về trang chủ. Mỗi trang/route admin tự gọi `requireAdmin()` (layout và page chạy song song).

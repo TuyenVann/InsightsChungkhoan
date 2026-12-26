@@ -1,20 +1,20 @@
 import Link from "next/link";
 import BlogFrame from "../BlogFrame";
 import LinkPending from "../LinkPending";
-import { PostList } from "../PostCard";
+import PostFeed from "../PostFeed";
 import { getPublicPostService } from "@/lib/container";
-import { getBlogDictionary } from "@/lib/i18n/blog-dictionary";
+import { getBlogText } from "@/lib/i18n/blog-text";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
+import type { FeedQuery } from "@/modules/posts/post.query";
 import { POST_CATEGORIES, type PostCategory } from "@/modules/posts/post.types";
 
 export type FeedTab = "latest" | "featured" | PostCategory;
 
 /** Trang chủ blog và các tab: Mới nhất (/), Nổi bật (/noi-bat), từng danh mục (/chuyen-muc/...). */
 export default async function FeedPage({ locale, tab }: { locale: Locale; tab: FeedTab }) {
-  const t = getBlogDictionary(locale);
-  const posts = await getPublicPostService().list(
-    tab === "latest" ? { limit: 30 } : tab === "featured" ? { orderBy: "views", limit: 30 } : { category: tab, limit: 30 },
-  );
+  const t = await getBlogText(locale);
+  const query: FeedQuery = tab === "latest" ? {} : tab === "featured" ? { orderBy: "views" } : { category: tab };
+  const page = await getPublicPostService().firstPage(query);
   const tabs: { key: FeedTab; href: string; label: string }[] = [
     { key: "latest", href: "/", label: t.tabs.latest },
     { key: "featured", href: "/noi-bat", label: t.tabs.featured },
@@ -31,7 +31,7 @@ export default async function FeedPage({ locale, tab }: { locale: Locale; tab: F
           </Link>
         ))}
       </nav>
-      <PostList posts={posts} locale={locale} t={t} />
+      <PostFeed page={page} query={query} locale={locale} t={t} />
     </BlogFrame>
   );
 }

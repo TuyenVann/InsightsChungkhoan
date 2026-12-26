@@ -6,7 +6,8 @@ import type { PostDoc } from "@/modules/posts/post.types";
 
 /**
  * Dựng nội dung bài (JSON Tiptap) thành React ở server: không chèn HTML thô, không gửi Tiptap xuống trình duyệt.
- * Tiêu đề có id để mục lục nhảy tới; ảnh có chú thích (title) thì bọc trong <figure>.
+ * Tiêu đề có id để mục lục nhảy tới; ảnh có chú thích (title) thì bọc trong <figure>;
+ * bảng bọc trong khung cuộn ngang để bảng nhiều cột không làm tràn trang trên điện thoại.
  */
 export default function PostBody({ doc }: { doc: PostDoc }) {
   const idFor = headingIdFactory();
@@ -19,6 +20,13 @@ export default function PostBody({ doc }: { doc: PostDoc }) {
           nodeMapping: {
             heading: ({ node, children }) =>
               createElement(node.attrs.level === 3 ? "h3" : "h2", { id: idFor(node.textContent.trim()) }, children as ReactNode),
+            table: ({ children }) => (
+              <div className="b-table">
+                <table>
+                  <tbody>{children as ReactNode}</tbody>
+                </table>
+              </div>
+            ),
             image: ({ node }) => {
               const { src, alt, title } = node.attrs as { src?: string; alt?: string; title?: string };
               if (!src || !/^(https?:\/\/|\/)/.test(src)) return null;

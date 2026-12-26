@@ -39,7 +39,7 @@ function autoGrow(el: HTMLTextAreaElement | null) {
   el.style.height = `${el.scrollHeight}px`;
 }
 
-export default function PostEditor({ post }: { post: Post | null }) {
+export default function PostEditor({ post, author }: { post: Post | null; author: string }) {
   const [meta, setMeta] = useState<EditorMeta>(() => metaOf(post));
   const [saved, setSaved] = useState<SavedPost | null>(post);
   const [status, setStatus] = useState<Status>({ kind: post ? "saved" : "idle" });
@@ -384,6 +384,7 @@ export default function PostEditor({ post }: { post: Post | null }) {
       {publishing && latest.current.id && (
         <PublishDialog
           id={latest.current.id}
+          author={author}
           meta={meta}
           saved={saved}
           onChange={update}

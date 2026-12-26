@@ -57,6 +57,9 @@ html[data-nav="closed"] .b-left { display: none; }
 
 /* Thẻ bài */
 .b-card { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 40px; padding: 28px 0; border-bottom: 1px solid var(--b-line); }
+/* Trang danh sách: tắt cuộn mượt (globals.css), nếu không khi bấm Quay lại trình duyệt cuộn từ đầu trang xuống và bị ngắt giữa chừng, mất chỗ đang đọc. */
+html:has(.blog):not(:has(.b-article)) { scroll-behavior: auto; }
+.b-loadmore { display: grid; justify-items: center; gap: 12px; padding: 28px 0; font-size: 14px; color: var(--b-mute); }
 .b-card.nocover { grid-template-columns: minmax(0, 1fr); }
 .b-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--b-mute); margin-bottom: 10px; white-space: nowrap; min-width: 0; }
 .b-meta .b-avatar { width: 20px; height: 20px; }
@@ -157,6 +160,8 @@ html[data-nav="closed"] .b-shell.art { grid-template-columns: minmax(0, 1fr) 260
 .b-prose pre code { background: none; padding: 0; font-size: inherit; }
 .b-prose .tableWrapper, .b-prose .b-table { overflow-x: auto; }
 .b-prose table { border-collapse: collapse; width: 100%; font-family: var(--b-sans); font-size: 15px; line-height: 1.45; }
+/* "anywhere" của .b-prose cho phép cột co nhỏ hơn một từ nên "Q1/25" bị ngắt đôi; "break-word" giữ cột rộng tối thiểu bằng từ dài nhất, bảng quá rộng thì cuộn ngang. */
+.b-prose :is(th, td) { overflow-wrap: break-word; }
 .b-prose th, .b-prose td { border: 1px solid var(--b-line); padding: 8px 12px; text-align: left; vertical-align: top; }
 .b-prose th { background: var(--b-soft); font-weight: 600; }
 .b-prose td p, .b-prose th p { margin: 0; }

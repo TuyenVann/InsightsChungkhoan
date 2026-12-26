@@ -54,6 +54,11 @@ export type PostSummaryRecord = Omit<PostRecord, "content" | "summary">;
 export type PostSummary = PostSummaryRecord & { cover_url: string | null };
 export type Post = PostRecord & { cover_url: string | null };
 
+/** Số bài mỗi lần tải ở các danh sách. */
+export const FEED_PAGE_SIZE = 10;
+/** Một trang danh sách; `more`: còn bài phía sau. */
+export type PostPage = { posts: PostSummary[]; more: boolean };
+
 /** Phần trình soạn gửi lên khi lưu nháp hoặc đăng. */
 export type PostDraft = Pick<PostRecord, "title" | "subtitle" | "summary" | "content" | "cover_path" | "category" | "symbols" | "tags" | "featured"> & {
   slug?: string;

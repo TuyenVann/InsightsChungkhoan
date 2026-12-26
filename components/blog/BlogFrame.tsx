@@ -3,7 +3,8 @@ import BlogHeader from "./BlogHeader";
 import LeftNav from "./LeftNav";
 import Sidebar from "./Sidebar";
 import { getPublicContentService } from "@/lib/container";
-import { getBlogDictionary, type BlogDictionary } from "@/lib/i18n/blog-dictionary";
+import type { BlogDictionary } from "@/lib/i18n/blog-dictionary";
+import { getBlogText } from "@/lib/i18n/blog-text";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { sans, serif4 } from "./fonts";
 import "./blog.css";
@@ -35,7 +36,7 @@ type FrameProps = { locale: Locale; children: React.ReactNode; search?: string; 
 
 /** Trang danh sách kiểu ba cột: menu trái · nội dung · cột phải. `aside` thay cột phải mặc định, `banner` nằm trên cùng phần nội dung. */
 export default async function BlogFrame({ locale, children, search, sidebar = true, banner, aside }: FrameProps) {
-  const t = getBlogDictionary(locale);
+  const t = await getBlogText(locale);
   const zalo = await zaloLink(locale);
   const nav = <LeftNav locale={locale} t={t.nav} />;
   return (

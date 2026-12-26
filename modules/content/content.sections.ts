@@ -307,6 +307,7 @@ export const sections: Section[] = [
       key: "author",
       label: "Hồ sơ",
       fields: [
+        sh("name", "Tên hiển thị"),
         sh("cover", "Ảnh bìa"),
         sh("intro", "Giới thiệu ngắn"),
         { type: "strings", key: "about", label: "Giới thiệu", multiline: true, shared: true },
