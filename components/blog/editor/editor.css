@@ -1,0 +1,58 @@
+/* Trình soạn bài: chữ giống trang đọc (dùng chung .b-prose), thêm thanh nổi và menu chèn. */
+.ed-bar { height: 64px; display: flex; align-items: center; gap: 14px; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.ed-bar .st { font-size: 14px; color: var(--b-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-bar .st.err { color: #d64545; }
+.ed-doc { max-width: 700px; margin: 40px auto 120px; padding: 0 24px; position: relative; }
+.ed-title, .ed-sub { display: block; width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--b-ink); overflow: hidden; }
+.ed-title { font-family: var(--b-sans); font-size: 42px; font-weight: 700; line-height: 1.22; letter-spacing: -.016em; }
+.ed-sub { font-family: var(--b-sans); font-size: 21px; color: var(--b-mute); line-height: 1.4; margin: 8px 0 28px; }
+.ed-title::placeholder, .ed-sub::placeholder { color: #b3b3b3; }
+.ed-doc .ProseMirror { outline: 0; min-height: 40vh; }
+.ed-doc .ProseMirror > p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #b3b3b3; float: left; height: 0; pointer-events: none; }
+.ed-doc .ProseMirror img.ProseMirror-selectednode { outline: 3px solid var(--b-g); }
+.ed-doc .ProseMirror .selectedCell { background: color-mix(in srgb, var(--b-g) 15%, transparent); }
+.ed-bubble { display: flex; align-items: center; gap: 2px; background: #1d222a; color: #fff; border-radius: 8px; padding: 4px 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); font-family: var(--b-sans); }
+.ed-bubble button { padding: 4px 9px; font-weight: 600; font-size: 15px; border-radius: 4px; color: #fff; min-width: 30px; }
+.ed-bubble button:hover { background: #2f3540; }
+.ed-bubble button.on { color: #7fe0c4; }
+.ed-bubble i { width: 1px; height: 18px; background: #4a515c; margin: 0 4px; }
+.ed-ins { display: flex; align-items: center; gap: 16px; margin-left: -64px; color: var(--b-mute); position: relative; z-index: 5; }
+.ed-ins .tg { width: 40px; height: 40px; border: 1px solid var(--b-mute); border-radius: 50%; display: grid; place-items: center; transition: transform .15s, color .15s; background: var(--b-bg); flex: none; }
+.ed-ins .tg:hover { color: var(--b-ink); border-color: var(--b-ink); }
+.ed-ins .tg.open { transform: rotate(45deg); color: var(--b-ink); border-color: var(--b-ink); }
+.ed-ins .ops { display: flex; gap: 12px; background: var(--b-bg); padding-right: 8px; animation: ed-in .15s ease-out; }
+.ed-ins .ops button { width: 36px; height: 36px; border: 1px solid var(--b-g); color: var(--b-g); border-radius: 50%; display: grid; place-items: center; background: var(--b-bg); flex: none; }
+.ed-ins .embed { width: 460px; max-width: 70vw; border: 0; border-bottom: 1px solid var(--b-line); background: var(--b-bg); padding: 8px 2px; font-family: var(--b-sans); font-size: 17px; color: var(--b-ink); outline: 0; }
+@keyframes ed-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.ed-ins .ops button:hover { background: color-mix(in srgb, var(--b-g) 10%, var(--b-bg)); }
+/* Ô gõ chữ (tiêu đề, mô tả, link YouTube) không viền xanh khi focus. */
+.blog .ed-title:focus-visible, .blog .ed-sub:focus-visible, .blog .ed-ins .embed:focus-visible { outline: 0; }
+.ed-busy { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d222a; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 14px; z-index: 60; }
+
+/* Hộp đăng bài */
+.pub { position: fixed; inset: 0; z-index: 50; background: var(--b-bg); overflow: auto; }
+.pub .in { max-width: 1040px; margin: 0 auto; padding: 30px 24px 60px; }
+.pub .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 24px; }
+.pub h5 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+.pub .cover { position: relative; aspect-ratio: 16/9; border-radius: 6px; background: var(--b-soft); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: var(--b-mute); font-size: 13px; text-align: center; padding: 20px; cursor: pointer; overflow: hidden; width: 100%; }
+.pub .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pub .f { border: 0; border-bottom: 1px solid var(--b-line); padding: 10px 0; margin-top: 14px; width: 100%; background: transparent; color: var(--b-ink); outline: 0; resize: none; font-family: var(--b-sans); }
+.pub .f:focus { border-color: var(--b-ink); }
+.pub .f.t { font-weight: 700; font-size: 18px; }
+.pub .f.d { font-size: 15px; color: var(--b-mute); }
+.pub .hint { font-size: 12px; color: var(--b-mute); margin-top: 10px; line-height: 1.5; }
+.pub .lb { font-size: 14px; color: var(--b-mute); margin: 20px 0 8px; display: block; }
+.pub .box { border: 1px solid var(--b-line); border-radius: 6px; padding: 6px 8px; display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; font-size: 14px; }
+.pub .box:focus-within { border-color: var(--b-ink); }
+.pub .box input, .pub select, .pub .box textarea { border: 0; outline: 0; background: transparent; color: var(--b-ink); flex: 1; min-width: 100px; font: inherit; }
+.pub select { width: 100%; padding: 4px 0; }
+.pub .x { background: var(--b-chip); border-radius: 4px; padding: 3px 8px; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.pub .x button { color: var(--b-mute); }
+.pub .radio { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; align-items: center; }
+.pub .radio label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.pub input[type="radio"], .pub input[type="checkbox"] { accent-color: var(--b-g); width: 16px; height: 16px; }
+.pub .dt { border: 1px solid var(--b-line); border-radius: 6px; padding: 4px 8px; background: transparent; color: var(--b-ink); }
+.pub .err { color: #d64545; font-size: 14px; margin-top: 14px; }
+@media (max-width: 800px) { .pub .grid2 { grid-template-columns: 1fr; gap: 32px; } .ed-title { font-size: 32px; } .ed-ins { margin-left: 0; } .ed-bar { padding: 0 16px; } }
+.ed-doc[data-ins="open"] .ProseMirror > p.is-editor-empty:first-child::before { content: none; }
+@media (max-width: 800px) { .ed-ins .ops { overflow-x: auto; max-width: calc(100vw - 100px); scrollbar-width: none; } }
