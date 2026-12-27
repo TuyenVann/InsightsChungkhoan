@@ -14,7 +14,7 @@ type Props = { posts: PostSummary[]; t: Dictionary; locale: Locale };
 export default function RecommendedPosts({ posts, t, locale }: Props) {
   if (posts.length === 0) return null;
   return (
-    <section id="bai-viet" className="sec bg-bg">
+    <section id="bai-viet" className="sec bg-bg2">
       <Ghost text={t.sections.posts.ghost} />
       <div className="wrap">
         <Title {...t.sections.posts} />
