@@ -30,13 +30,14 @@ modules/
               content.service.ts (gộp bản lưu + mặc định, save, reset)
   signups/    signup.types/schema/format/csv.ts · signup.repository.ts (SignupWriter/SignupAdminRepository)
               supabase-/local-/null-signup.repository.ts · signup.notifier.ts (Resend/Noop) · signup.service.ts
-  auth/       auth.gateway.ts · supabase-auth.gateway.ts · static-auth.gateway.ts (Demo/Disabled)
+  auth/       auth.gateway.ts · supabase-auth.gateway.ts · static-auth.gateway.ts (Demo/Disabled) · key-gate.ts (cửa vào bằng khoá cho công cụ tự động)
   moments/    moment.types/schema.ts · moment.repository.ts · supabase-/local-/null-moment.repository.ts
               moment.service.ts (MomentService đọc cho khách, MomentAdminService thêm/sửa/xoá + upload)
   media/      media.storage.ts (MediaStorage) · supabase-/local-/null-media.storage.ts
   posts/      post.types.ts (client dùng được) · post.schema.ts (zod) · post.extensions.ts (bộ Tiptap DUY NHẤT cho trình soạn + trang đọc)
               post.text.ts (chữ thuần, phút đọc, mục lục) · post.repository.ts · supabase-/local-/null-post.repository.ts
               post.service.ts (PostService cho khách, PostAdminService lưu nháp/đăng/hẹn giờ/gỡ/xoá/tải ảnh)
+              post-intake.service.ts (PostIntakeService: nhận bài tự động qua API, luôn lưu nháp)
               post.stats.ts (phép tính thống kê, thuần) · post-stats.service.ts (PostStatsService, đọc post_views_daily)
   authors/    author.types.ts · author.service.ts (hồ sơ tác giả, lưu ở phần `author` của site_content; ảnh bìa ở kho "posts")
 lib/
@@ -54,7 +55,7 @@ lib/i18n/        locale.ts (localizeHref, switchLocalePath) · dictionary.ts (ch
 app/(vi)/        root layout lang="vi": / (blog) · /noi-bat · /chuyen-muc/[cat] · /bai-viet/[slug] · /ma, /ma/[MÃ] · /chu-de, /chu-de/[tag]
                  · /tim · /tu-van (tư vấn, KHÔNG menu) · /tuyen (portfolio) · /tuyen/khoanh-khac · /tac-gia/[slug] và /gioi-thieu (trang tác giả) · /viet-bai[/id] (trình soạn) · /quan-ly-blog (trang Bài viết; /thong-ke; /ho-so sửa trang tác giả; /bai-cua-toi chuyển hướng về đây) · /dang-nhap (một cửa đăng nhập, ?next= quay lại trang cũ) · admin/*
 app/(en)/en/     root layout lang="en": /en/tu-van · /en/tuyen · /en/tuyen/khoanh-khac (/en chuyển về /en/tu-van). Blog CHỈ tiếng Việt
-app/api/         signup · keepalive (Vercel Cron) · me (nút admin trên trang tĩnh) · views (đếm lượt xem)
+app/api/         signup · keepalive (Vercel Cron) · me (nút admin trên trang tĩnh) · views (đếm lượt xem) · nhan-bai (nhận bài tự động)
 app/             sitemap.ts · robots.ts · rss.xml · icon.svg · global-not-found.tsx (404 chung cho hai root layout)
 ```
 
@@ -78,6 +79,7 @@ app/             sitemap.ts · robots.ts · rss.xml · icon.svg · global-not-fo
 - Danh sách bài cuộn tới đâu tải tới đó: `PostFeed` (server, 10 bài đầu, trang vẫn tĩnh) + `MorePosts` (client) gọi `/api/posts?...&offset=`; điều kiện lọc ở `modules/posts/post.query.ts`. Danh sách mới thì dùng lại `PostFeed`.
 - Nút chỉ admin thấy trên trang tĩnh (Viết bài, Sửa bài) hỏi `/api/me` từ trình duyệt (`useIsAdmin`), không đọc cookie khi dựng trang.
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
+- Bài tự động gửi qua `POST /api/nhan-bai` (multipart: `post` là JSON, ảnh gửi kèm và trong bài ghi `anh:<tên>`; `Authorization: Bearer <khoá>`). Khoá là mật khẩu của tài khoản bot trong Supabase Auth; RLS chỉ cho bot thêm bản nháp và ảnh. Bot không đăng bài, Tuyển duyệt rồi bấm Đăng. Đổi email bot thì sửa cả `key-gate.ts` lẫn hàm `is_post_bot()`.
 - Đăng nhập ở `/dang-nhap` (giao diện blog; `/admin/dang-nhap` chuyển về đây). Không phải admin thì `/admin/*` chuyển về trang chủ. Mỗi trang/route admin tự gọi `requireAdmin()` (layout và page chạy song song).
 - Hiệu năng: mọi trang công khai dựng tĩnh, lưu trong Admin thì `revalidatePath("/", "layout")`; đếm/lọc/tìm đăng ký chạy trong DB; font qua `next/font`; ảnh qua `next/image`; client component không import zod hay dữ liệu mặc định.
 

@@ -225,6 +225,26 @@ drop policy if exists "posts files: admin xoá" on storage.objects;
 create policy "posts files: admin xoá" on storage.objects
   for delete to authenticated using (bucket_id = 'posts' and public.is_admin());
 
+-- ---------- Bot gửi bài tự động (POST /api/nhan-bai) ----------
+-- Tạo tài khoản: Authentication > Users > Add user, email đúng như dưới đây, mật khẩu chính là khoá API (từ 32 ký tự), bật Auto Confirm.
+-- Bot chỉ thêm được BẢN NHÁP và ảnh: không đăng, sửa, xoá bài, không đọc khách đăng ký. Lộ khoá thì đổi mật khẩu của bot.
+create or replace function public.is_post_bot()
+returns boolean language sql stable set search_path = '' as $$
+  select coalesce(auth.jwt() ->> 'email', '') = 'bot-dang-bai@insights.invalid';
+$$;
+revoke all on function public.is_post_bot() from public, anon;
+grant execute on function public.is_post_bot() to authenticated;
+
+drop policy if exists "posts: bot xem bài của mình" on public.posts;
+create policy "posts: bot xem bài của mình" on public.posts
+  for select to authenticated using (public.is_post_bot() and author_id = auth.uid());
+drop policy if exists "posts: bot thêm bản nháp" on public.posts;
+create policy "posts: bot thêm bản nháp" on public.posts
+  for insert to authenticated with check (public.is_post_bot() and author_id = auth.uid() and status = 'draft' and not featured and views = 0);
+drop policy if exists "posts files: bot tải lên" on storage.objects;
+create policy "posts files: bot tải lên" on storage.objects
+  for insert to authenticated with check (bucket_id = 'posts' and public.is_post_bot());
+
 -- Quyền ở mức bảng (RLS lọc tiếp từng dòng). Supabase mặc định cấp hết quyền nên thu lại trước.
 revoke all on public.admins, public.signups, public.site_content, public.moments, public.posts, public.post_views_daily from anon, authenticated;
 grant insert on public.signups to anon;
