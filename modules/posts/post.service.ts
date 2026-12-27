@@ -70,6 +70,13 @@ export class PostService {
     return out;
   }
 
+  /** Bài đề xuất ở trang tư vấn: bài ghim trước, thiếu thì bù bằng bài mới nhất. */
+  async recommended(limit = 3): Promise<PostSummary[]> {
+    const [pinned, latest] = await Promise.all([this.list({ featured: true, limit }), this.list({ limit })]);
+    const pinnedIds = new Set(pinned.map((p) => p.id));
+    return [...pinned, ...latest.filter((p) => !pinnedIds.has(p.id))].slice(0, limit);
+  }
+
   /** Mã cổ phiếu và tag kèm số bài, nhiều bài trước. */
   async facets(): Promise<{ symbols: Facet[]; tags: Facet[] }> {
     let rows: Awaited<ReturnType<PostReader["facets"]>> = [];
