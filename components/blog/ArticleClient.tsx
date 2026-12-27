@@ -47,6 +47,15 @@ export function ShareBar({ url, title, t }: { url: string; title: string; t: Sha
       setTimeout(() => setCopied(false), 2000);
     } catch {}
   };
+  const facebook = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+  // Trên điện thoại, link sharer bị app Facebook bắt mà hay mất bài đang chia sẻ, nên mở bảng chia sẻ của máy để chọn Facebook.
+  const shareFacebook = (e: React.MouseEvent) => {
+    if (!native || !matchMedia("(pointer: coarse)").matches) return;
+    e.preventDefault();
+    navigator.share({ url }).catch((err: Error) => {
+      if (err.name !== "AbortError") location.href = facebook;
+    });
+  };
   return (
     <>
       <span className="hm">{t.share}</span>
@@ -56,12 +65,12 @@ export function ShareBar({ url, title, t }: { url: string; title: string; t: Sha
           {t.shareNative}
         </button>
       )}
-      <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer" style={{ fontWeight: 600, color: "#1877f2" }}>
+      <a href={facebook} onClick={shareFacebook} target="_blank" rel="noreferrer" style={{ fontWeight: 600, color: "#1877f2" }}>
         Facebook
       </a>
       <button type="button" onClick={copy} aria-live="polite">
         <Icon name="link" size={18} />
-        <span className="hm">{copied ? t.copied : t.copy}</span>
+        <span className={copied ? undefined : "hm"}>{copied ? t.copied : t.copy}</span>
       </button>
     </>
   );
