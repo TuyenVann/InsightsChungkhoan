@@ -1,7 +1,7 @@
 import type { MediaStorage } from "../media/media.storage";
 import { fail, ok, type Result } from "../shared/result";
 import type { PostReader, PostRepository } from "./post.repository";
-import { IMAGE_TYPES, MAX_IMAGE_BYTES, PostDraftSchema, PublishSchema } from "./post.schema";
+import { PostDraftSchema, PublishSchema, checkImage, newImagePath } from "./post.schema";
 import { readingMinutes } from "./post.text";
 import { FEED_PAGE_SIZE, slugify, type Post, type PostPage, type PostQuery, type PostRecord, type PostSummary, type PostSummaryRecord } from "./post.types";
 
@@ -233,10 +233,9 @@ export class PostAdminService extends PostService {
   /** Ảnh bìa hoặc ảnh trong bài, đã nén WebP ở trình duyệt. */
   async uploadImage(file: unknown): Promise<Result<{ path: string; url: string }>> {
     if (!(file instanceof Blob) || file.size === 0) return fail("Chọn một ảnh để tải lên.");
-    const ext = IMAGE_TYPES[file.type as keyof typeof IMAGE_TYPES];
-    if (!ext) return fail("Chỉ nhận ảnh WebP, JPEG hoặc PNG.");
-    if (file.size > MAX_IMAGE_BYTES) return fail("Ảnh lớn hơn 4 MB, hãy chọn ảnh nhỏ hơn.");
-    const path = `${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
+    const type = checkImage(file);
+    if (!type.ok) return type;
+    const path = newImagePath(type.value);
     try {
       await this.media.upload(path, new Uint8Array(await file.arrayBuffer()), file.type);
       return ok({ path, url: this.media.publicUrl(path) });
