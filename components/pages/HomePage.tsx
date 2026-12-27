@@ -34,8 +34,8 @@ export default async function HomePage({ locale }: { locale: Locale }) {
           }
         />
         <Services services={c.services} t={t} locale={locale} />
-        <RecommendedPosts posts={posts} t={t} locale={locale} />
         <Community tiers={c.tiers} t={t} locale={locale} />
+        <RecommendedPosts posts={posts} t={t} locale={locale} />
         <Testimonials testimonials={c.testimonials} t={t} />
         <Contact contact={c.contact} t={t} />
       </main>
