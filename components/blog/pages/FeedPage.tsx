@@ -2,6 +2,7 @@ import Link from "next/link";
 import BlogFrame from "../BlogFrame";
 import LinkPending from "../LinkPending";
 import PostFeed from "../PostFeed";
+import TabInk from "../TabInk";
 import { getPublicPostService } from "@/lib/container";
 import { getBlogText } from "@/lib/i18n/blog-text";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
@@ -30,6 +31,7 @@ export default async function FeedPage({ locale, tab }: { locale: Locale; tab: F
             <LinkPending feed />
           </Link>
         ))}
+        <TabInk group="feed" active={tab} />
       </nav>
       <PostFeed page={page} query={query} locale={locale} t={t} />
     </BlogFrame>

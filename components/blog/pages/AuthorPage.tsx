@@ -5,6 +5,7 @@ import Icon from "../Icon";
 import { AuthorMenu, GuestOnly } from "../AuthorClient";
 import { AUTHOR_HREF, AVATAR_SRC } from "../avatar";
 import { PostList } from "../PostCard";
+import TabInk from "../TabInk";
 import PostFeed from "../PostFeed";
 import { getPublicPostService } from "@/lib/container";
 import { getBlogDictionary } from "@/lib/i18n/blog-dictionary";
@@ -58,6 +59,7 @@ export default async function AuthorPage({ author, tab }: { author: Author; tab:
             {x.label}
           </Link>
         ))}
+        <TabInk group="author" active={tab} />
       </nav>
       {tab === "posts" ? <Posts /> : <About author={author} />}
     </BlogFrame>

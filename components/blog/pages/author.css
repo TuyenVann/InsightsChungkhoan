@@ -1,7 +1,6 @@
 /* Trang tác giả (/tac-gia/[slug]). Ảnh bìa trải hết phần nội dung, bên phải menu trái. */
 .b-shell.has-banner { --row: 2; grid-template-rows: auto 1fr auto; }
 .au-cover { position: relative; grid-row: 1; grid-column: 2 / -1; height: 240px; overflow: hidden; background: var(--b-soft); }
-html[data-nav="closed"] .au-cover { grid-column: 1 / -1; }
 .au-cover img { object-fit: cover; }
 
 .au-head { display: flex; align-items: center; gap: 20px; }
@@ -22,7 +21,7 @@ html[data-nav="closed"] .au-cover { grid-column: 1 / -1; }
 .au-about a:hover { color: var(--b-g); }
 .au-side .intro p { font-size: 15px; color: var(--b-mute); margin-bottom: 10px; }
 
-@media (max-width: 1100px) {
+@media (max-width: 960px) {
   .b-shell.has-banner { grid-template-rows: auto 1fr auto auto; }
   .au-side .intro { display: none; }
 }
