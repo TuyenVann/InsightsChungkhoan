@@ -73,8 +73,9 @@ export default function BlogHeader({ locale, t, zaloHref, nav, search = "" }: Pr
           <ThemeToggle label={t.theme} />
         </span>
         {!admin && (
-          <a href={zaloHref} target="_blank" rel="noreferrer" className="b-btn line sm">
-            {t.zalo}
+          <a href={zaloHref} target="_blank" rel="noreferrer" className="b-btn line sm b-topzalo" aria-label={t.zalo}>
+            <span className="hide-sm">{t.zalo}</span>
+            <span className="b-only-sm">{t.zaloShort}</span>
           </a>
         )}
         <AccountMenu admin={admin} />

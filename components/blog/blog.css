@@ -189,6 +189,7 @@ html[data-nav="closed"] .b-shell.art { grid-template-columns: minmax(0, 1fr) 260
 @media (max-width: 800px) {
   .b-top { padding: 0 16px; gap: 12px; }
   .b-top .b-search, .b-top .lang, .b-top .hide-sm { display: none; }
+  .b-top .b-login { width: 34px; padding: 0; color: var(--b-ink); justify-content: center; border-radius: 50%; background: var(--b-chip); }
   .b-logo .full { height: 34px; }
   .b-shell, html[data-nav="closed"] .b-shell { display: block; }
   .b-left { display: none; }
@@ -208,6 +209,13 @@ html[data-nav="closed"] .b-shell.art { grid-template-columns: minmax(0, 1fr) 260
   .b-act .hm { display: none; }
   .b-h1 { font-size: 28px; }
 }
+/* Điện thoại hẹp: siết khoảng cách để logo không bị bóp; dưới 350px bỏ nút Zalo (cuối trang vẫn có). */
+@media (max-width: 400px) {
+  .b-top { gap: 6px; }
+  .b-logo { flex: none; }
+  .b-top .b-topzalo { padding: 0 10px; }
+}
+@media (max-width: 349px) { .b-top .b-topzalo { display: none; } }
 @media (min-width: 801px) { .b-drawer { display: none !important; } .b-only-sm { display: none !important; } }
 
 /* Nhấp nháy mờ khi chờ: khung bài, nội dung lúc chuyển trang, bài đang xoá/ghim/gỡ */

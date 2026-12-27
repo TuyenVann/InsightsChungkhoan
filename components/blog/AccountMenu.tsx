@@ -3,18 +3,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/lib/actions/admin";
+import Icon from "./Icon";
 import { AUTHOR_HREF, AVATAR_SRC } from "./avatar";
 import { markSignedOut } from "./useIsAdmin";
 import { useMenu } from "./useMenu";
 
-/** Ảnh đại diện góc phải khi đã đăng nhập: Trang cá nhân, Bài viết, Thống kê, Viết bài, Đăng xuất. Chưa đăng nhập: link "Đăng nhập" nhỏ. */
+/** Ảnh đại diện góc phải khi đã đăng nhập: Trang cá nhân, Bài viết, Thống kê, Viết bài, Đăng xuất. Chưa đăng nhập: link "Đăng nhập" nhỏ, trên điện thoại là nút hình người. */
 export default function AccountMenu({ admin }: { admin: boolean }) {
   const { open, setOpen, box } = useMenu();
   const pathname = usePathname();
   if (!admin)
     return (
-      <Link href={`/dang-nhap?next=${encodeURIComponent(pathname)}`} className="b-btn plain sm hide-sm">
-        Đăng nhập
+      <Link href={`/dang-nhap?next=${encodeURIComponent(pathname)}`} className="b-btn plain sm b-login" aria-label="Đăng nhập">
+        <span className="b-only-sm">
+          <Icon name="user" size={20} />
+        </span>
+        <span className="hide-sm">Đăng nhập</span>
       </Link>
     );
   return (
