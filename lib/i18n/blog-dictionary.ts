@@ -45,8 +45,9 @@ const vi = {
     profile: "Trang cá nhân",
     stories: "Bài viết",
     stats: "Thống kê",
+    login: "Đăng nhập",
   },
-  header: { search: "Tìm bài, mã cổ phiếu", write: "Viết bài", zalo: "Nhận bài qua Zalo", theme: "Chuyển giao diện sáng hoặc tối", lang: "Chọn ngôn ngữ" },
+  header: { search: "Tìm bài, mã cổ phiếu", write: "Viết bài", zalo: "Nhận bài qua Zalo", zaloShort: "Nhóm Zalo", theme: "Chuyển giao diện sáng hoặc tối", lang: "Chọn ngôn ngữ" },
   tabs: { latest: "Mới nhất", featured: "Nổi bật" },
   side: {
     picks: "Tuyển chọn",
@@ -137,8 +138,9 @@ const en: BlogDictionary = {
     profile: "Profile",
     stories: "Stories",
     stats: "Stats",
+    login: "Sign in",
   },
-  header: { search: "Search posts, tickers", write: "Write", zalo: "Get posts on Zalo", theme: "Toggle light or dark mode", lang: "Choose language" },
+  header: { search: "Search posts, tickers", write: "Write", zalo: "Get posts on Zalo", zaloShort: "Zalo group", theme: "Toggle light or dark mode", lang: "Choose language" },
   tabs: { latest: "Latest", featured: "Featured" },
   side: {
     picks: "Tuyển's picks",

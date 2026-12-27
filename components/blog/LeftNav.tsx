@@ -12,7 +12,8 @@ type Item = { href: string; label: string; icon: IconName; match: (p: string) =>
 
 // Cột menu trái (và ngăn kéo trên điện thoại). Không có mục "Về Tuyển": bấm tên/ảnh tác giả để sang trang tác giả.
 export default function LeftNav({ locale, t }: { locale: Locale; t: BlogDictionary["nav"] }) {
-  const path = stripLocale(usePathname());
+  const pathname = usePathname();
+  const path = stripLocale(pathname);
   const admin = useIsAdmin();
   const items: Item[] = [
     { href: "/", label: t.home, icon: "home", match: (p) => p === "/" || p === "/noi-bat" || p.startsWith("/chuyen-muc") },
@@ -36,6 +37,16 @@ export default function LeftNav({ locale, t }: { locale: Locale; t: BlogDictiona
   return (
     <nav aria-label={t.label}>
       {items.map(link)}
+      {!admin && (
+        // Màn hình rộng đã có nút Đăng nhập ở đầu trang, nên mục này chỉ có trong ngăn kéo điện thoại.
+        <div className="b-only-sm">
+          <hr />
+          <Link href={`/dang-nhap?next=${encodeURIComponent(pathname)}`}>
+            <Icon name="user" />
+            {t.login}
+          </Link>
+        </div>
+      )}
       {admin && (
         <>
           <hr />
