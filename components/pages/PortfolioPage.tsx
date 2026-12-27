@@ -41,7 +41,7 @@ export default async function PortfolioPage({ locale }: { locale: Locale }) {
                 <Link href={href("/tuyen/khoanh-khac")} className="btn">
                   {t.portfolio.seeMoments} <Arrow className="h-4 w-4" />
                 </Link>
-                <Link href={href("/#lien-he")} className="lnk pl-2">
+                <Link href={href("/tu-van#lien-he")} className="lnk pl-2">
                   {t.portfolio.contact}
                 </Link>
               </div>

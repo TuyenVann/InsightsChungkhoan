@@ -3,14 +3,15 @@ import Header from "@/components/Header";
 import Reveal from "@/components/Reveal";
 import Hero from "@/components/site/Hero";
 import { Community, Contact, Footer, Services, Testimonials } from "@/components/site/Sections";
+import RecommendedPosts from "@/components/site/RecommendedPosts";
 import { Arrow } from "@/components/Icons";
-import { getPublicContentService } from "@/lib/container";
+import { getPublicContentService, getPublicPostService } from "@/lib/container";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 
 // Trang chủ = trang tư vấn chứng khoán: tập trung một mục tiêu (vào nhóm Zalo / mở tài khoản SSI), không có menu ☰.
 export default async function HomePage({ locale }: { locale: Locale }) {
-  const c = await getPublicContentService().getSiteContent(locale);
+  const [c, posts] = await Promise.all([getPublicContentService().getSiteContent(locale), getPublicPostService().recommended()]);
   const t = getDictionary(locale);
   return (
     <>
@@ -34,6 +35,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
         />
         <Services services={c.services} t={t} locale={locale} />
         <Community tiers={c.tiers} t={t} locale={locale} />
+        <RecommendedPosts posts={posts} t={t} locale={locale} />
         <Testimonials testimonials={c.testimonials} t={t} />
         <Contact contact={c.contact} t={t} />
       </main>

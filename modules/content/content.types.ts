@@ -2,7 +2,7 @@ import type * as site from "@/content/site";
 
 export type SectionKey =
   | "profile" | "links" | "socials" | "portfolioSocials" | "about" | "services" | "skills" | "works"
-  | "alc" | "experience" | "education" | "tiers" | "testimonials" | "contact";
+  | "alc" | "experience" | "education" | "tiers" | "testimonials" | "contact" | "author";
 
 export type ContentRow = { key: string; data: unknown; updated_at: string };
 

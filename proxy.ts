@@ -23,4 +23,5 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+// /viet-bai (trình soạn) và /api/me (nút admin trên trang blog) cũng cần phiên còn hạn.
+export const config = { matcher: ["/admin/:path*", "/viet-bai/:path*", "/quan-ly-blog/:path*", "/dang-nhap", "/api/me"] };

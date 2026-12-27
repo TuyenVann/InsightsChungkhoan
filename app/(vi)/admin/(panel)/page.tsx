@@ -11,11 +11,14 @@ export default async function Dashboard() {
     signupService.list({}, 5),
     contentService.savedRows(),
   ]);
+  // Hồ sơ tác giả sửa ở Quản lý blog, không tính vào đây.
+  const adminSections = sections.filter((s) => s.page !== "blog");
+  const edited = [...saved.keys()].filter((k) => k !== "author").length;
   const cards = [
     { label: "Đăng ký mới chưa xử lý", value: stats.byStatus.new, href: "/admin/dang-ky?status=new" },
     { label: "Đăng ký 7 ngày qua", value: stats.lastWeek, href: "/admin/dang-ky" },
     { label: "Tổng số đăng ký", value: stats.total, href: "/admin/dang-ky" },
-    { label: "Phần nội dung đã sửa", value: `${saved.size}/${sections.length}`, href: "/admin/noi-dung" },
+    { label: "Phần nội dung đã sửa", value: `${edited}/${adminSections.length}`, href: "/admin/noi-dung" },
   ];
   const recentEdits = [...saved.values()].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 4);
 

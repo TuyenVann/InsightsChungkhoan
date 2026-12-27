@@ -77,9 +77,11 @@ export class ContentService {
   }
 
   private resolve(s: Section, row: ContentRow | undefined): unknown {
-    const parsed = row && sectionSchema(s).safeParse(row.data);
-    if (!parsed || !parsed.success) return s.defaults;
-    return s.root.type === "group" ? { ...(s.defaults as object), ...(parsed.data as object) } : parsed.data;
+    if (!row) return s.defaults;
+    // Bản lưu cũ có thể thiếu trường mới thêm: bù mặc định trước khi kiểm tra, nếu không cả phần đã lưu bị coi là hỏng.
+    const data = s.root.type === "group" && row.data && typeof row.data === "object" ? { ...(s.defaults as object), ...row.data } : row.data;
+    const parsed = sectionSchema(s).safeParse(data);
+    return parsed.success ? parsed.data : s.defaults;
   }
 
   private translate(s: Section, vi: unknown, row: ContentRow | undefined): unknown {

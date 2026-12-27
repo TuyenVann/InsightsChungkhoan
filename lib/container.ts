@@ -23,6 +23,13 @@ import { SupabaseMomentRepository } from "@/modules/moments/supabase-moment.repo
 import { LocalMomentRepository } from "@/modules/moments/local-moment.repository";
 import { NullMomentRepository } from "@/modules/moments/null-moment.repository";
 import { MomentAdminService, MomentService } from "@/modules/moments/moment.service";
+import type { PostRepository } from "@/modules/posts/post.repository";
+import { SupabasePostRepository } from "@/modules/posts/supabase-post.repository";
+import { LocalPostRepository } from "@/modules/posts/local-post.repository";
+import { NullPostRepository } from "@/modules/posts/null-post.repository";
+import { PostAdminService, PostService } from "@/modules/posts/post.service";
+import { PostStatsService } from "@/modules/posts/post-stats.service";
+import { AuthorAdminService, AuthorService } from "@/modules/authors/author.service";
 import type { MediaStorage } from "@/modules/media/media.storage";
 import { SupabaseMediaStorage } from "@/modules/media/supabase-media.storage";
 import { LocalMediaStorage } from "@/modules/media/local-media.storage";
@@ -37,6 +44,7 @@ const mode: Mode = hasSupabase ? "supabase" : demoMode ? "demo" : "off";
 
 // Bản demo dùng chung một instance để hàng đợi ghi file không bị tách đôi.
 const MOMENTS_BUCKET = "moments";
+const POSTS_BUCKET = "posts";
 const local =
   mode === "demo"
     ? {
@@ -44,9 +52,11 @@ const local =
         signups: new LocalSignupRepository(),
         moments: new LocalMomentRepository(),
         media: new LocalMediaStorage(MOMENTS_BUCKET),
+        posts: new LocalPostRepository(),
+        postMedia: new LocalMediaStorage(POSTS_BUCKET),
       }
     : null;
-const nulls = { content: new NullContentRepository(), signups: new NullSignupRepository(), moments: new NullMomentRepository(), media: new NullMediaStorage() };
+const nulls = { content: new NullContentRepository(), signups: new NullSignupRepository(), moments: new NullMomentRepository(), media: new NullMediaStorage(), posts: new NullPostRepository() };
 
 function contentRepo(db: () => SupabaseClient): ContentRepository {
   if (mode === "supabase") return new SupabaseContentRepository(db());
@@ -68,6 +78,16 @@ function momentMedia(db: () => SupabaseClient): MediaStorage {
   return local?.media ?? nulls.media;
 }
 
+function postRepo(db: () => SupabaseClient): PostRepository {
+  if (mode === "supabase") return new SupabasePostRepository(db());
+  return local?.posts ?? nulls.posts;
+}
+
+function postMedia(db: () => SupabaseClient): MediaStorage {
+  if (mode === "supabase") return new SupabaseMediaStorage(db(), POSTS_BUCKET);
+  return local?.postMedia ?? nulls.media;
+}
+
 function createNotifier(): SignupNotifier {
   const { RESEND_API_KEY, NOTIFY_EMAIL, RESEND_FROM } = process.env;
   if (RESEND_API_KEY && NOTIFY_EMAIL) return new ResendNotifier(RESEND_API_KEY, NOTIFY_EMAIL, RESEND_FROM || undefined);
@@ -85,17 +105,28 @@ export const getSignupSubmitService = () => (submit ??= new SignupSubmitService(
 let publicMoments: MomentService | undefined;
 export const getPublicMomentService = () => (publicMoments ??= new MomentService(momentRepo(getPublicClient), momentMedia(getPublicClient)));
 
+let publicPosts: PostService | undefined;
+/** Blog phía khách: client không cookie, RLS chỉ cho thấy bài đã đăng. */
+export const getPublicPostService = () => (publicPosts ??= new PostService(postRepo(getPublicClient), postMedia(getPublicClient)));
+
+let publicAuthors: AuthorService | undefined;
+export const getPublicAuthorService = () => (publicAuthors ??= new AuthorService(getPublicContentService(), postMedia(getPublicClient)));
+
 // ---- Phía admin: theo từng request (cookie đăng nhập) ----
 /** React cache: trong một request, layout và page dùng chung một client và một lần kiểm tra quyền. */
 export const getAdminContext = cache(async () => {
   const db = mode === "supabase" ? await createAuthClient() : null;
   const auth: AuthGateway = db ? new SupabaseAuthGateway(db) : mode === "demo" ? new DemoAuthGateway() : new DisabledAuthGateway();
-  const content = contentRepo(() => db!);
+  const contentRows = contentRepo(() => db!);
+  const content = new ContentService(contentRows, contentRows);
   return {
     auth,
-    content: new ContentService(content, content),
+    content,
+    authors: new AuthorAdminService(content, postMedia(() => db!)),
     signups: new SignupAdminService(signupRepo(() => db!)),
     moments: new MomentAdminService(momentRepo(() => db!), momentMedia(() => db!)),
+    posts: new PostAdminService(postRepo(() => db!), postMedia(() => db!)),
+    postStats: new PostStatsService(postRepo(() => db!)),
   };
 });
 

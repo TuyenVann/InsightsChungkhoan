@@ -7,12 +7,13 @@ import "@/app/globals.css";
 const sans = Josefin_Sans({ subsets: ["latin", "vietnamese"], weight: ["300", "400", "600", "700"], variable: "--font-josefin" });
 const hand = Dancing_Script({ subsets: ["latin", "vietnamese"], weight: ["500", "700"], variable: "--font-dancing" });
 
-// Áp dụng giao diện sáng/tối trước khi trang hiện ra để không bị nháy.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;
+// Áp dụng giao diện sáng/tối (và trạng thái menu trái của blog) trước khi trang hiện ra để không bị nháy.
+const themeScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))d.classList.add('dark');if(localStorage.getItem('blog-nav')==='closed')d.dataset.nav='closed'}catch(e){}})()`;
 
 export default function RootDocument({ lang, children }: { lang: Locale; children: React.ReactNode }) {
   return (
-    <html lang={lang} suppressHydrationWarning className={`${sans.variable} ${hand.variable}`}>
+    // data-scroll-behavior: đổi trang thì về đầu trang ngay, không chạy hiệu ứng cuộn mượt của globals.css (Next 16).
+    <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning className={`${sans.variable} ${hand.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

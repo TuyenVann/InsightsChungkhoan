@@ -8,9 +8,10 @@ import type { Field } from "./content.fields";
 export type { Field } from "./content.fields";
 
 /** Trang mà phần nội dung xuất hiện, để Admin nhóm lại cho dễ tìm. */
-export type SectionPage = "home" | "portfolio" | "shared";
+/** "blog": sửa ở /quan-ly-blog/ho-so, không hiện trong /admin. */
+export type SectionPage = "home" | "portfolio" | "shared" | "blog";
 export const SECTION_PAGES: { page: SectionPage; title: string; desc: string; href?: string }[] = [
-  { page: "home", title: "Trang chủ · Tư vấn", desc: "Trang / : dịch vụ, gói cộng đồng, cảm nhận, liên hệ.", href: "/" },
+  { page: "home", title: "Trang tư vấn", desc: "Trang /tu-van : dịch vụ, gói cộng đồng, cảm nhận, liên hệ.", href: "/tu-van" },
   { page: "portfolio", title: "Portfolio", desc: "Trang /tuyen : về mình, kỹ năng, dự án & ALC, hành trình.", href: "/tuyen" },
   { page: "shared", title: "Dùng chung", desc: "Đầu trang và link đăng ký dùng trên nhiều trang.", href: "/" },
 ];
@@ -292,6 +293,25 @@ export const sections: Section[] = [
         },
         t("label", "Nhãn"),
         t("value", "Nội dung"),
+      ],
+    },
+  },
+  {
+    key: "author",
+    page: "blog",
+    title: "Hồ sơ tác giả",
+    desc: "Trang tác giả của blog.",
+    defaults: site.author,
+    root: {
+      type: "group",
+      key: "author",
+      label: "Hồ sơ",
+      fields: [
+        sh("name", "Tên hiển thị"),
+        sh("cover", "Ảnh bìa"),
+        sh("intro", "Giới thiệu ngắn"),
+        { type: "strings", key: "about", label: "Giới thiệu", multiline: true, shared: true },
+        { type: "list", key: "links", label: "Liên kết", itemLabel: "liên kết", titleKey: "label", fields: [sh("label", "Tên"), url("url", "Link")] },
       ],
     },
   },

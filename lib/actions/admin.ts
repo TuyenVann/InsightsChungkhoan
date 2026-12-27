@@ -12,7 +12,13 @@ export async function signIn(_: ActionResult | null, form: FormData): Promise<Ac
   const { auth } = await getAdminContext();
   const r = await auth.signIn(String(form.get("email") ?? ""), String(form.get("password") ?? ""));
   if (!r.ok) return { ok: false, message: r.error };
-  redirect("/admin");
+  redirect(safeNext(form.get("next")));
+}
+
+/** Sau đăng nhập quay về trang đang xem (chỉ đường dẫn nội bộ, chặn "//evil.com"). Mặc định về blog. */
+function safeNext(v: FormDataEntryValue | null): string {
+  const s = typeof v === "string" ? v : "";
+  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : "/";
 }
 
 export async function signOut() {

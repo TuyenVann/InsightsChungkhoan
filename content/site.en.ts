@@ -6,10 +6,11 @@ import type { Entry, Work } from "./site";
 type Text<T> = T extends string ? string : T extends (infer U)[] ? Text<U>[] : T extends object ? { [K in keyof T]?: Text<T[K]> } : never;
 
 export const menu = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Blog" },
+  { href: "/tu-van", label: "Advisory" },
   { href: "/tuyen", label: "Portfolio" },
   { href: "/tuyen/khoanh-khac", label: "Moments" },
-  { href: "/#lien-he", label: "Contact" },
+  { href: "/tu-van#lien-he", label: "Contact" },
 ];
 
 export const workTabs = [
