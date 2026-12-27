@@ -47,8 +47,8 @@ export default async function BlogFrame({ locale, children, search, sidebar = tr
         {banner}
         <main className="b-main">{children}</main>
         {aside ?? (sidebar && <Sidebar locale={locale} t={t} zaloHref={zalo} />)}
+        <BlogFooter locale={locale} t={t} />
       </div>
-      <BlogFooter locale={locale} t={t} />
     </BlogShell>
   );
 }

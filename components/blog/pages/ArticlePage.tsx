@@ -191,8 +191,8 @@ export default async function ArticlePage({ locale, post }: { locale: Locale; po
       <aside className="b-tocol">
         <Toc items={toc} title={t.post.toc} />
       </aside>
-      </div>
       <BlogFooter locale={locale} t={t} />
+      </div>
     </BlogShell>
   );
 }
