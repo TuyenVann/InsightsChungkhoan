@@ -23,7 +23,7 @@ export default async function FeedPage({ locale, tab }: { locale: Locale; tab: F
   return (
     <BlogFrame locale={locale}>
       <h1 className="sr-only">{t.meta.home.title}</h1>
-      <nav className="b-tabs" aria-label={t.nav.label}>
+      <nav className="b-tabs stick" aria-label={t.nav.label}>
         {tabs.map((x) => (
           <Link key={x.key} href={localizeHref(x.href, locale)} aria-current={x.key === tab ? "page" : undefined}>
             {x.label}
