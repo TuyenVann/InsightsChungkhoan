@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Icon from "../Icon";
 import StoryMenu from "../StoryMenu";
+import TabInk from "../TabInk";
 import { MANAGE_TABS, type ManageRow, type ManageTab } from "./manage.types";
 import { slugify } from "@/modules/posts/post.types";
 
@@ -46,6 +47,7 @@ export default function StoryList({ rows, initialTab }: { rows: ManageRow[]; ini
             </button>
           );
         })}
+        <TabInk group="manage" active={tab} />
       </div>
       {rows.length > SEARCH_FROM && (
         <label className="mg-find">

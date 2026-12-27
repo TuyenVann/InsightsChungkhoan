@@ -20,6 +20,9 @@ type Props = {
   search?: string;
 };
 
+/** Từ mốc này trở xuống menu trái thu lại, nút ☰ mở ngăn kéo (cùng mốc trong blog.css). */
+const NAV_DRAWER = "(max-width: 1240px)";
+
 /** Ghi nhớ trạng thái menu trái (mở/đóng) qua các trang; script trong RootDocument áp lại trước khi trang hiện. */
 function toggleDesktopNav() {
   const html = document.documentElement;
@@ -46,7 +49,7 @@ export default function BlogHeader({ locale, t, zaloHref, nav, search = "" }: Pr
             className="b-iconbtn"
             aria-label={t.toggle}
             aria-expanded={drawer || undefined}
-            onClick={() => (matchMedia("(max-width: 800px)").matches ? setDrawer((o) => !o) : toggleDesktopNav())}
+            onClick={() => (matchMedia(NAV_DRAWER).matches ? setDrawer((o) => !o) : toggleDesktopNav())}
           >
             <Icon name="menu" size={24} />
           </button>
