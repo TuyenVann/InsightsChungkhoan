@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       ...base.openGraph,
       type: "article",
+      url: `/bai-viet/${post.slug}`,
       title: post.title,
       description: description ?? undefined,
       publishedTime: post.published_at ?? undefined,
