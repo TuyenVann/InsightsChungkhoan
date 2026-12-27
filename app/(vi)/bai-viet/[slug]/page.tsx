@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: post.published_at ?? undefined,
       authors: [await getAuthorName()],
       tags: [...post.symbols, ...post.tags],
-      ...(post.cover_url ? { images: [{ url: post.cover_url }] } : {}),
+      images: [post.cover_url ? { url: post.cover_url } : { url: `/bai-viet/${post.slug}/anh-chia-se`, width: 1200, height: 630, type: "image/png", alt: "Insights Chứng Khoán" }],
     },
     twitter: { card: "summary_large_image", title: post.title, description: description ?? undefined },
   };
