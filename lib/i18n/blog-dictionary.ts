@@ -91,7 +91,7 @@ const vi = {
     searchNone: "Không tìm thấy bài nào. Thử tên mã (HPG) hoặc từ khoá khác.",
     searchHint: "Gõ tên mã cổ phiếu hoặc từ khoá.",
   },
-  footer: { rights: "Bảo lưu mọi quyền.", disclaimer: "Nội dung mang tính tham khảo, không phải khuyến nghị đầu tư.", about: "Về Tuyển", advisory: "Tư vấn", rss: "RSS" },
+  footer: { rights: "Bảo lưu mọi quyền.", disclaimer: "Nội dung mang tính tham khảo, không phải khuyến nghị đầu tư.", about: "Về Tuyển", advisory: "Tư vấn" },
 };
 
 export type BlogDictionary = typeof vi;
@@ -184,7 +184,7 @@ const en: BlogDictionary = {
     searchNone: "No posts found. Try a ticker (HPG) or another keyword.",
     searchHint: "Type a ticker or a keyword.",
   },
-  footer: { rights: "All rights reserved.", disclaimer: "For reference only, not investment advice.", about: "About Tuyển", advisory: "Advisory", rss: "RSS" },
+  footer: { rights: "All rights reserved.", disclaimer: "For reference only, not investment advice.", about: "About Tuyển", advisory: "Advisory" },
 };
 
 const dictionaries: Record<Locale, BlogDictionary> = { vi, en };

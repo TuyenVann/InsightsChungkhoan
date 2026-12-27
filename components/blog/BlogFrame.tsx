@@ -26,7 +26,6 @@ export function BlogFooter({ locale, t }: { locale: Locale; t: BlogDictionary })
       <span>© {new Date().getFullYear()} {t.brand}. {t.footer.rights}</span>
       <Link href={href("/tuyen")}>{t.footer.about}</Link>
       <Link href={href("/tu-van")}>{t.footer.advisory}</Link>
-      <a href="/rss.xml">{t.footer.rss}</a>
       <span>{t.footer.disclaimer}</span>
     </footer>
   );
