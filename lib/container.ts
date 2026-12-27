@@ -3,9 +3,10 @@ import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { hasSupabase, demoMode } from "./env";
-import { createAuthClient, getPublicClient } from "./supabase/clients";
+import { createAuthClient, createSessionClient, getPublicClient } from "./supabase/clients";
 import type { AdminUser, AuthGateway } from "@/modules/auth/auth.gateway";
 import { SupabaseAuthGateway } from "@/modules/auth/supabase-auth.gateway";
+import { DemoKeyGate, DisabledKeyGate, SupabaseKeyGate, type KeyGate } from "@/modules/auth/key-gate";
 import { DemoAuthGateway, DisabledAuthGateway } from "@/modules/auth/static-auth.gateway";
 import type { ContentRepository } from "@/modules/content/content.repository";
 import { ContentService } from "@/modules/content/content.service";
@@ -28,6 +29,7 @@ import { SupabasePostRepository } from "@/modules/posts/supabase-post.repository
 import { LocalPostRepository } from "@/modules/posts/local-post.repository";
 import { NullPostRepository } from "@/modules/posts/null-post.repository";
 import { PostAdminService, PostService } from "@/modules/posts/post.service";
+import { PostIntakeService } from "@/modules/posts/post-intake.service";
 import { PostStatsService } from "@/modules/posts/post-stats.service";
 import { AuthorAdminService, AuthorService } from "@/modules/authors/author.service";
 import type { MediaStorage } from "@/modules/media/media.storage";
@@ -139,4 +141,17 @@ export async function requireAdmin() {
   const user = await getAdmin();
   if (!user) redirect("/");
   return { user, ...(await getAdminContext()) };
+}
+
+// ---- Công cụ tự động: vào bằng khoá, không có cookie ----
+/** Chạy `use` với dịch vụ nhận bài nếu khoá đúng; khoá sai thì trả null. Quyền của khoá do RLS giới hạn (chỉ thêm bản nháp). */
+export async function withPostIntake<T>(key: string, use: (intake: PostIntakeService) => Promise<T>): Promise<T | null> {
+  const db = mode === "supabase" ? createSessionClient() : null;
+  const gate: KeyGate = db ? new SupabaseKeyGate(db) : mode === "demo" ? new DemoKeyGate() : new DisabledKeyGate();
+  if (!(await gate.enter(key))) return null;
+  try {
+    return await use(new PostIntakeService(postRepo(() => db!), postMedia(() => db!)));
+  } finally {
+    await gate.leave();
+  }
 }

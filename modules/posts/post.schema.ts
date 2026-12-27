@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fail, ok, type Result } from "../shared/result";
 import { POST_CATEGORIES, normalizeSymbol, slugify, type PostCategory, type PostDoc } from "./post.types";
 
 const MAX_CONTENT_BYTES = 800_000;
@@ -57,6 +58,14 @@ export const PostDraftSchema = z.object({
     .transform((s) => (s ? slugify(s) : undefined)),
 });
 
+/** Bài gửi qua API: như bản nháp nhưng bắt buộc có tiêu đề, nội dung và ảnh bìa (tên file gửi kèm). */
+export const PostIntakeSchema = PostDraftSchema.omit({ cover_path: true, featured: true }).extend({
+  title: z.string({ error: "Bài cần có tiêu đề." }).trim().min(1, "Bài cần có tiêu đề.").max(200, "Tiêu đề tối đa 200 ký tự"),
+  content: content.refine((d) => (d.content?.length ?? 0) > 0, "Bài chưa có nội dung."),
+  category,
+  cover: z.string({ error: "Bài cần có ảnh bìa." }).min(1, "Bài cần có ảnh bìa."),
+});
+
 /** Đăng bài: thời điểm đăng (trống = ngay bây giờ, tương lai = hẹn giờ). */
 export const PublishSchema = z.object({
   publish_at: z.iso.datetime({ offset: true, error: "Thời gian hẹn đăng chưa đúng" }).nullish(),
@@ -64,3 +73,14 @@ export const PublishSchema = z.object({
 
 export const IMAGE_TYPES = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
+/** Kiểm tra loại và dung lượng ảnh, trả về đuôi file. */
+export function checkImage(file: Blob): Result<string> {
+  const ext = IMAGE_TYPES[file.type as keyof typeof IMAGE_TYPES];
+  if (!ext) return fail("Chỉ nhận ảnh WebP, JPEG hoặc PNG.");
+  if (file.size > MAX_IMAGE_BYTES) return fail("Ảnh lớn hơn 4 MB, hãy chọn ảnh nhỏ hơn.");
+  return ok(ext);
+}
+
+/** Đường dẫn trong kho "posts", luôn mới nên không bao giờ ghi đè. */
+export const newImagePath = (ext: string) => `${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;

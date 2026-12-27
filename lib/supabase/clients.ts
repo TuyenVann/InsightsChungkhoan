@@ -31,3 +31,7 @@ export function getPublicClient(): SupabaseClient {
     auth: { persistSession: false, autoRefreshToken: false },
   }));
 }
+
+/** Phiên riêng cho một lần gọi API của công cụ tự động; không đụng cookie, không dùng chung với client khách. */
+export const createSessionClient = (): SupabaseClient =>
+  createClient(env.supabaseUrl, env.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
