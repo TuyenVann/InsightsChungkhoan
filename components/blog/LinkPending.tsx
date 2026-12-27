@@ -16,9 +16,17 @@ export default function LinkPending({ feed }: { feed?: boolean }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (!pending) return setShow(false);
-    const timer = setTimeout(() => setShow(true), DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [pending]);
+    // Giữ chiều cao trang khi khung bài thay danh sách dài: trang ngắn lại sẽ làm mất chỗ đang đọc khi bấm Quay lại.
+    const main = feed ? document.querySelector<HTMLElement>(".b-main") : null;
+    const timer = setTimeout(() => {
+      if (main) main.style.minHeight = `${main.offsetHeight}px`;
+      setShow(true);
+    }, DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      if (main) main.style.minHeight = "";
+    };
+  }, [pending, feed]);
   if (!pending || !show) return null;
   const main = feed && document.querySelector(".b-main");
   if (!main) return <i className="b-wait" hidden />;
