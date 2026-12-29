@@ -48,7 +48,7 @@ const vi = {
     login: "Đăng nhập",
   },
   header: { search: "Tìm bài, mã cổ phiếu", write: "Viết bài", zalo: "Nhận bài qua Zalo", zaloShort: "Nhóm Zalo", theme: "Chuyển giao diện sáng hoặc tối", lang: "Chọn ngôn ngữ" },
-  tabs: { latest: "Mới nhất", featured: "Nổi bật" },
+  tabs: { forYou: "Dành cho bạn", featured: "Nổi bật" },
   side: {
     picks: "Tuyển chọn",
     mostRead: "Đọc nhiều",
@@ -141,7 +141,7 @@ const en: BlogDictionary = {
     login: "Sign in",
   },
   header: { search: "Search posts, tickers", write: "Write", zalo: "Get posts on Zalo", zaloShort: "Zalo group", theme: "Toggle light or dark mode", lang: "Choose language" },
-  tabs: { latest: "Latest", featured: "Featured" },
+  tabs: { forYou: "For you", featured: "Featured" },
   side: {
     picks: "Tuyển's picks",
     mostRead: "Most read",

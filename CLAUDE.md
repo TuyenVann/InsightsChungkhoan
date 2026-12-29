@@ -39,6 +39,7 @@ modules/
               post.service.ts (PostService cho khách, PostAdminService lưu nháp/đăng/hẹn giờ/gỡ/xoá/tải ảnh)
               post-intake.service.ts (PostIntakeService: nhận bài tự động qua API, luôn lưu nháp)
               post.stats.ts (phép tính thống kê, thuần) · post-stats.service.ts (PostStatsService, đọc post_views_daily)
+  feed/       feed.ranking.ts (công thức xếp bài theo người đọc, thuần, có trọng số) · reading-history.ts (ReadingHistory: bài đã đọc, hiện lưu localStorage)
   authors/    author.types.ts · author.service.ts (hồ sơ tác giả, lưu ở phần `author` của site_content; ảnh bìa ở kho "posts")
 lib/
   container.ts   composition root: mode supabase | demo | off; service cho khách (không cookie, trang tĩnh)
@@ -77,6 +78,7 @@ app/             sitemap.ts · robots.ts · rss.xml · icon.svg · global-not-fo
 - Quản lý blog tách khỏi trang admin: giao diện blog không có link tới `/admin` (Tuyển chọn 2026-12-24). `/admin` chỉ còn nội dung trang, khoảnh khắc, khách đăng ký, vào bằng đường dẫn.
 - Bài viết: nội dung là JSON Tiptap, dựng ở server bằng `@tiptap/static-renderer` (không lưu/chèn HTML thô). Thêm khối mới thì thêm vào `post.extensions.ts` để trình soạn và trang đọc cùng schema. Gắn mã = link `/ma/<MÃ>` (CSS biến thành chip).
 - Danh sách bài cuộn tới đâu tải tới đó: `PostFeed` (server, 10 bài đầu, trang vẫn tĩnh) + `MorePosts` (client) gọi `/api/posts?...&offset=`; điều kiện lọc ở `modules/posts/post.query.ts`. Danh sách mới thì dùng lại `PostFeed`.
+- Phân phối bài (Tuyển chọn 2026-12-29): tab đầu "Dành cho bạn" xếp theo sở thích, tab chuyên mục mới nhất trước, bài đã đọc xuống cuối, không gắn nhãn "Đã đọc". HTML tĩnh là thứ tự chung; `ReaderFeed` xếp lại 60 bài mới nhất trên trình duyệt trước khi hiện. Nổi bật và Đọc nhiều giống nhau cho mọi khách, theo lượt xem 30 ngày (hàm `recent_views` trong DB). Đã đọc = kéo quá nửa bài hoặc ở lại 10 giây (`ReadTracker`). Lượt xem của admin không đếm.
 - Nút chỉ admin thấy trên trang tĩnh (Viết bài, Sửa bài) hỏi `/api/me` từ trình duyệt (`useIsAdmin`), không đọc cookie khi dựng trang.
 - Supabase chỉ dùng `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Quyền nằm ở RLS (`supabase/schema.sql`): khách đọc `site_content`, gửi `signups`; admin (bảng `admins`, hàm `is_admin()`) đọc/ghi qua phiên đăng nhập. Đổi quyền thì sửa policy, đừng thêm secret key.
 - Bài tự động gửi qua `POST /api/nhan-bai` (multipart: `post` là JSON, ảnh gửi kèm và trong bài ghi `anh:<tên>`; `Authorization: Bearer <khoá>`). Khoá là mật khẩu của tài khoản bot trong Supabase Auth; RLS chỉ cho bot thêm bản nháp và ảnh. Bot không đăng bài, Tuyển duyệt rồi bấm Đăng. Đổi email bot thì sửa cả `key-gate.ts` lẫn hàm `is_post_bot()`.

@@ -1,8 +1,8 @@
 import "server-only";
 import { JsonFileStore } from "../shared/json-file-store";
 import type { PostRepository } from "./post.repository";
-import { vnDay, type ViewDay } from "./post.stats";
-import { isLive, slugify, type NewPost, type PostPatch, type PostQuery, type PostRecord, type PostSummaryRecord } from "./post.types";
+import { addDays, viewsByPost, vnDay, type ViewDay } from "./post.stats";
+import { isLive, RECENT_VIEW_DAYS, slugify, type NewPost, type PostPatch, type PostQuery, type PostRecord, type PostSummaryRecord } from "./post.types";
 
 const summary = ({ content: _c, summary: _s, ...rest }: PostRecord): PostSummaryRecord => rest;
 const fold = (s: string) => slugify(s).replace(/-/g, " ");
@@ -28,11 +28,12 @@ export class LocalPostRepository implements PostRepository {
         (!q.featured || p.featured) &&
         (!term || fold(`${p.title} ${p.subtitle}`).includes(term) || p.symbols.includes(sym)),
     );
-    rows.sort((a, b) =>
-      q.orderBy === "views" ? b.views - a.views || b.id - a.id : b.published_at!.localeCompare(a.published_at!) || b.id - a.id,
-    );
+    const byViews = q.orderBy === "views";
+    const recent = byViews ? viewsByPost(await this.views.read(), addDays(vnDay(Date.now()), 1 - RECENT_VIEW_DAYS)) : new Map<number, number>();
+    const views = (p: PostRecord) => recent.get(p.id) ?? 0;
+    rows.sort((a, b) => views(b) - views(a) || b.published_at!.localeCompare(a.published_at!) || b.id - a.id);
     const from = q.offset ?? 0;
-    return rows.slice(from, from + (q.limit ?? 20)).map(summary);
+    return rows.slice(from, from + (q.limit ?? 20)).map((p) => (byViews ? { ...summary(p), recent_views: views(p) } : summary(p)));
   }
 
   async getPublished(slug: string) {

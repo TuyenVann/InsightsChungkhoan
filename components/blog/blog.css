@@ -79,6 +79,9 @@ html[data-nav="closed"] .b-left { transform: translateX(-100%); visibility: hidd
 .b-card { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 40px; padding: 28px 0; border-bottom: 1px solid var(--b-line); }
 /* Trang danh sách: tắt cuộn mượt (globals.css), nếu không khi bấm Quay lại trình duyệt cuộn từ đầu trang xuống và bị ngắt giữa chừng, mất chỗ đang đọc. */
 html:has(.blog):not(:has(.b-article)) { scroll-behavior: auto; }
+/* Khách quay lại (đã đọc ít nhất một bài): giấu danh sách chung tới khi trình duyệt xếp xong. JS hỏng thì tự hiện sau 2 giây. */
+html[data-reader] .b-feed[data-pending] { visibility: hidden; animation: b-show 0s 2s forwards; }
+@keyframes b-show { to { visibility: visible; } }
 .b-loadmore { display: grid; justify-items: center; gap: 12px; padding: 28px 0; font-size: 14px; color: var(--b-mute); }
 .b-card.nocover { grid-template-columns: minmax(0, 1fr); }
 .b-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--b-mute); margin-bottom: 10px; white-space: nowrap; min-width: 0; }
