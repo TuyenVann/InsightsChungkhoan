@@ -1,9 +1,10 @@
 import type { MediaStorage } from "../media/media.storage";
+import { rankForNewcomer } from "../feed/feed.ranking";
 import { fail, ok, type Result } from "../shared/result";
 import type { PostReader, PostRepository } from "./post.repository";
 import { PostDraftSchema, PublishSchema, checkImage, newImagePath } from "./post.schema";
 import { readingMinutes } from "./post.text";
-import { FEED_PAGE_SIZE, slugify, type Post, type PostPage, type PostQuery, type PostRecord, type PostSummary, type PostSummaryRecord } from "./post.types";
+import { FEED_PAGE_SIZE, READER_FEED_SIZE, slugify, type Post, type PostPage, type PostQuery, type PostRecord, type PostSummary, type PostSummaryRecord } from "./post.types";
 
 const validId = (id: unknown): id is number => Number.isSafeInteger(id) && (id as number) > 0;
 const firstIssue = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? "Dữ liệu chưa hợp lệ.";
@@ -33,19 +34,31 @@ export class PostService {
   }
 
   /** Một trang danh sách. Lấy dư một bài để biết còn nữa không, khỏi phải đếm. Lỗi đọc thì ném ra cho nơi gọi tự xử lý. */
-  async page(query: PostQuery = {}, offset = 0): Promise<PostPage> {
-    const rows = await this.reader.listPublished({ ...query, offset, limit: FEED_PAGE_SIZE + 1 });
-    return { posts: rows.slice(0, FEED_PAGE_SIZE).map(this.withCover), more: rows.length > FEED_PAGE_SIZE };
+  async page(query: PostQuery = {}, offset = 0, size = FEED_PAGE_SIZE): Promise<PostPage> {
+    const rows = await this.reader.listPublished({ ...query, offset, limit: size + 1 });
+    return { posts: rows.slice(0, size).map(this.withCover), more: rows.length > size };
   }
 
   /** Trang đầu, dựng ở server: lỗi đọc thì trả rỗng để trang vẫn hiện. */
-  async firstPage(query: PostQuery = {}): Promise<PostPage> {
+  async firstPage(query: PostQuery = {}, size = FEED_PAGE_SIZE): Promise<PostPage> {
     try {
-      return await this.page(query);
+      return await this.page(query, 0, size);
     } catch (e) {
       console.error("posts: không đọc được danh sách,", (e as Error).message);
       return { posts: [], more: false };
     }
+  }
+
+  /** Các bài mới nhất để trình duyệt xếp lại theo người đọc, giữ thứ tự ngày đăng. */
+  readerPage(query: PostQuery = {}): Promise<PostPage> {
+    return this.firstPage(query, READER_FEED_SIZE);
+  }
+
+  /** Tab "Dành cho bạn": như trên nhưng xếp sẵn thứ tự cho khách chưa đọc bài nào. */
+  async forYouPage(): Promise<PostPage> {
+    const [page, popular] = await Promise.all([this.readerPage(), this.list({ orderBy: "views" })]);
+    const views = new Map(popular.map((p) => [p.id, p.recent_views ?? p.views]));
+    return { ...page, posts: rankForNewcomer(page.posts, views, Date.now()) };
   }
 
   async get(slug: string): Promise<Post | null> {
