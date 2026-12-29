@@ -50,12 +50,16 @@ export type PostRecord = {
 };
 
 /** Thẻ bài trong danh sách: không kèm nội dung để trang chủ nhẹ. */
-export type PostSummaryRecord = Omit<PostRecord, "content" | "summary">;
+export type PostSummaryRecord = Omit<PostRecord, "content" | "summary"> & { /** Lượt xem 30 ngày, chỉ có khi xếp theo lượt xem. */ recent_views?: number };
 export type PostSummary = PostSummaryRecord & { cover_url: string | null };
 export type Post = PostRecord & { cover_url: string | null };
 
 /** Số bài mỗi lần tải ở các danh sách. */
 export const FEED_PAGE_SIZE = 10;
+/** Số bài mới nhất gửi sẵn cho danh sách xếp theo người đọc; bài cũ hơn tải khi cuộn hết. */
+export const READER_FEED_SIZE = 60;
+/** Nổi bật và Đọc nhiều tính lượt xem trong chừng này ngày. Đổi thì sửa cả hàm recent_views() trong supabase/schema.sql. */
+export const RECENT_VIEW_DAYS = 30;
 /** Một trang danh sách; `more`: còn bài phía sau. */
 export type PostPage = { posts: PostSummary[]; more: boolean };
 
@@ -73,6 +77,7 @@ export type PostQuery = {
   tag?: string; // tag_slug
   featured?: boolean;
   search?: string;
+  /** "views": lượt xem 30 ngày gần nhất. */
   orderBy?: "newest" | "views";
   limit?: number;
   offset?: number;

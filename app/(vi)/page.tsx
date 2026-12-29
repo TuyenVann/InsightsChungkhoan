@@ -6,5 +6,5 @@ export const revalidate = 300;
 export const metadata = blogMetadata("vi", "home", "/");
 
 export default function BlogHome() {
-  return <FeedPage locale="vi" tab="latest" />;
+  return <FeedPage locale="vi" tab="for-you" />;
 }

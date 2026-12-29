@@ -7,6 +7,10 @@ const TABLE = "posts";
 const VIEWS = "post_views_daily";
 /** PostgREST trả tối đa 1000 dòng mỗi lần. */
 const PAGE = 1000;
+/** Hàm recent_views() trong schema.sql, PostgREST cho đọc và sắp xếp như một cột. */
+const RECENT = "recent_views";
+/** Mã lỗi Postgres khi database chưa chạy schema.sql mới nên chưa có hàm trên. */
+const UNDEFINED_COLUMN = "42703";
 
 /** Bỏ ký tự đặc biệt của cú pháp lọc PostgREST (dấu phẩy, ngoặc...) khỏi từ khoá tìm kiếm. */
 const cleanTerm = (q: string) => q.replace(/[,()*%{}"\\:]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -20,7 +24,18 @@ export class SupabasePostRepository implements PostRepository {
   }
 
   async listPublished(q: PostQuery): Promise<PostSummaryRecord[]> {
-    let req = this.published(SUMMARY_COLUMNS);
+    if (q.orderBy !== "views") return this.listBy(q, null);
+    try {
+      return await this.listBy(q, RECENT);
+    } catch (e) {
+      if ((e as { code?: string }).code !== UNDEFINED_COLUMN) throw e;
+      return this.listBy(q, "views"); // chưa chạy schema.sql mới: tạm xếp theo tổng lượt xem
+    }
+  }
+
+  /** `views`: cột lượt xem để xếp trước, null thì chỉ xếp theo ngày đăng. */
+  private async listBy(q: PostQuery, views: typeof RECENT | "views" | null): Promise<PostSummaryRecord[]> {
+    let req = this.published(views === RECENT ? `${SUMMARY_COLUMNS},${RECENT}` : SUMMARY_COLUMNS);
     if (q.category) req = req.eq("category", q.category);
     if (q.symbol) req = req.contains("symbols", [q.symbol]);
     if (q.tag) req = req.contains("tag_slugs", [q.tag]);
@@ -32,10 +47,10 @@ export class SupabasePostRepository implements PostRepository {
       if (sym.length >= 2 && sym.length <= 10) ors.push(`symbols.cs.{${sym}}`);
       if (term) req = req.or(ors.join(","));
     }
-    req = q.orderBy === "views" ? req.order("views", { ascending: false }) : req.order("published_at", { ascending: false });
+    if (views) req = req.order(views, { ascending: false });
     const from = q.offset ?? 0;
-    const { data, error } = await req.order("id", { ascending: false }).range(from, from + (q.limit ?? 20) - 1);
-    if (error) throw new Error(error.message);
+    const { data, error } = await req.order("published_at", { ascending: false }).order("id", { ascending: false }).range(from, from + (q.limit ?? 20) - 1);
+    if (error) throw Object.assign(new Error(error.message), { code: error.code });
     return data as unknown as PostSummaryRecord[];
   }
 

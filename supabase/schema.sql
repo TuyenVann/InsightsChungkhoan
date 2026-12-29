@@ -210,6 +210,16 @@ $$;
 revoke all on function public.increment_post_views(text) from public;
 grant execute on function public.increment_post_views(text) to anon, authenticated;
 
+-- Lượt xem 30 ngày gần nhất của một bài, API đọc được như một cột của posts (tab Nổi bật, ô Đọc nhiều).
+-- Khách không đọc được post_views_daily, hàm chỉ trả tổng. Đổi số ngày thì sửa cả RECENT_VIEW_DAYS trong post.types.ts.
+create or replace function public.recent_views(p public.posts)
+returns bigint language sql stable security definer set search_path = '' as $$
+  select coalesce(sum(v.views), 0) from public.post_views_daily v
+  where v.post_id = p.id and v.day > (now() at time zone 'Asia/Ho_Chi_Minh')::date - 30;
+$$;
+revoke all on function public.recent_views(public.posts) from public;
+grant execute on function public.recent_views(public.posts) to anon, authenticated;
+
 -- Ảnh bìa và ảnh trong bài: bucket public, chỉ admin tải lên/xoá.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('posts', 'posts', true, 5242880, array['image/webp', 'image/jpeg', 'image/png'])
